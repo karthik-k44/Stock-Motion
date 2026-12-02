@@ -33,7 +33,6 @@ import { ParsePayment, ParseSubscription, razorpayClient, type RazorpayPaymentTy
 /** Renewals a Razorpay subscription runs for before it completes (Razorpay requires a number): ten years either way. */
 const TOTAL_CYCLES: Record<BillingIntervalTypeEnum, number> = { MONTHLY: 120, YEARLY: 10 };
 
-/** The choice a checkout in progress is for. */
 const pendingChoice = (s: SubscriptionRow): PlanChoiceInput | null => {
   if (!IsPurchasable(s.pending_plan)) return null;
   return { plan: s.pending_plan, interval: s.pending_interval ?? BillingIntervalTypeEnum.MONTHLY, quantity: s.pending_quantity ?? 1 };
@@ -48,7 +47,6 @@ const startOfNewPeriod = (s: SubscriptionRow, choice: PlanChoiceInput): Date => 
   return onTrial || samePlan ? s.current_period_end : now;
 };
 
-/** The columns a paid choice sets on the subscription. */
 const planColumns = (choice: PlanChoiceInput) => ({
   plan: choice.plan,
   billing_interval: choice.interval,

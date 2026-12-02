@@ -18,7 +18,6 @@ export const subscriptions = pgTable(
     plan: subscriptionPlanEnum().notNull(),
     /** Inventories (businesses) paid for: the price is per inventory, and the account can own this many */
     quantity: integer().notNull().default(1),
-    /** Paid every month or once a year */
     billing_interval: billingIntervalEnum().notNull().default('MONTHLY'),
     /** During the trial: the plan chosen for when it ends (null: not chosen yet) */
     next_plan: subscriptionPlanEnum(),
@@ -86,7 +85,6 @@ export const invoices = pgTable(
     provider_payment_id: text(),
     provider_order_id: text(),
     provider_subscription_id: text(),
-    /** upi, card, netbanking, wallet … as Razorpay reports it */
     payment_method: text(),
     billed_name: text().notNull(),
     billed_email: text().notNull(),

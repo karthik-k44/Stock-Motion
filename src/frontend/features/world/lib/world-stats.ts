@@ -6,7 +6,6 @@ import type { WorldContextType, WorldStatType, WorldTagType } from '../types';
 export const ZoneItems = (ctx: WorldContextType, zone: string): ItemResponseType[] =>
   ctx.locations.filter((l) => l.zone === zone).flatMap((l) => l.items);
 
-/** The live numbers of one storage zone. */
 export const ZoneStats = (ctx: WorldContextType, zone: string): WorldStatType[] => {
   const z = ctx.dashboard.zones.find((x) => x.zone === zone);
   if (!z) return [{ label: 'Items stored', value: 0 }];
@@ -36,7 +35,6 @@ export const ZoneTag = (ctx: WorldContextType, zone: string): WorldTagType => {
   return { text: [low && `${low} low`, out && `${out} out`].filter(Boolean).join(' · '), tone: out ? 'critical' : 'warning' };
 };
 
-/** Open orders in the stages of the template flow that match `pick`. */
 export const OpenIn = (ctx: WorldContextType, pick: (s: { reserves: boolean; consumeLines: boolean; index: number }) => boolean): number => {
   return ctx.template.orderFlow.reduce(
     (sum, s, index) => sum + (!s.closed && pick({ reserves: s.reserves, consumeLines: s.consumeLines, index }) ? (ctx.dashboard.ordersByStatus[s.status] ?? 0) : 0),
@@ -46,10 +44,8 @@ export const OpenIn = (ctx: WorldContextType, pick: (s: { reserves: boolean; con
 
 export const OpenCount = (ctx: WorldContextType, status: string) => ctx.dashboard.ordersByStatus[status] ?? 0;
 
-/** Deliveries not yet received, optionally of one status. */
 export const Deliveries = (ctx: WorldContextType, status?: string) => ctx.deliveries.filter((d) => !status || d.status === status).length;
 
-/** Minutes until the next expected delivery (0 if one is due now). */
 export const NextDeliveryMinutes = (ctx: WorldContextType): number => {
   const next = ctx.deliveries[0];
   if (!next) return 0;
@@ -65,7 +61,6 @@ export const DeliveryTag = (next: DeliveryResponseType): WorldTagType => {
   return { text: `${next.number} due ${today ? FormatTime(next.expectedAt) : RelativeTime(next.expectedAt)}`, tone: 'neutral' };
 };
 
-/** The tag for the next delivery, or that nothing is booked. */
 export const NextDeliveryTag = (ctx: WorldContextType): WorldTagType =>
   ctx.deliveries[0] ? DeliveryTag(ctx.deliveries[0]) : { text: `No ${ctx.template.labels.deliveries.toLowerCase()} booked`, tone: 'neutral' };
 

@@ -3,7 +3,6 @@ import { InspectObject } from './inspect';
 import { InspectDelivery, InspectItem, InspectOrder } from './inspect-records';
 import { FindDelivery, FindItem, FindOrder } from './selection';
 
-/** What the inspector shows for a selection; null when nothing (or something that no longer exists) is selected. */
 export const InspectorFor = (layout: WorldLayoutType, ctx: WorldContextType, selection: WorldSelectionType | null): WorldInspectorType | null => {
   if (!selection) return null;
   switch (selection.kind) {

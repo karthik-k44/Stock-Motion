@@ -1,10 +1,8 @@
 import { Bell, ClipboardList, Package, PackageCheck, Truck, TriangleAlert, Warehouse, type LucideIcon } from 'lucide-react';
 
-/** What each marketing page's hero shows beside its headline. */
 export type HeroObjectType = { src: string; pills: { text: string; left: string; top: string }[]; caption: string };
 export type HeroArtType = { image: string; object: HeroObjectType; tagline: string; taglineAccent: string[] };
 
-/** The live card's sample activity, cycling in the hero. Each one lights up the tile for the part of the app it belongs to. */
 export type LiveEventType = { icon: LucideIcon; title: string; detail: string };
 export type LiveAreaType = { icon: LucideIcon; label: string };
 

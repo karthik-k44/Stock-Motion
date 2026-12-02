@@ -86,11 +86,6 @@ const Drawing = memo(() => (
   </>
 ));
 
-/**
- * A hand-drawn sketch of how a company's stock works, as the background of its section: no frame, sized by the section's
- * height, with the ground running off both sides of the screen. One parcel makes the round from delivery to customer
- * while the laptop reports where it is. On a screen too narrow for the whole scene it pans along with the parcel.
- */
 export const InventorySketch = ({ drawn, stop }: { drawn: boolean; stop: number }) => {
   const { reduced } = useMotion();
   const svg = useRef<SVGSVGElement>(null);
@@ -159,7 +154,6 @@ export const InventorySketch = ({ drawn, stop }: { drawn: boolean; stop: number 
   );
 };
 
-/** The step the parcel has reached, written on top of the sketch. */
 export const SketchStatus = ({ stop }: { stop: number }) => {
   const { reduced } = useMotion();
   const body = useRef<HTMLSpanElement>(null);

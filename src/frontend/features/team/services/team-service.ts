@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { PatchWhere, useOptimisticMutation } from '@/frontend/services/optimistic';
-import { Biz } from '@/frontend/services/request';
+import { Biz, type PageParamsType, type PageResultType } from '@/frontend/services/request';
 import type { MemberResponseType } from '../types';
 
 const teamKeys = {
@@ -14,6 +14,13 @@ const useGetMembers = () =>
     queryKey: teamKeys.list(),
     queryFn: (): Promise<MemberResponseType[]> => Biz.Get('/members'),
     staleTime: 60_000,
+  });
+
+const useGetMembersPage = (page: PageParamsType) =>
+  useQuery({
+    queryKey: [...teamKeys.list(), page] as const,
+    queryFn: (): Promise<PageResultType<MemberResponseType>> => Biz.GetPage('/members', page),
+    placeholderData: keepPreviousData,
   });
 
 const useUpdateMemberRole = () =>
@@ -37,14 +44,7 @@ const useRemoveMember = () =>
     errorTitle: 'Not removed',
   });
 
-/** Name for an account id, from the member list. */
 const MemberName = (members: MemberResponseType[] | undefined, accountId: string | null) =>
   (accountId && members?.find((m) => m.accountId === accountId)?.name) || null;
 
-export const teamService = {
-  teamKeys,
-  MemberName,
-  useGetMembers,
-  useUpdateMemberRole,
-  useRemoveMember,
-};
+export const teamService = { teamKeys, MemberName, useGetMembers, useGetMembersPage, useUpdateMemberRole, useRemoveMember };

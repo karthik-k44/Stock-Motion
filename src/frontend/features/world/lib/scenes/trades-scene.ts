@@ -7,7 +7,6 @@ const SIZE: XZType = [40, 28];
 const LOTS: XZType[] = [[27, 3.5], [33.5, 4.2], [27.5, 12.5], [33.8, 13.2]];
 const WALLS = ['cream', 'sky', 'mint', 'pink'];
 const STACK = { ok: 'carton', low: 'low', out: 'out', empty: 'deck' } as const;
-/** Down the side road and out along the main road. */
 const VAN_ROUTE: XZType[] = [[23.3, -5], [23.3, 26.3], [45, 26.3]];
 const LANE_Z = 26.3;
 const WALKS: XZType[][] = [
@@ -16,7 +15,6 @@ const WALKS: XZType[][] = [
   [[20.8, 4], [20.8, 16]],
 ];
 
-/** The trades depot from the reference design: shelves, site store, office, two vans and today's job sites. */
 export const TradesScene = (ctx: WorldContextType, team: string[]): IsoSceneType => {
   const ground: BoxType[] = [B(0, 0, 40, 28, 0.8, 'ground', -0.8), B(22, 0, 2.6, 25, 0.04, 'road'), B(0, 25, 40, 2.6, 0.04, 'road'), B(2, 3, 18, 12, 0.15, 'concrete'), B(20, 3, 2, 14, 0.06, 'concrete')];
   for (let i = 0; i < 7; i++) ground.push(B(23.2, 1 + i * 3.4, 0.16, 1.4, 0.06, 'dash'));
@@ -31,7 +29,6 @@ export const TradesScene = (ctx: WorldContextType, team: string[]): IsoSceneType
     .slice(0, 2)
     .forEach(([l, b]) => pins.push({ key: `depot-${l}-${b}`, at: [4.17 + b * 2.13 + 1.06, 5.35, 0.43 + l * 1.1], tone: 'critical', tab: 'alerts' }));
 
-  // Site store: one pallet stack per item kept there.
   const stacks = ZoneStacks(ctx, 'SITE', 6);
   const site: BoxType[] = [];
   stacks.forEach((s, i) => {
@@ -50,7 +47,6 @@ export const TradesScene = (ctx: WorldContextType, team: string[]): IsoSceneType
   });
   hotspots.push({ id: 'office', rect: [14.5, 8, 4.5, 4], tagAt: [16.7, 10, 3.4] });
 
-  // Job sites: a house for every job booked or under way; scaffolding on the ones being worked on.
   const doing = OpenCount(ctx, 'IN_PROGRESS');
   const booked = OpenCount(ctx, 'SCHEDULED');
   LOTS.slice(0, Math.min(LOTS.length, doing + booked)).forEach(([x, z], i) => groups.push({ id: 'sites', parts: House(x, z, WALLS[i], i < doing) }));
@@ -66,7 +62,6 @@ export const TradesScene = (ctx: WorldContextType, team: string[]): IsoSceneType
     hotspots.push({ id: 'van2', rect: [20, 10.2, 2, 4.7], tagAt: [21, 12.5, 2.6] });
   }
 
-  // Merchant deliveries: a truck that has arrived waits at the yard gate; one on the way drives the main road.
   const arrived = ctx.deliveries.find((d) => d.status === 'ARRIVED');
   if (arrived) groups.push(Parked('courier', 'truck', 11, 17.6, 'x+'));
   hotspots.push({ id: 'courier', rect: [0, 25, 40, 2.6], tagAt: [36.5, 26.3, 1.4] });

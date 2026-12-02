@@ -12,7 +12,6 @@ import { OrderLinesEditor, type LineDraftType } from './OrderLinesEditor';
 
 type Props = { onClose: () => void; onSaved: (number: string) => void; order?: OrderResponseType };
 
-/** A new order / ticket / job — or, with `order`, change the lines of one that hasn't started. */
 export const NewOrderModal = ({ onClose, onSaved, order }: Props) => {
   const { template } = businessesService.useBusiness();
   const { labels } = template;

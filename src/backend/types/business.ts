@@ -11,18 +11,22 @@ export type BaseRoleTypeEnum = (typeof BaseRoleTypeEnum)[keyof typeof BaseRoleTy
 export const MANAGEMENT_ROLES: string[] = [BaseRoleTypeEnum.OWNER, BaseRoleTypeEnum.MANAGER];
 export const IsManagementRole = (role: string): boolean => MANAGEMENT_ROLES.includes(role);
 
+/**
+ * Every business counts its money in Indian rupees for now: the currency can't be chosen at sign-up or changed in
+ * Settings. To offer more currencies later, widen CurrencySchema (businesses.validators.ts) and the frontend copy.
+ */
+export const BUSINESS_CURRENCY: string = 'INR';
+
 export type BusinessResponseType = {
   id: string;
   name: string;
   type: BusinessTypeEnum;
   currency: string;
-  /** The caller's role in this business */
   role: string;
   createdAt: string;
 };
 
 export type BusinessDetailResponseType = BusinessResponseType & {
-  /** Whether it can be changed: its owner's plan decides */
   access: BusinessAccessType;
   template: TemplateResponseType;
 };

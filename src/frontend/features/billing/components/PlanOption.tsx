@@ -8,7 +8,6 @@ type Props = {
   interval: BillingIntervalTypeEnum;
   quantity: number;
   selected: boolean;
-  /** Whether Tab lands here: the selected option */
   tabbable: boolean;
   onSelect: () => void;
 };
@@ -23,7 +22,6 @@ const Feature = ({ included, children }: { included: boolean; children: string }
   </li>
 );
 
-/** One plan as a radio card: the price of one inventory, what it includes, and the total for the inventories chosen. */
 export const PlanOption = ({ plan, interval, quantity, selected, tabbable, onSelect }: Props) => {
   const each = PricePerInventory(plan, interval) ?? 0;
   const members = plan.limits.maxMembers;

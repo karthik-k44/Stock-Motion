@@ -53,13 +53,10 @@ const moneyFormat = (currency: string, compact: boolean): Intl.NumberFormat => {
   return format;
 };
 
-/** Money in the business's currency, e.g. $1,240.50. Falls back to a plain number for unknown codes. */
 export const FormatMoney = (n: number, currency: string): string => moneyFormat(currency, false).format(n);
 
-/** Money for chart axes, e.g. $12.5K. */
 export const FormatMoneyCompact = (n: number, currency: string): string => moneyFormat(currency, true).format(n);
 
-/** A signed percentage for trend pills, e.g. +12% or −3.4%. */
 export const FormatPercentChange = (pct: number): string => {
   const size = Math.abs(pct);
   const text = size >= 10 ? Math.round(size) : Number(size.toFixed(1));

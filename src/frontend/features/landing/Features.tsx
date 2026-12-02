@@ -5,7 +5,6 @@ import { ScenarioShowcase } from './components/ScenarioShowcase';
 import { FEATURES_ART } from './lib/hero-content';
 import { usePageMotion } from './lib/use-landing-motion';
 
-/** The features page: what StockMotion does, then the illustrated scenarios where it does it. */
 export const Features = () => {
   useDocumentTitle('Features');
   const motion = usePageMotion();

@@ -29,7 +29,6 @@ const PrepareAccount = async (input: RegisterInput): Promise<NewAccountType> => 
   passwordHash: await HashPassword(input.password),
 });
 
-/** Create an account. Used by sign-up and by accepting an invite as a new person. */
 const CreateAccount = async (q: Queryable, account: NewAccountType): Promise<AccountResponseType> => {
   if (demoService.IsDemoEmail(account.email)) {
     throw Conflict('This email belongs to the shared demo account — sign in with it, or use your own email');

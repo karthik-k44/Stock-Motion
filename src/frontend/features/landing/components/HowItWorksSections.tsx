@@ -15,7 +15,6 @@ const Row = ({ who, text, accent = false }: { who: string; text: string; accent?
   </div>
 );
 
-/** The three things to do once, each with what you do and what StockMotion does in return. */
 export const SetupSteps = () => (
   <section aria-labelledby="setup-title" className="mx-auto max-w-300 px-4 pt-6 sm:px-6">
     <SectionHeading eyebrow="Getting started" title={<span id="setup-title">Up and running in an afternoon.</span>} lead="Three steps, once. Each one leaves StockMotion knowing a little more about how you work." />
@@ -42,10 +41,6 @@ export const SetupSteps = () => (
   </section>
 );
 
-/**
- * One box's trip through a working day. A line down the side fills as the page scrolls and each stage's number lights
- * up when it is reached, so the page itself walks the loop.
- */
 export const JourneySection = () => (
   <section aria-labelledby="journey-title" className="mt-10 py-20">
     <div className="mx-auto max-w-300 px-4 sm:px-6">
@@ -146,7 +141,6 @@ const Flow = ({ business }: { business: BusinessFlowType }) => {
   );
 };
 
-/** The same loop for each kind of business: tabs with its real order flow and its own words. */
 export const BusinessFlows = () => {
   const [active, setActive] = useState(BUSINESS_FLOWS[0].id);
   return (
@@ -174,7 +168,6 @@ export const BusinessFlows = () => {
   );
 };
 
-/** Why the numbers can be trusted. */
 export const Safeguards = () => (
   <section aria-labelledby="safeguards-title" className="py-20">
     <div className="mx-auto max-w-300 px-4 sm:px-6">

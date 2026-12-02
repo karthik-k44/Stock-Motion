@@ -9,7 +9,6 @@ import type { OrderResponseType } from '../types';
 
 type Props = { order: OrderResponseType; stock: Map<string, ItemResponseType> };
 
-/** Lines with what's available (before reserving) or what's done, and a per-line pick / use button. */
 export const OrderLines = ({ order, stock }: Props) => {
   const business = businessesService.useBusiness();
   const { labels, orderFlow } = business.template;

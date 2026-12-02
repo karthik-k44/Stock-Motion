@@ -13,7 +13,6 @@ type ButtonProps = Omit<ComponentProps<'button'>, 'children'> & {
 
 const VARIANT = { primary: 'default', secondary: 'outline', ghost: 'ghost', danger: 'destructive' } as const;
 
-/** The app's button: shadcn/ui's Button with our icon set and a loading state. */
 export const Button = ({ variant = 'secondary', size = 'md', icon, loading, disabled, className, children, type = 'button', ...rest }: ButtonProps) => {
   const iconOnly = !children;
   const uiSize = iconOnly ? (size === 'sm' ? 'icon-sm' : 'icon') : size === 'sm' ? 'sm' : 'default';

@@ -7,11 +7,9 @@ type Props = {
   min: number;
   max: number;
   onChange: (value: number) => void;
-  /** Read out with the number, e.g. "inventories" */
   label: string;
 };
 
-/** A whole number between `min` and `max`: minus and plus buttons around a box you can also type into. */
 export const InventoryStepper = ({ id, value, min, max, onChange, label }: Props) => {
   const set = (n: number) => onChange(Math.min(max, Math.max(min, Number.isFinite(n) ? Math.round(n) : min)));
   return (

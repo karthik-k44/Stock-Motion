@@ -1,3 +1,4 @@
+import type { PageType } from '@/backend/common/utils/pagination';
 import { NotFound } from '@/backend/common/errors';
 import { ToIso } from '@/backend/common/utils/dates';
 import { db, type Queryable } from '@/backend/db/client';
@@ -66,7 +67,10 @@ const toInvoice = (r: InvoiceRow): InvoiceResponseType => ({
   paidAt: ToIso(r.paid_at),
 });
 
-const List = async (accountId: string): Promise<InvoiceResponseType[]> => (await billingRepository.ListInvoices(db, accountId)).map(toInvoice);
+const List = async (accountId: string, page?: PageType): Promise<InvoiceResponseType[]> =>
+  (await billingRepository.ListInvoices(db, accountId, page)).map(toInvoice);
+
+const Count = (accountId: string): Promise<number> => billingRepository.CountInvoices(db, accountId);
 
 const Get = async (accountId: string, id: string): Promise<InvoiceResponseType> => {
   const row = await billingRepository.FindInvoice(db, accountId, id);
@@ -74,4 +78,4 @@ const Get = async (accountId: string, id: string): Promise<InvoiceResponseType> 
   return toInvoice(row);
 };
 
-export const billingInvoicesService = { Record, List, Get };
+export const billingInvoicesService = { Record, List, Count, Get };

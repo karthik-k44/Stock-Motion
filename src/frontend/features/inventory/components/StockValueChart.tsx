@@ -17,7 +17,6 @@ const TICKS = [0, 0.25, 0.5, 0.75, 1];
 
 type Props = { rows: CategoryValueType[]; className?: string };
 
-/** Stacked columns, one per category, with a tooltip on hover or focus and a table view for every value. */
 export const StockValueChart = ({ rows, className }: Props) => {
   const { currency } = businessesService.useBusiness();
   const { data: categories } = categoriesService.useGetCategories();

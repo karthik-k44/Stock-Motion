@@ -1,6 +1,8 @@
-import { and, asc, eq, ilike, inArray, ne, or, sql } from 'drizzle-orm';
+import { and, asc, eq, ilike, inArray, isNull, ne, or, sql } from 'drizzle-orm';
+import type { PageType } from '@/backend/common/utils/pagination';
 import type { Queryable } from '@/backend/db/client';
 import { NextNumber } from '@/backend/db/next-number';
+import { WithPage } from '@/backend/db/paging';
 import { deliveries, deliveryLines, items, type DbDate, type DeliveryLineRow, type DeliveryRow } from '@/backend/db/schema';
 import { DeliveryFilterTypeEnum, DeliveryStatusTypeEnum } from '@/backend/types/delivery';
 
@@ -33,34 +35,48 @@ export type DeliveryLineInsertType = {
   unitCost: number;
 };
 
-const List = (q: Queryable, businessId: string, filters: DeliveryFiltersType = {}): Promise<DeliveryRow[]> => {
+/** The filters of the delivery list, shared by the list and its count so a page and its total always agree. */
+const listWhere = (businessId: string, filters: DeliveryFiltersType) => {
   const like = filters.search ? `%${filters.search}%` : undefined;
+  return and(
+    eq(deliveries.business_id, businessId),
+    isNull(deliveries.deleted_at),
+    filters.view === DeliveryFilterTypeEnum.UPCOMING ? ne(deliveries.status, DeliveryStatusTypeEnum.RECEIVED) : undefined,
+    filters.view === DeliveryFilterTypeEnum.RECEIVED ? eq(deliveries.status, DeliveryStatusTypeEnum.RECEIVED) : undefined,
+    filters.supplierId ? eq(deliveries.supplier_id, filters.supplierId) : undefined,
+    like
+      ? or(ilike(deliveries.number, like), ilike(deliveries.supplier_name, like), ilike(deliveries.vehicle, like), ilike(deliveries.reference, like))
+      : undefined,
+  );
+};
+
+const List = (q: Queryable, businessId: string, filters: DeliveryFiltersType = {}, page?: PageType): Promise<DeliveryRow[]> => {
   const received = eq(deliveries.status, DeliveryStatusTypeEnum.RECEIVED);
-  return q
+  const query = q
     .select()
     .from(deliveries)
-    .where(
-      and(
-        eq(deliveries.business_id, businessId),
-        filters.view === DeliveryFilterTypeEnum.UPCOMING ? ne(deliveries.status, DeliveryStatusTypeEnum.RECEIVED) : undefined,
-        filters.view === DeliveryFilterTypeEnum.RECEIVED ? received : undefined,
-        filters.supplierId ? eq(deliveries.supplier_id, filters.supplierId) : undefined,
-        like
-          ? or(ilike(deliveries.number, like), ilike(deliveries.supplier_name, like), ilike(deliveries.vehicle, like), ilike(deliveries.reference, like))
-          : undefined,
-      ),
-    )
-    // Upcoming first, soonest first; then received, newest first.
+    .where(listWhere(businessId, filters))
+    // Upcoming first, soonest first; then received, newest first. The id last keeps pages deterministic.
     .orderBy(
       sql`case when ${received} then 1 else 0 end`,
       sql`case when ${received} then null else ${deliveries.expected_at} end`,
       sql`${deliveries.received_at} desc nulls last`,
+      asc(deliveries.id),
     )
-    .limit(filters.limit ?? 500);
+    .limit(filters.limit ?? 500)
+    .$dynamic();
+  return WithPage(query, page);
+};
+
+const Count = (q: Queryable, businessId: string, filters: DeliveryFiltersType = {}): Promise<number> => {
+  return q.$count(deliveries, listWhere(businessId, filters));
 };
 
 const FindByNumber = async (q: Queryable, businessId: string, number: string): Promise<DeliveryRow | undefined> => {
-  const [row] = await q.select().from(deliveries).where(and(eq(deliveries.business_id, businessId), eq(deliveries.number, number)));
+  const [row] = await q
+    .select()
+    .from(deliveries)
+    .where(and(eq(deliveries.business_id, businessId), eq(deliveries.number, number), isNull(deliveries.deleted_at)));
   return row;
 };
 
@@ -69,7 +85,7 @@ const LockByNumber = async (q: Queryable, businessId: string, number: string): P
   const [row] = await q
     .select()
     .from(deliveries)
-    .where(and(eq(deliveries.business_id, businessId), eq(deliveries.number, number)))
+    .where(and(eq(deliveries.business_id, businessId), eq(deliveries.number, number), isNull(deliveries.deleted_at)))
     .for('update');
   return row;
 };
@@ -113,13 +129,11 @@ const Insert = async (q: Queryable, input: DeliveryInsertType): Promise<string> 
   return row.id;
 };
 
-/** Many deliveries in one statement. Returns each new id with its number (unique within a business). */
 const InsertMany = async (q: Queryable, rows: DeliveryInsertType[]): Promise<{ id: string; number: string }[]> => {
   if (!rows.length) return [];
   return q.insert(deliveries).values(rows.map(toDeliveryRecord)).returning({ id: deliveries.id, number: deliveries.number });
 };
 
-/** Every line in one statement. */
 const InsertLines = async (q: Queryable, rows: DeliveryLineInsertType[]): Promise<void> => {
   if (!rows.length) return;
   await q.insert(deliveryLines).values(
@@ -140,7 +154,6 @@ const SetLineReceived = async (q: Queryable, deliveryId: string, itemId: string,
   await q.update(deliveryLines).set({ received }).where(and(eq(deliveryLines.delivery_id, deliveryId), eq(deliveryLines.item_id, itemId)));
 };
 
-/** Open deliveries that include an item, for the item detail panel. */
 const ListOpenForItem = (
   q: Queryable,
   itemId: string,): Promise<{ number: string; supplier_name: string; expected_at: DbDate; expected: number }[]> => {
@@ -148,12 +161,13 @@ const ListOpenForItem = (
     .select({ number: deliveries.number, supplier_name: deliveries.supplier_name, expected_at: deliveries.expected_at, expected: deliveryLines.expected })
     .from(deliveryLines)
     .innerJoin(deliveries, eq(deliveries.id, deliveryLines.delivery_id))
-    .where(and(eq(deliveryLines.item_id, itemId), ne(deliveries.status, DeliveryStatusTypeEnum.RECEIVED)))
+    .where(and(eq(deliveryLines.item_id, itemId), ne(deliveries.status, DeliveryStatusTypeEnum.RECEIVED), isNull(deliveries.deleted_at)))
     .orderBy(asc(deliveries.expected_at));
 };
 
 export const deliveriesRepository = {
   List,
+  Count,
   FindByNumber,
   LockByNumber,
   ListLines,

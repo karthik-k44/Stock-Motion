@@ -1,0 +1,28 @@
+/*
+ * Every scrollbar in the app is a thin orange line on no track: page, sidebar, cards, tables, drawers, modals.
+ * Chromium/Safari draw it from the ::-webkit-scrollbar pseudo-elements. Firefox has no 3px option, so it gets its
+ * thin orange scrollbar; the @supports guard keeps `scrollbar-width` away from Chromium 121+, where it would switch
+ * the pseudo-elements off.
+ */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-primary-500) transparent;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-primary-500);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-button {
+  display: none;
+}

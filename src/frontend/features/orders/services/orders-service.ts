@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery, type QueryKey } from '@tanstack/react-query';
 import type { OrderStageType } from '@/frontend/features/businesses/types';
 import { PatchWhere, useOptimisticMutation } from '@/frontend/services/optimistic';
-import { Biz } from '@/frontend/services/request';
+import { Biz, type PageParamsType, type PageResultType } from '@/frontend/services/request';
 import { PredictAdvance, PredictConsume } from '../lib/order-flow';
 import {
   OrderStatusTypeEnum,
@@ -29,6 +29,13 @@ const useGetOrders = (filter: ListOrdersParams = {}) =>
   useQuery({
     queryKey: ordersKeys.list(filter),
     queryFn: (): Promise<OrderResponseType[]> => Biz.Get('/orders', { params: filter }),
+    placeholderData: keepPreviousData,
+  });
+
+const useGetOrdersPage = (filter: ListOrdersParams, page: PageParamsType) =>
+  useQuery({
+    queryKey: [...ordersKeys.list(filter), page] as const,
+    queryFn: (): Promise<PageResultType<OrderResponseType>> => Biz.GetPage('/orders', page, { params: filter }),
     placeholderData: keepPreviousData,
   });
 
@@ -101,14 +108,4 @@ const useCancelOrder = () =>
     successToast: (o) => ({ title: `${o.number} cancelled`, message: 'Reserved stock was released' }),
   });
 
-export const ordersService = {
-  ordersKeys,
-  useGetOrders,
-  useGetOrder,
-  useCreateOrder,
-  useUpdateOrder,
-  useSetOrderLines,
-  useAdvanceOrder,
-  useConsumeOrder,
-  useCancelOrder,
-};
+export const ordersService = { ordersKeys, useGetOrders, useGetOrdersPage, useGetOrder, useCreateOrder, useUpdateOrder, useSetOrderLines, useAdvanceOrder, useConsumeOrder, useCancelOrder };

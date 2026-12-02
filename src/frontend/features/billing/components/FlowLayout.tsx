@@ -36,16 +36,13 @@ const FlowSteps = ({ step }: { step: number }) => (
 );
 
 type Props = {
-  /** Which of FLOW_STEPS this page is */
   step: number;
   title: string;
   lead: ReactNode;
-  /** A way out, top right (back to the app, or to the plans) */
   aside?: ReactNode;
   children: ReactNode;
 };
 
-/** The full-page frame for the plans and payment pages: the logo, where you are in getting started, and the page. */
 export const FlowLayout = ({ step, title, lead, aside, children }: Props) => (
   <div className="min-h-dvh bg-surface">
     <header className="mx-auto flex max-w-300 items-center justify-between gap-4 px-4 py-5 sm:px-6">

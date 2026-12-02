@@ -37,7 +37,6 @@ export type PreparedSceneType = {
   groups: PreparedGroupType[];
   hotspots: PreparedHotspotType[];
   pins: PreparedPinType[];
-  /** Paths turned with the scene; poses are worked out every frame */
   movers: IsoMoverType[];
 };
 

@@ -1,5 +1,7 @@
 import { and, asc, desc, eq, gt, ilike, inArray, isNull, ne, not, or, sql } from 'drizzle-orm';
+import type { PageType } from '@/backend/common/utils/pagination';
 import type { Queryable } from '@/backend/db/client';
+import { WithPage } from '@/backend/db/paging';
 import {
   accounts,
   deliveries,
@@ -79,25 +81,34 @@ const statusFilter = (status: string | undefined) => {
   return undefined;
 };
 
-const ListViews = (q: Queryable, businessId: string, filters: ItemFiltersType = {}): Promise<ItemViewRow[]> => {
+/** The filters of the item list, shared by the list and its count so a page and its total always agree. */
+const viewsWhere = (q: Queryable, businessId: string, filters: ItemFiltersType) => {
   const like = filters.search ? `%${filters.search}%` : undefined;
   const zoneCodes = filters.zone
     ? q.select({ code: locations.code }).from(locations).where(and(eq(locations.business_id, businessId), eq(locations.zone, filters.zone)))
     : undefined;
-  return q
+  return and(
+    eq(itemViews.business_id, businessId),
+    like ? or(ilike(itemViews.name, like), ilike(itemViews.sku, like)) : undefined,
+    filters.category ? eq(itemViews.category, filters.category) : undefined,
+    filters.kind ? eq(itemViews.kind, filters.kind) : undefined,
+    zoneCodes ? inArray(itemViews.location, zoneCodes) : undefined,
+    statusFilter(filters.status),
+  );
+};
+
+const ListViews = (q: Queryable, businessId: string, filters: ItemFiltersType = {}, page?: PageType): Promise<ItemViewRow[]> => {
+  const query = q
     .select()
     .from(itemViews)
-    .where(
-      and(
-        eq(itemViews.business_id, businessId),
-        like ? or(ilike(itemViews.name, like), ilike(itemViews.sku, like)) : undefined,
-        filters.category ? eq(itemViews.category, filters.category) : undefined,
-        filters.kind ? eq(itemViews.kind, filters.kind) : undefined,
-        zoneCodes ? inArray(itemViews.location, zoneCodes) : undefined,
-        statusFilter(filters.status),
-      ),
-    )
-    .orderBy(desc(itemViews.kind), sql`${itemViews.location} asc nulls last`, asc(itemViews.sku));
+    .where(viewsWhere(q, businessId, filters))
+    .orderBy(desc(itemViews.kind), sql`${itemViews.location} asc nulls last`, asc(itemViews.sku))
+    .$dynamic();
+  return WithPage(query, page);
+};
+
+const CountViews = (q: Queryable, businessId: string, filters: ItemFiltersType = {}): Promise<number> => {
+  return q.$count(itemViews, viewsWhere(q, businessId, filters));
 };
 
 const ListViewsByIds = async (q: Queryable, ids: string[]): Promise<ItemViewRow[]> => {
@@ -127,7 +138,7 @@ const SkuTaken = async (q: Queryable, businessId: string, sku: string): Promise<
   const [row] = await q
     .select({ id: items.id })
     .from(items)
-    .where(and(eq(items.business_id, businessId), eq(items.sku, sku)))
+    .where(and(eq(items.business_id, businessId), eq(items.sku, sku), isNull(items.archived_at)))
     .limit(1);
   return Boolean(row);
 };
@@ -152,7 +163,6 @@ const Insert = async (q: Queryable, businessId: string, input: ItemInsertType): 
   return row.id;
 };
 
-/** Many items in one statement. Returns each new id with its SKU (unique within a business). */
 const InsertMany = async (q: Queryable, businessId: string, rows: ItemInsertType[]): Promise<{ id: string; sku: string }[]> => {
   if (!rows.length) return [];
   return q.insert(items).values(rows.map((r) => toItemRecord(businessId, r))).returning({ id: items.id, sku: items.sku });
@@ -290,19 +300,18 @@ const ListMovements = (q: Queryable, itemId: string, limit: number): Promise<Mov
     .limit(limit);
 };
 
-/** What still depends on an item: open order lines, open delivery lines, made items built from it. */
 const CountOpenUses = async (q: Queryable, itemId: string): Promise<{ orders: number; deliveries: number; parents: number }> => {
   const [openOrders, openDeliveries, parents] = await Promise.all([
     q
       .select({ id: orderLines.order_id })
       .from(orderLines)
       .innerJoin(orders, eq(orders.id, orderLines.order_id))
-      .where(and(eq(orderLines.item_id, itemId), not(orders.closed))),
+      .where(and(eq(orderLines.item_id, itemId), not(orders.closed), isNull(orders.deleted_at))),
     q
       .select({ id: deliveryLines.delivery_id })
       .from(deliveryLines)
       .innerJoin(deliveries, eq(deliveries.id, deliveryLines.delivery_id))
-      .where(and(eq(deliveryLines.item_id, itemId), ne(deliveries.status, DeliveryStatusTypeEnum.RECEIVED))),
+      .where(and(eq(deliveryLines.item_id, itemId), ne(deliveries.status, DeliveryStatusTypeEnum.RECEIVED), isNull(deliveries.deleted_at))),
     q
       .select({ id: itemComponents.parent_id })
       .from(itemComponents)
@@ -315,6 +324,7 @@ const CountOpenUses = async (q: Queryable, itemId: string): Promise<{ orders: nu
 export const itemsRepository = {
   FindView,
   ListViews,
+  CountViews,
   ListViewsByIds,
   ListViewsBySkus,
   LockItem,

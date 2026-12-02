@@ -22,7 +22,6 @@ const Meter = ({ label, value, max, detail }: { label: string; value: number; ma
   </div>
 );
 
-/** The next charge in one line: after the trial, or at the end of the paid period. */
 const NextBill = ({ billing }: { billing: BillingResponseType }) => {
   const next = billing.nextBill;
   if (!next) return null;
@@ -37,7 +36,6 @@ const NextBill = ({ billing }: { billing: BillingResponseType }) => {
   );
 };
 
-/** Where the account's plan stands: what it is, how long it runs, how much of it is used, and what to do next. */
 export const PlanStatusPanel = ({ billing }: Props) => {
   const navigate = useNavigate();
   const cancel = billingService.useCancelPlan();

@@ -13,11 +13,9 @@ export const SignAccessToken = (accountId: string): string =>
     expiresIn: env.ACCESS_TOKEN_TTL as jwt.SignOptions['expiresIn'],
   });
 
-/** Who the token was issued to and when it expires (epoch ms). Throws when the token is invalid or expired. */
 export const VerifyAccessTokenClaims = (token: string): AccessClaimsType => {
   const claims = ClaimsSchema.parse(jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] }));
   return { accountId: claims.sub, expiresAt: claims.exp * 1000 };
 };
 
-/** Returns the account id the token was issued to. Throws when the token is invalid or expired. */
 export const VerifyAccessToken = (token: string): string => VerifyAccessTokenClaims(token).accountId;

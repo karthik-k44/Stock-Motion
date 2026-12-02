@@ -8,7 +8,6 @@ type HeroCardProps = {
   label: string;
   value: ReactNode;
   trend: TrendPoint[];
-  /** What the trend plots, for screen readers: "Stock value" */
   trendLabel: string;
   formatValue: (n: number) => string;
   /** Percentage for the pill; null hides it */
@@ -28,7 +27,6 @@ const plot = (trend: TrendPoint[]): ChartPoint[] => {
   return trend.map((t, i) => ({ x: (i / (trend.length - 1)) * 100, y: 56 - ((t.value - (low + high) / 2) / span) * 72 }));
 };
 
-/** The page's one headline number, on the brand gradient, over a real 14-day trend. */
 export const HeroCard = ({ label, value, trend, trendLabel, formatValue, change, changeLabel, className }: HeroCardProps) => {
   const [hovered, setHovered] = useState<number | null>(null);
   const last = trend.length - 1;

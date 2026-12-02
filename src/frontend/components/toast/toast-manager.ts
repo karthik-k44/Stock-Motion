@@ -14,7 +14,6 @@ const push = (tone: ToastTone, title: string, message?: string) => {
   return id;
 };
 
-/** Global toast queue — callable from services, components or plain functions. */
 export const ToastManager = {
   Success: (title: string, message?: string) => push('success', title, message),
   Error: (title: string, message?: string) => push('error', title, message),

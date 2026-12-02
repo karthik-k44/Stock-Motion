@@ -30,6 +30,8 @@ export const orders = pgTable(
     notes: text().notNull().default(''),
     created_at: createdAt(),
     closed_at: timestampTz(),
+    /** Set when it was deleted: hidden everywhere in the app, but kept in the database */
+    deleted_at: timestampTz(),
   },
   (t) => [
     unique('orders_business_id_number_key').on(t.business_id, t.number),
@@ -63,10 +65,8 @@ export const orderLines = pgTable(
 );
 
 export type OrderRecord = typeof orders.$inferSelect;
-/** An order with its assignee's name. */
 export type OrderRow = OrderRecord & { assignee_name: string | null };
 
-/** An order line with its item's details. */
 export type OrderLineRow = {
   order_id: string;
   item_id: string;

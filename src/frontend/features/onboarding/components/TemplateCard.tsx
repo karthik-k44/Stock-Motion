@@ -6,7 +6,6 @@ import { SCENE } from '../lib/onboarding-options';
 
 type Props = {
   template: TemplateResponseType;
-  /** How many inventories of this kind */
   count: number;
   /** No more can be added: every inventory paid for has a kind */
   full: boolean;
@@ -17,10 +16,6 @@ type Props = {
   onPreview: (previewing: boolean) => void;
 };
 
-/**
- * One kind of business with how many inventories of it to set up. The picture and words are a button that adds one
- * (or, when there's room for just one, picks this kind); the minus and plus fine-tune the number.
- */
 export const TemplateCard = ({ template, count, full, onChange, onPick, onPreview }: Props) => {
   const label = template.name.toLowerCase();
   return (

@@ -1,3 +1,4 @@
+import type { PageType } from '@/backend/common/utils/pagination';
 import { BadRequest, Conflict, NotFound } from '@/backend/common/errors';
 import { RecordActivity } from '@/backend/common/services/audit';
 import { ToIso, ToIsoOrNull } from '@/backend/common/utils/dates';
@@ -25,9 +26,11 @@ const toCustomer = (r: CustomerListRow): CustomerResponseType => ({
   createdAt: ToIso(r.created_at),
 });
 
-const List = async (scope: ScopeType, search?: string): Promise<CustomerResponseType[]> => {
-  return (await customersRepository.List(db, scope.businessId, search)).map(toCustomer);
+const List = async (scope: ScopeType, search?: string, page?: PageType): Promise<CustomerResponseType[]> => {
+  return (await customersRepository.List(db, scope.businessId, search, page)).map(toCustomer);
 };
+
+const Count = (scope: ScopeType, search?: string): Promise<number> => customersRepository.Count(db, scope.businessId, search);
 
 const find = async (scope: ScopeType, id: string, q: Queryable = db): Promise<CustomerResponseType> => {
   const row = await customersRepository.Find(q, scope.businessId, id);
@@ -76,4 +79,4 @@ const Delete = async (scope: ScopeType, id: string): Promise<void> => {
   BroadcastChange(scope.businessId, [ResourceTypeEnum.CUSTOMERS, ResourceTypeEnum.DASHBOARD]);
 };
 
-export const customersService = { List, Get, NameFor, Create, Update, Delete };
+export const customersService = { List, Count, Get, NameFor, Create, Update, Delete };

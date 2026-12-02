@@ -1,13 +1,7 @@
 import { CreatePen, INK, ORANGE, PAPER, PEACH, PENCIL, type SketchStroke } from './sketch-pen';
 
-/**
- * The hand-drawn cutaway of a company's stock behind its section: a supplier's truck at the door, goods scanned in,
- * racks of counted shelves, a packing bench, a van going out and a customer. Plain data, so the component only has to
- * paint it and the drawing can be re-laid without touching any React.
- */
 export const SKETCH_WIDTH = 1280;
 export const SKETCH_HEIGHT = 652;
-/** Empty sky above the scene, where the section's text sits. */
 export const SKETCH_TOP = -110;
 
 const GROUND = 540;
@@ -17,7 +11,6 @@ const CAPTION = 632;
 export type SketchNote = { x: number; y: number; text: string; size?: number; rotate?: number; color?: string; weight?: number; anchor?: 'start' | 'middle' | 'end' };
 /** `at` is when the pen reaches this part, in seconds after the sketch comes into view. */
 export type SketchPart = { name: string; at: number; strokes: SketchStroke[]; notes?: SketchNote[] };
-/** Where the parcel stops along the trail and what the laptop reports while it's there. */
 export type SketchStop = { x: number; caption: string; status: string; detail: string };
 
 export const ACCENT_TEXT = '#b35500';
@@ -33,14 +26,12 @@ export const STOPS: SketchStop[] = [
 
 const pen = CreatePen();
 
-/** A cardboard box seen from the front, with its strip of tape. */
 const box = (x: number, base: number, w: number, h: number, hot = false): SketchStroke[] => [
   ...pen.rect(x, base - h, w, h, hot ? { back: PAPER, fill: ORANGE, fillStyle: 'hachure', hachureGap: 5, roughness: 0.9 } : { back: PAPER, roughness: 0.9 }),
   ...pen.line(x + w / 2, base - h, x + w / 2, base - h * 0.62, { strokeWidth: 1.1, roughness: 0.6 }),
   ...pen.rect(x + w / 2 - 5, base - h, 10, h * 0.34, { strokeWidth: 0.9, roughness: 0.5, stroke: hot ? INK : PENCIL }),
 ];
 
-/** A carton with depth: top and side faces behind its front. */
 const carton = (x: number, base: number, w: number, h: number, depth: number): SketchStroke[] => [
   ...pen.poly([[x, base - h], [x + depth, base - h - depth * 0.6], [x + w + depth, base - h - depth * 0.6], [x + w, base - h]], { back: PEACH, roughness: 0.9 }),
   ...pen.poly([[x + w, base - h], [x + w + depth, base - h - depth * 0.6], [x + w + depth, base - depth * 0.6], [x + w, base]], { back: PAPER, fill: ORANGE, fillStyle: 'hachure', hachureGap: 4, roughness: 0.9 }),
@@ -70,7 +61,6 @@ const worker = (x: number, foot: number, hands: [[number, number], [number, numb
   ];
 };
 
-/** A far-off shed and tree in pencil: past the scene's edges, so the background keeps going on a wide screen. */
 const shed = (x: number, w: number, h: number): SketchStroke[] => [
   ...pen.rect(x, GROUND - h, w, h, { back: PAPER, stroke: PENCIL, strokeWidth: 1.2 }),
   ...pen.poly([[x - 9, GROUND - h], [x + w / 2, GROUND - h * 1.42], [x + w + 9, GROUND - h]], { back: PAPER, stroke: PENCIL, strokeWidth: 1.2 }),
@@ -297,5 +287,4 @@ export const SKETCH_PARCEL = {
   ],
 };
 
-/** The hand-circled number beside each caption. */
 export const SKETCH_MARKS: SketchStroke[][] = STOPS.map((stop) => pen.circle(stop.x, TRAIL, 24, { back: PAPER, stroke: ORANGE, strokeWidth: 1.5, roughness: 0.9 }));

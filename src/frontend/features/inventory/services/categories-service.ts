@@ -39,7 +39,6 @@ const useDeleteCategory = () =>
     errorTitle: 'Category not removed',
   });
 
-/** Display name for a category code; falls back to the code. */
 const CategoryName = (categories: CategoryResponseType[] | undefined, code: string) =>
   categories?.find((c) => c.code === code)?.name ?? code;
 

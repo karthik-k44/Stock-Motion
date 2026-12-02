@@ -1,24 +1,16 @@
-import { describedBy, Field, Select } from '@/frontend/components/form';
-import { CURRENCIES, OTHER_CURRENCY } from '../lib/onboarding-options';
+import { describedBy, Field } from '@/frontend/components/form';
+import { Icon } from '@/frontend/components/icon';
+import { BUSINESS_CURRENCY, BUSINESS_CURRENCY_NAME, BUSINESS_CURRENCY_SYMBOL } from '@/frontend/features/businesses/types';
 
 export type DraftInventoryType = { key: string; typeName: string; name: string };
 
 type Props = {
   inventories: DraftInventoryType[];
-  /** What the dropdown shows: a currency code, or OTHER_CURRENCY */
-  currencyChoice: string;
-  /** The 3-letter code typed when the list doesn't have it */
-  otherCurrency: string;
   errors: Record<string, string>;
   onName: (key: string, name: string) => void;
-  onCurrencyChoice: (choice: string) => void;
-  onOtherCurrency: (code: string) => void;
 };
 
-const OPTIONS = [...CURRENCIES.map((c) => ({ value: c.code, label: `${c.code} · ${c.name}` })), { value: OTHER_CURRENCY, label: 'Another currency…' }];
-
-/** A name for each inventory (filled in already, to change now or later in Settings), and the money they count in. */
-export const NamesStep = ({ inventories, currencyChoice, otherCurrency, errors, onName, onCurrencyChoice, onOtherCurrency }: Props) => (
+export const NamesStep = ({ inventories, errors, onName }: Props) => (
   <div className="grid gap-5">
     <div className="grid gap-3">
       {inventories.map((inv, i) => {
@@ -42,24 +34,17 @@ export const NamesStep = ({ inventories, currencyChoice, otherCurrency, errors, 
         );
       })}
     </div>
-    <div className={currencyChoice === OTHER_CURRENCY ? 'grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]' : 'grid'}>
-      <Field id="biz-currency" label="Currency" error={currencyChoice === OTHER_CURRENCY ? undefined : errors.currency}>
-        <Select id="biz-currency" className="h-12 rounded-xl text-[15px]" value={currencyChoice} options={OPTIONS} onChange={onCurrencyChoice} />
-      </Field>
-      {currencyChoice === OTHER_CURRENCY && (
-        <Field id="biz-currency-code" label="3-letter code" error={errors.currency}>
-          <input
-            id="biz-currency-code"
-            className="input h-12 rounded-xl text-[15px] uppercase sm:w-32"
-            placeholder="e.g. MXN"
-            value={otherCurrency}
-            maxLength={3}
-            onChange={(e) => onOtherCurrency(e.target.value.toUpperCase())}
-            aria-invalid={Boolean(errors.currency)}
-            aria-describedby={describedBy('biz-currency-code', errors.currency)}
-          />
-        </Field>
-      )}
+    <div className="flex items-center gap-3 rounded-xl border border-line bg-canvas px-4 py-3" role="group" aria-label="Currency">
+      <span className="grid size-9 flex-none place-items-center rounded-lg bg-primary-50 text-base font-bold text-primary-700" aria-hidden>
+        {BUSINESS_CURRENCY_SYMBOL}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="m-0 text-sm font-semibold text-ink">
+          Currency: {BUSINESS_CURRENCY} · {BUSINESS_CURRENCY_NAME}
+        </p>
+        <p className="m-0 text-xs text-muted-foreground">Every inventory counts in rupees for now. More currencies are coming.</p>
+      </div>
+      <Icon name="check" size={16} className="flex-none text-primary-700" />
     </div>
   </div>
 );

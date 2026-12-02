@@ -52,7 +52,6 @@ type IconProps = {
   name: IconName;
   size?: number;
   className?: string;
-  /** When set, the icon is announced; otherwise it is decorative. */
   label?: string;
 };
 

@@ -12,10 +12,6 @@ const MORE = [
   { to: paths.pricing, label: 'Compare the plans' },
 ];
 
-/**
- * The How it works page: setting up, then the loop one box takes through a working day, how that loop reads for each
- * kind of business, and what keeps the numbers right.
- */
 export const HowItWorks = () => {
   useDocumentTitle('How it works');
   const motion = usePageMotion();

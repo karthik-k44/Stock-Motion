@@ -12,7 +12,6 @@ const Fact = ({ label, value }: { label: string; value: string }) => (
   </div>
 );
 
-/** The invoice laid out like the PDF: who it's from and to, the line bought, the total and how it was paid. */
 export const InvoiceDocument = ({ invoice }: { invoice: InvoiceResponseType }) => {
   const money = (minor: number) => FormatMoney(minor, invoice.currency);
   const paid = invoice.status === InvoiceStatusTypeEnum.PAID;

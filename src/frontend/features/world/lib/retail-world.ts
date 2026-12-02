@@ -38,7 +38,6 @@ const door = (n: number): WorldObjectSpecType => ({
   link: { label: 'Open deliveries', to: paths.deliveries },
 });
 
-/** The warehouse: racks per aisle, three inbound doors, the outbound door, the packing bench and the road. */
 export const RETAIL_WORLD: WorldLayoutType = {
   scene: RetailScene,
   objects: [

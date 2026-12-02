@@ -93,6 +93,16 @@ Predictions mirror the server's rules in pure helpers (`inventory/lib/stock-math
 
 There is no `ApiResponse<T>` envelope; the API returns resources directly. Errors are `{ error: { code, message, details } }` and surface as `ApiError`.
 
+### Pagination
+
+Every list endpoint takes an optional `?page=&pageSize=` (page size 1–100, default 25; `common/utils/pagination.ts`). With `page` it returns that page as the usual array plus an `X-Total-Count` header; without it, the whole list as before — the live world, pickers, imports and counts rely on that.
+- **Backend:** the controller reads `PageOf(req.query)` and answers with `SendList(res, rows, total)`. Each repository builds its filters once (`listWhere`) for both the page (`WithPage(query.$dynamic(), page)` from `db/paging.ts`) and its `Count`, and ends its `ORDER BY` on a unique column so pages never overlap.
+- **Frontend:** a paged screen uses `usePagination(filters)` (`hooks/use-pagination.ts`: back to page 1 when the filters change), a `useGetXxxPage(filter, page)` hook built on `Biz.GetPage` (returns `{ rows, total }`), and the `<Pagination>` component under the table (`compact` in a split view's list column, with `className="split-foot"`). `PatchWhere` patches cached pages as well as whole lists.
+
+### Filter bars
+
+Search bars (`SearchInput`, shadcn Input) and selects (`Select`, shadcn Select) are 32px (`h-8`). Inside `.filters`, a chosen filter — anything but the select's first, "All …" option — and a typed search are tinted in the primary shade. End every filter bar with `<ClearFilters active onClear />`, which appears once something is filtered. Tabs that switch what a list shows use `SegmentedControl` with `tabs` (the Products look: underlined, orange when active, scrolling sideways when they don't fit); the plain pill `SegmentedControl` is for choosing a value in a form.
+
 ## UI: Tailwind, shadcn/ui and the theme
 
 - **One stylesheet entry**, `styles/index.css`. Cascade layers decide who wins: `theme` (tokens) → `base` (a reset for shadcn elements only) → `components` (the older CSS files) → `utilities` (Tailwind). So a Tailwind class always beats component CSS. Tailwind's global preflight is not loaded; `base.css` is the reset the older screens rely on.

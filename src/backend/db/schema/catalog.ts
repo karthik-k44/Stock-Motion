@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
-import { check, foreignKey, index, integer, pgTable, primaryKey, text, unique } from 'drizzle-orm/pg-core';
+import { check, foreignKey, index, integer, pgTable, primaryKey, text, uniqueIndex } from 'drizzle-orm/pg-core';
 import { businesses } from './businesses';
-import { createdAt } from './_shared';
+import { createdAt, timestampTz } from './_shared';
 import { prefixedId } from './ids';
 
 export const locations = pgTable(
@@ -44,10 +44,13 @@ export const suppliers = pgTable(
     phone: text().notNull().default(''),
     lead_days: integer().notNull().default(2),
     created_at: createdAt(),
+    /** Set when it was deleted: hidden everywhere in the app, but kept in the database */
+    deleted_at: timestampTz(),
   },
   (t) => [
     check('suppliers_lead_days_check', sql`${t.lead_days} >= 0`),
-    unique('suppliers_business_id_name_key').on(t.business_id, t.name),
+    // Unique among live suppliers only, so a name can be used again after "Clear all data".
+    uniqueIndex('suppliers_business_id_name_key').on(t.business_id, t.name).where(sql`${t.deleted_at} IS NULL`),
     foreignKey({ name: 'suppliers_business_id_fkey', columns: [t.business_id], foreignColumns: [businesses.id] }).onDelete('cascade'),
   ],
 );
@@ -63,6 +66,8 @@ export const customers = pgTable(
     address: text().notNull().default(''),
     notes: text().notNull().default(''),
     created_at: createdAt(),
+    /** Set when it was deleted: hidden everywhere in the app, but kept in the database */
+    deleted_at: timestampTz(),
   },
   (t) => [
     foreignKey({ name: 'customers_business_id_fkey', columns: [t.business_id], foreignColumns: [businesses.id] }).onDelete('cascade'),

@@ -7,10 +7,10 @@ import { DeliveryStatusBadge } from '@/frontend/features/deliveries/components/D
 import type { DeliveryResponseType } from '@/frontend/features/deliveries/types';
 import { FormatDateTime, FormatNumber } from '@/frontend/utils/format';
 
-export const UpcomingDeliveries = ({ deliveries }: { deliveries: DeliveryResponseType[] }) => {
+export const UpcomingDeliveries = ({ deliveries, className }: { deliveries: DeliveryResponseType[]; className?: string }) => {
   const { labels } = businessesService.useBusiness().template;
   return (
-    <Card title={labels.deliveries} actions={<Link className="link small" to={paths.deliveries}>See all</Link>}>
+    <Card title={labels.deliveries} className={className} scroll actions={<Link className="link small" to={paths.deliveries}>See all</Link>}>
       {!deliveries.length ? (
         <EmptyState icon="truck" title="Nothing on the way" />
       ) : (

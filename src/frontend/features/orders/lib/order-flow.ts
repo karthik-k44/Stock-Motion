@@ -44,7 +44,6 @@ export const PredictAdvance = (o: OrderResponseType, stage: OrderStageType): Ord
   };
 };
 
-/** The order after using `qty` of one line (or every open line when `sku` is omitted). */
 export const PredictConsume = (o: OrderResponseType, sku?: string, qty?: number): OrderResponseType => {
   const lines = o.lines.map((l) => {
     if (sku ? l.sku !== sku : l.done >= l.qty) return l;
@@ -53,7 +52,6 @@ export const PredictConsume = (o: OrderResponseType, sku?: string, qty?: number)
   return { ...o, lines, doneUnits: lines.reduce((s, l) => s + l.done, 0) };
 };
 
-/** Shortages attached to a 409 from the server, if any. */
 export const ShortagesFromError = (details: unknown): OrderShortageType[] => {
   if (details && typeof details === 'object' && 'shortages' in details && Array.isArray((details as { shortages: unknown }).shortages)) {
     return (details as { shortages: OrderShortageType[] }).shortages;

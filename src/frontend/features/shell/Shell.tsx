@@ -19,7 +19,6 @@ import { SignOutButton } from './components/SignOutButton';
 import { TopbarLinks } from './components/TopbarLinks';
 import { TopbarSearch } from './components/TopbarSearch';
 
-/** The signed-in app: navigation in the business's vocabulary, plus everything that lives across screens. */
 const Frame = () => {
   const { connected } = useRealtime();
   const navigation = useNavigation();

@@ -19,17 +19,19 @@ const LEGEND: { status: WorldBinType['status']; label: string }[] = [
   { status: 'EMPTY', label: 'Empty' },
 ];
 
-/** The zone's shelves as a map: one cell per real slot (top level first), coloured by what it holds. */
 export const BinMap = ({ columns, cells, label }: { columns: number; cells: WorldBinType[]; label: string }) => {
   const counts = LEGEND.map((l) => `${cells.filter((c) => c.status === l.status).length} ${l.label.toLowerCase()}`).join(', ');
   return (
     <div className="grid gap-2">
-      <div className="grid gap-1.5" role="img" aria-label={`${label}: ${counts}`} style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+      {/* Cells keep the shelf's real columns but never shrink below a readable code; a wide shelf scrolls sideways. */}
+      <div className="overflow-x-auto pb-1">
+        <div className="grid gap-1.5" role="img" aria-label={`${label}: ${counts}`} style={{ gridTemplateColumns: `repeat(${columns}, minmax(36px, 1fr))` }}>
         {cells.map((c) => (
           <span key={c.code} title={c.label} className={Cn('grid h-7 min-w-0 place-items-center overflow-hidden rounded-lg px-0.5 font-mono text-[10px] font-semibold', BIN[c.status])}>
             <span className="truncate">{c.code}</span>
           </span>
         ))}
+        </div>
       </div>
       <div className="flex flex-wrap gap-x-3 gap-y-1" aria-hidden>
         {LEGEND.map((l) => (
@@ -71,7 +73,6 @@ export const StatTiles = ({ stats, currency, animate }: { stats: WorldStatType[]
 
 type FactsProps = { facts: WorldFactType[]; empty?: string; onSelect: (s: WorldSelectionType) => void };
 
-/** Label / value rows. A row that stands for a record opens it in the inspector. */
 export const FactList = ({ facts, empty, onSelect }: FactsProps) => {
   if (!facts.length) {
     return empty ? (

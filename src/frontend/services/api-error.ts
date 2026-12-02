@@ -14,7 +14,6 @@ export class ApiError extends Error {
     this.details = details;
   }
 
-  /** Field errors from a `VALIDATION_FAILED` response, keyed by field name. */
   fieldErrors(): Record<string, string> {
     if (this.code !== 'VALIDATION_FAILED' || !this.details || typeof this.details !== 'object') return {};
     return Object.fromEntries(

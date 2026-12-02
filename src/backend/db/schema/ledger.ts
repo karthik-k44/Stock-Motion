@@ -54,7 +54,6 @@ export const activity = pgTable(
 export type MovementRecord = typeof movements.$inferSelect;
 export type ActivityRecord = typeof activity.$inferSelect;
 
-/** A ledger row joined with the item sku and actor name. */
 export type MovementRow = {
   id: string;
   at: DbDate;
@@ -68,5 +67,4 @@ export type MovementRow = {
   note: string;
 };
 
-/** An activity row joined with the actor name. */
 export type ActivityRow = Omit<ActivityRecord, 'business_id'> & { actor_name: string | null };

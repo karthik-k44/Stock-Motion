@@ -3,13 +3,17 @@ import { Link } from 'react-router';
 import { Button } from '@/frontend/components/button';
 import { Card } from '@/frontend/components/card';
 import { EmptyState, ErrorState, SkeletonRows } from '@/frontend/components/feedback';
+import { ClearFilters, SearchInput } from '@/frontend/components/form';
 import { PageHeader } from '@/frontend/components/layout';
 import { ConfirmManager } from '@/frontend/components/modal';
+import { Pagination } from '@/frontend/components/pagination';
 import { paths } from '@/frontend/config/paths';
 import { businessesService } from '@/frontend/features/businesses/services';
 import { IsManagementRole } from '@/frontend/features/businesses/types';
 import { deliveriesService } from '@/frontend/features/deliveries/services';
+import { useDebouncedValue } from '@/frontend/hooks/use-debounced-value';
 import { useDocumentTitle } from '@/frontend/hooks/use-document-title';
+import { usePagination } from '@/frontend/hooks/use-pagination';
 import { SupplierModal } from './components/SupplierModal';
 import { suppliersService } from './services';
 import type { SupplierResponseType } from './types';
@@ -18,7 +22,10 @@ export const Suppliers = () => {
   const business = businessesService.useBusiness();
   const { labels } = business.template;
   useDocumentTitle(labels.suppliers);
-  const { data, isPending, isError, error, refetch } = suppliersService.useGetSuppliers();
+  const [search, setSearch] = useState('');
+  const q = useDebouncedValue(search.trim());
+  const pagination = usePagination(q);
+  const { data, isPending, isError, error, refetch, isFetching } = suppliersService.useGetSuppliersPage(q || undefined, pagination);
   const remove = suppliersService.useDeleteSupplier();
   const reorder = deliveriesService.useReorder();
   const [editing, setEditing] = useState<SupplierResponseType | 'new' | null>(null);
@@ -32,12 +39,23 @@ export const Suppliers = () => {
         actions={manager && <Button variant="primary" icon="plus" onClick={() => setEditing('new')}>Add {labels.supplier.toLowerCase()}</Button>}
       />
       <Card flush>
+        <div className="table-head">
+          <h2 className="table-head-title">{labels.suppliers}</h2>
+          <div className="filters">
+            <SearchInput label={`Search ${labels.suppliers.toLowerCase()}`} placeholder="Name, contact or email…" value={search} onChange={setSearch} busy={isFetching && !isPending} />
+            <ClearFilters active={search !== ''} onClear={() => setSearch('')} />
+          </div>
+        </div>
         {isPending ? (
           <SkeletonRows rows={5} label="Loading" />
         ) : isError ? (
           <ErrorState message={error.message} onRetry={() => refetch()} />
-        ) : !data.length ? (
-          <EmptyState icon="store" title={`No ${labels.suppliers.toLowerCase()} yet`} action={manager && <Button size="sm" onClick={() => setEditing('new')}>Add one</Button>} />
+        ) : !data.total ? (
+          search ? (
+            <EmptyState icon="search" title={`No ${labels.suppliers.toLowerCase()} match “${search.trim()}”`} action={<Button size="sm" onClick={() => setSearch('')}>Clear filters</Button>} />
+          ) : (
+            <EmptyState icon="store" title={`No ${labels.suppliers.toLowerCase()} yet`} action={manager && <Button size="sm" onClick={() => setEditing('new')}>Add one</Button>} />
+          )
         ) : (
           <div className="table-wrap">
             <table className="table table-cards">
@@ -53,7 +71,7 @@ export const Suppliers = () => {
                 </tr>
               </thead>
               <tbody>
-                {data.map((s) => (
+                {data.rows.map((s) => (
                   <tr key={s.id}>
                     <th scope="row" data-label="Name"><span className="cell-strong">{s.name}</span></th>
                     <td data-label="Contact">
@@ -85,6 +103,7 @@ export const Suppliers = () => {
             </table>
           </div>
         )}
+        {data && <Pagination pagination={pagination} total={data.total} noun={labels.suppliers.toLowerCase()} />}
       </Card>
       {editing && <SupplierModal supplier={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
     </div>

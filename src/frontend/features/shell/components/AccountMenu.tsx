@@ -1,7 +1,6 @@
 import { authService } from '@/frontend/features/auth/services';
 import { businessesService } from '@/frontend/features/businesses/services';
 
-/** Who is signed in and their role here. */
 export const AccountMenu = () => {
   const { data: account } = authService.useGetSession();
   const business = businessesService.useBusiness();

@@ -31,7 +31,6 @@ export const PeriodStart = (b: BillingResponseType, choice: PlanChoiceType): str
   return b.provider === BillingProviderTypeEnum.TRIAL || samePlan ? b.currentPeriodEnd : null;
 };
 
-/** Exactly what is being bought: the plan, the price per inventory × inventories, when it starts and how it renews. */
 export const OrderSummary = ({ billing, plan, choice }: Props) => {
   const each = PricePerInventory(plan, choice.interval) ?? 0;
   const total = TotalFor(plan, choice.interval, choice.quantity);

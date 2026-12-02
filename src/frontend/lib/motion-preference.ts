@@ -1,6 +1,5 @@
 import { MotionPreferenceTypeEnum } from '@/frontend/types';
 
-/** User's animation preference, combined with the OS "reduce motion" setting. */
 const KEY = 'stockmotion:motion';
 const query = typeof window !== 'undefined' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 

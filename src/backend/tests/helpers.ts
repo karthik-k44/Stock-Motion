@@ -33,7 +33,6 @@ export const SignUp = async (name = 'Test Owner'): Promise<SessionType> => {
   return { token: res.body.accessToken, accountId: res.body.account.id, email, cookie: RefreshCookie(res) };
 };
 
-/** The `sm_refresh=…` pair from a response's Set-Cookie header. */
 export const RefreshCookie = (res: request.Response): string => {
   const header = res.headers['set-cookie'] as unknown as string[] | undefined;
   return (header ?? []).find((c) => c.startsWith('sm_refresh='))?.split(';')[0] ?? '';
@@ -54,7 +53,6 @@ export const CreateBusiness = async (owner: SessionType, type: BusinessTypeEnum,
   return business;
 };
 
-/** Requests against `/api/businesses/:businessId/…` as one signed-in account. */
 export const Client = (token: string, businessId: string) => {
   const url = (path: string) => `/api/businesses/${businessId}${path}`;
   const auth = (r: request.Test) => r.set('authorization', `Bearer ${token}`);
@@ -67,7 +65,6 @@ export const Client = (token: string, businessId: string) => {
   };
 };
 
-/** A signed-up owner with one business of `type`, ready to call. */
 export const OwnerWithBusiness = async (type: BusinessTypeEnum, sampleData = true) => {
   const session = await SignUp();
   const business = await CreateBusiness(session, type, sampleData);

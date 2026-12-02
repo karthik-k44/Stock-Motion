@@ -21,7 +21,6 @@ export const LogoMark = ({ className }: { className?: string }) => (
   </svg>
 );
 
-/** The name, heavy then lighter. Takes its size and colour from around it. */
 export const LogoName = () => (
   <span className="font-bold tracking-[-0.035em]">
     Stock<span className="font-medium">Motion</span>

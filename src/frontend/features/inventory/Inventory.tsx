@@ -5,12 +5,14 @@ import { Card } from '@/frontend/components/card';
 import { EmptyState, ErrorState, SkeletonRows } from '@/frontend/components/feedback';
 import { SegmentedControl } from '@/frontend/components/form';
 import { PageHeader } from '@/frontend/components/layout';
+import { Pagination } from '@/frontend/components/pagination';
 import { businessesService } from '@/frontend/features/businesses/services';
 import { IsManagementRole } from '@/frontend/features/businesses/types';
 import { useDebouncedValue } from '@/frontend/hooks/use-debounced-value';
 import { useDocumentTitle } from '@/frontend/hooks/use-document-title';
 import { useItemDrawer } from '@/frontend/hooks/use-item-drawer';
-import { FormatMoney } from '@/frontend/utils/format';
+import { usePagination } from '@/frontend/hooks/use-pagination';
+import { FormatNumber } from '@/frontend/utils/format';
 import { ImportModal } from './components/ImportModal';
 import { InventoryFilters, type InventoryFilterState } from './components/InventoryFilters';
 import { InventoryOverview } from './components/InventoryOverview';
@@ -70,9 +72,10 @@ export const Inventory = () => {
     zone: kind === ItemKindTypeEnum.STOCK ? filters.zone || undefined : undefined,
     status: filters.status === 'ALL' ? undefined : filters.status,
   };
-  const { data, isPending, isError, error, refetch, isFetching } = inventoryService.useGetItems(params);
+  const pagination = usePagination(params);
+  const { data, isPending, isError, error, refetch, isFetching } = inventoryService.useGetItemsPage(params, pagination);
   const filtered = JSON.stringify(filters) !== JSON.stringify(EMPTY);
-  const value = data?.reduce((s, i) => s + i.onHand * i.cost, 0) ?? 0;
+  const noun = KindOptions(labels).find((k) => k.value === kind)?.label.toLowerCase() ?? 'items';
 
   return (
     <div className="page">
@@ -93,19 +96,24 @@ export const Inventory = () => {
         <Card flush>
           <div className="table-head">
             <h2 className="table-head-title">{labels.items}</h2>
-            <InventoryFilters kind={kind} value={filters} onChange={setFilters} searching={isFetching && !isPending} />
+            <InventoryFilters
+              kind={kind}
+              value={filters}
+              onChange={setFilters}
+              searching={isFetching && !isPending}
+              filtered={filtered}
+              onClear={() => setFilters(EMPTY)}
+            />
           </div>
           <SegmentedControl label="What to show" tabs className="table-tabs" value={kind} options={KindOptions(labels)} onChange={(k) => (setKind(k), setFilters(EMPTY))} />
           <p className="result-count" role="status" aria-live="polite">
-            {data
-              ? `${data.length} item${data.length === 1 ? '' : 's'}${kind === ItemKindTypeEnum.STOCK ? ` · stock value ${FormatMoney(value, business.currency)}` : ''}`
-              : 'Loading…'}
+            {data ? `${FormatNumber(data.total)} ${data.total === 1 ? 'item' : 'items'}${filtered ? ' match' : ''}` : 'Loading…'}
           </p>
           {isPending ? (
             <SkeletonRows rows={8} label="Loading items" />
           ) : isError ? (
             <ErrorState message={error.message} onRetry={() => refetch()} />
-          ) : data.length === 0 ? (
+          ) : data.total === 0 ? (
             <EmptyState
               icon={filtered ? 'search' : 'box'}
               title={filtered ? 'Nothing matches these filters' : `No ${KindOptions(labels).find((k) => k.value === kind)?.label.toLowerCase()} yet`}
@@ -120,7 +128,10 @@ export const Inventory = () => {
               {filtered ? 'Try a different name or SKU, or widen the filters.' : kind === ItemKindTypeEnum.STOCK ? 'Add items one by one, or import your spreadsheet as CSV.' : undefined}
             </EmptyState>
           ) : (
-            <InventoryTable kind={kind} items={data} selectedSku={drawer.sku} onSelect={drawer.open} />
+            <>
+              <InventoryTable kind={kind} items={data.rows} selectedSku={drawer.sku} onSelect={drawer.open} />
+              <Pagination pagination={pagination} total={data.total} noun={noun} />
+            </>
           )}
         </Card>
       </div>

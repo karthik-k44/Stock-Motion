@@ -7,7 +7,6 @@
 .overview-lead { grid-row: span 2; }
 .overview-wide { grid-column: span 2; }
 
-/* hero */
 .hero-card {
   position: relative;
   isolation: isolate;
@@ -61,7 +60,6 @@
 }
 .hero-tip strong { color: var(--ink); font-size: 13.5px; font-weight: 700; }
 
-/* the gradient button and meter from the hero, for a card's one main action */
 .cta-gradient { height: 42px; border-radius: 10px; background: linear-gradient(100deg, var(--color-hero-from), var(--color-hero-to)); }
 .cta-gradient:hover { background: linear-gradient(100deg, var(--color-hero-from), var(--color-hero-via)); }
 
@@ -76,7 +74,6 @@
 .meter-gradient { height: 8px; }
 .meter-gradient [data-slot='progress-indicator'] { background: linear-gradient(90deg, var(--color-hero-from), var(--color-hero-to)); }
 
-/* stacked columns */
 .columns { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-rows: 200px auto; column-gap: 8px; row-gap: 8px; }
 .columns-grid { position: relative; grid-column: 1 / -1; grid-row: 1; }
 .columns-tick { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 8px; transform: translateY(50%); color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }

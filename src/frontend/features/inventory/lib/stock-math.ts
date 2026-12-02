@@ -1,6 +1,5 @@
 import { AdjustModeTypeEnum, ItemKindTypeEnum, StockStatusTypeEnum, type ItemResponseType } from '../types';
 
-/** On-hand quantity after an adjustment. */
 export const NextOnHand = (onHand: number, mode: AdjustModeTypeEnum, qty: number): number => {
   if (mode === AdjustModeTypeEnum.ADD) return onHand + qty;
   if (mode === AdjustModeTypeEnum.REMOVE) return onHand - qty;
@@ -15,7 +14,6 @@ export const StatusOf = (item: Pick<ItemResponseType, 'kind' | 'onHand' | 'avail
   return StockStatusTypeEnum.IN_STOCK;
 };
 
-/** A stock item with a new on-hand quantity, its derived numbers recomputed. */
 export const WithOnHand = <T extends ItemResponseType>(item: T, onHand: number): T => {
   const available = Math.max(onHand - item.reserved, 0);
   return { ...item, onHand, available, status: StatusOf({ ...item, onHand, available }) };

@@ -24,8 +24,7 @@
 .brand-mark { display: grid; place-items: center; }
 .brand-name { display: block; font-weight: 800; color: var(--ink); font-size: 18px; letter-spacing: -0.01em; }
 
-.nav-scroll { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -6px; padding: 0 6px; }
-.nav-group + .nav-group { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.nav-scroll { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -6px; padding: 0 6px; }.nav-group + .nav-group { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
 .nav-heading { padding: 6px 10px; font-size: 12.5px; font-weight: 700; color: var(--ink); }
 .nav-list { display: grid; gap: 2px; }
 .nav-link {
@@ -93,7 +92,6 @@
 .greeting-name { overflow: hidden; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; text-overflow: ellipsis; }
 .topbar-search { width: clamp(180px, 22vw, 280px); }
 .topbar-search .search { min-width: 0; }
-.topbar-search .input { height: 38px; border-color: var(--line); border-radius: 10px; }
 .icon-link {
   position: relative;
   display: grid;
@@ -141,6 +139,20 @@
 .split { display: grid; gap: 20px; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); align-items: start; }
 .split-list { position: sticky; top: calc(var(--topbar-h) + 16px); max-height: calc(100dvh - var(--topbar-h) - 32px); overflow: auto; }
 .split-detail { min-height: 420px; }
+
+/*
+ * List-and-detail pages (sales orders, customers, deliveries): the page is exactly one screen tall. Inside the list
+ * card only the rows scroll (search and filters stay on top); the detail stays where it is and only scrolls inside
+ * itself when it is taller than the screen. Very short windows fall back to a normal scrolling page (min-height).
+ */
+.page-split { display: flex; flex-direction: column; height: calc(100dvh - var(--topbar-h)); min-height: 560px; }
+.page-split > :not(.split) { flex: none; }
+.page-split > .split { flex: 1; min-height: 0; align-items: stretch; }
+.page-split .split-list { position: static; max-height: none; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.page-split .split-list > .filters,
+.page-split .split-list > .split-foot { flex: none; }
+.page-split .split-list > :not(.filters, .split-foot) { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.page-split .split-detail { min-height: 0; overflow-y: auto; }
 .back-link { display: none; margin-bottom: 8px; }
 
 .scrim { display: none; }

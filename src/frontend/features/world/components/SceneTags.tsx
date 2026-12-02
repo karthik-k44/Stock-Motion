@@ -32,7 +32,6 @@ type TagProps = {
   onClick: () => void;
 };
 
-/** A pill above an object: its short name on a status-coloured chip, then what its records say right now. */
 const Tag = ({ short, text, tone, selected, focus, compact, label, onClick }: TagProps) => (
   <button
     type="button"
@@ -56,7 +55,6 @@ const Tag = ({ short, text, tone, selected, focus, compact, label, onClick }: Ta
   </button>
 );
 
-/** Live tags over the scene (objects and moving vehicles) and the drop pins of the open tracker tab. */
 export const SceneTags = ({ prepared, objects, ctx, poses, highlighted, tab, tags, compact, zoom, tagEls, onPick, onSelect }: Props) => {
   const { proj } = prepared;
   // Tags keep their size while the scene is zoomed.

@@ -15,7 +15,6 @@ const STATUS = [
   { value: DeliveryStatusTypeEnum.IN_TRANSIT, label: 'Already on the way' },
 ];
 
-/** Book stock coming in from a supplier. */
 export const NewDeliveryModal = ({ onClose, onSaved }: { onClose: () => void; onSaved: (number: string) => void }) => {
   const { labels } = businessesService.useBusiness().template;
   const { data: suppliers = [] } = suppliersService.useGetSuppliers();

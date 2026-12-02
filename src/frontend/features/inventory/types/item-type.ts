@@ -7,7 +7,6 @@ export type ItemKindTypeEnum = (typeof ItemKindTypeEnum)[keyof typeof ItemKindTy
 export const StockStatusTypeEnum = { IN_STOCK: 'IN_STOCK', LOW: 'LOW', OUT: 'OUT' } as const;
 export type StockStatusTypeEnum = (typeof StockStatusTypeEnum)[keyof typeof StockStatusTypeEnum];
 
-/** Stock statuses plus the two derived filters (has reserved / has incoming stock). */
 export const ItemFilterStatusTypeEnum = { ...StockStatusTypeEnum, RESERVED: 'RESERVED', INCOMING: 'INCOMING' } as const;
 export type ItemFilterStatusTypeEnum = (typeof ItemFilterStatusTypeEnum)[keyof typeof ItemFilterStatusTypeEnum];
 

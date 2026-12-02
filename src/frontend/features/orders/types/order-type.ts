@@ -73,5 +73,4 @@ export type UpdateOrderInput = {
   notes?: string;
 };
 
-/** Stock shortage detail returned with a 409 when an order can't be reserved. */
 export type OrderShortageType = { sku: string; name: string; unit: string; needed: number; available: number };

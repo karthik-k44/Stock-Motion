@@ -1,6 +1,8 @@
+import type { ReactNode } from 'react';
 import { Cn } from '@/frontend/lib/utils';
 
-type Segment<T extends string> = { value: T; label: string; count?: number };
+/** `label` may be rich (e.g. a short name on phones and a long one on wide screens). */
+type Segment<T extends string> = { value: T; label: ReactNode; count?: number };
 
 type SegmentedControlProps<T extends string> = {
   label: string;
@@ -13,7 +15,6 @@ type SegmentedControlProps<T extends string> = {
   className?: string;
 };
 
-/** A radio group styled as segmented tabs; arrow keys move between options. */
 export const SegmentedControl = <T extends string>({ label, value, options, onChange, size = 'md', tabs, className }: SegmentedControlProps<T>) => {
   const move = (dir: 1 | -1) => {
     const i = options.findIndex((o) => o.value === value);

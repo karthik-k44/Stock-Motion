@@ -12,7 +12,6 @@ type Props = {
   className?: string;
 };
 
-/** How far stock is from healthy: the money it takes to get there, and a way into the list of what is short. */
 export const RestockCard = ({ items, onReview, className }: Props) => {
   const { currency, template } = businessesService.useBusiness();
   const out = items.filter((i) => i.status === StockStatusTypeEnum.OUT).length;

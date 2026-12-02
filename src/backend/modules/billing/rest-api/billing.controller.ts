@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import { PageOf, SendList } from '@/backend/common/utils/pagination';
 import { BadRequest } from '@/backend/common/errors';
 import { AccountOf } from '@/backend/middleware/auth.middleware';
 import { billingCheckoutService } from '../billing-checkout.service';
@@ -20,7 +21,9 @@ export const billingController = {
     res.json(await billingCheckoutService.VerifyCheckout(AccountOf(req), VerifyCheckoutSchema.parse(req.body)));
   },
   ListInvoices: async (req: Request, res: Response) => {
-    res.json(await billingInvoicesService.List(AccountOf(req).id));
+    const accountId = AccountOf(req).id;
+    const page = PageOf(req.query);
+    SendList(res, await billingInvoicesService.List(accountId, page), page && (await billingInvoicesService.Count(accountId)));
   },
   GetInvoice: async (req: Request, res: Response) => {
     res.json(await billingInvoicesService.Get(AccountOf(req).id, InvoiceIdParamSchema.parse(req.params).invoiceId));

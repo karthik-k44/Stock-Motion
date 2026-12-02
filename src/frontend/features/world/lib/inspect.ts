@@ -14,7 +14,6 @@ const MAX_FACTS = 8;
 
 const worst = (items: ItemResponseType[]) => items.reduce<StockStatusTypeEnum | null>((w, i) => (w === null || SEVERITY[i.status] < SEVERITY[w] ? i.status : w), null);
 
-/** The zone's real slots, top level first, each coloured by the worst stock status it holds. */
 const BinsOf = (zone: StorageZoneType, locations: LocationResponseType[]): { columns: number; cells: WorldBinType[] } => {
   const sorted = [...locations].sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
   const columns = Math.max(1, Math.min(zone.bins > 1 ? zone.bins : 4, 10, sorted.length));
@@ -37,7 +36,6 @@ export const ItemFactValue = (i: ItemResponseType): string => {
   return parts.join(' · ');
 };
 
-/** The records an object stands for: a zone's items, the deliveries at a dock, the orders on a bench. */
 const RecordFacts = (spec: WorldObjectSpecType, ctx: WorldContextType): WorldFactType[] => {
   if (spec.zone) {
     return [...ZoneItems(ctx, spec.zone)]

@@ -49,7 +49,6 @@ export const sessionState = {
   },
 };
 
-/** `/businesses/:id/<path>` for the current business. */
 export const BusinessPath = (path: string): string => {
   if (!businessId) throw new Error('No business selected');
   return `/businesses/${businessId}${path}`;

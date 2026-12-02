@@ -14,7 +14,6 @@ const EASE = 'power3.out';
  * motion off none of them runs at all: the markup is already the finished page.
  */
 
-/** Everything the frame of the site does: the navbar drops in once and the footer's wordmark rises from behind its skyline. */
 export const useFrameMotion = () => {
   const ref = useRef<HTMLDivElement>(null);
   const { reduced } = useMotion();
@@ -74,11 +73,6 @@ export const usePageMotion = () => {
   return ref;
 };
 
-/**
- * The hero: tiles settle into the grid one by one while the headline rises word by word, the big logo folds itself together,
- * the object and its pills spring in and keep drifting, the headline's accent words catch a slow sweep of light, the picture breathes and parallaxes,
- * and on a mouse the layers lean toward the pointer.
- */
 export const useHeroMotion = () => {
   const ref = useRef<HTMLElement>(null);
   const { reduced } = useMotion();

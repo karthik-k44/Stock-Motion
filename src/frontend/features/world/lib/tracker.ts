@@ -66,7 +66,6 @@ export const TRACKER_ROWS: Record<WorldTrackerTabType, (ctx: WorldContextType) =
 
 const SEARCH_LIMIT = 50;
 
-/** Everything the business has added that matches the search: items, open orders, deliveries on the way. */
 export const SearchRows = (ctx: WorldContextType, query: string): WorldRowType[] => {
   const q = query.trim().toLowerCase();
   if (!q) return [];

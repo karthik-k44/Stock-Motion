@@ -67,7 +67,6 @@ export const AttachRealtime = (server: HttpServer): Server => {
   return io;
 };
 
-/** Tell every client watching this business which resources changed (and what happened). */
 export const BroadcastChange = (businessId: string, resources: ResourceTypeEnum[], activity: ActivityResponseType[] = []): void => {
   if (!io) return;
   const payload: DataChangedPayloadType = { businessId, resources, activity };

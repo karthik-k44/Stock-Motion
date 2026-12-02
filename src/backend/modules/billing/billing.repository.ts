@@ -1,5 +1,7 @@
-import { and, desc, eq, or } from 'drizzle-orm';
+import { and, desc, eq, isNull, or } from 'drizzle-orm';
+import type { PageType } from '@/backend/common/utils/pagination';
 import type { Queryable } from '@/backend/db/client';
+import { WithPage } from '@/backend/db/paging';
 import { billingEvents, businesses, invoices, razorpayPlans, subscriptions, type InvoiceRow, type SubscriptionRow } from '@/backend/db/schema';
 import { NewestIdFirst } from '@/backend/db/schema/ids';
 import { type BillingIntervalTypeEnum, BillingProviderTypeEnum, PlanCodeEnum, SubscriptionStatusTypeEnum } from '@/backend/types/billing';
@@ -70,7 +72,6 @@ const InsertTrialIfMissing = async (q: Queryable, accountId: string, trialEndsAt
     .onConflictDoNothing({ target: subscriptions.account_id });
 };
 
-/** Clears a checkout in progress. */
 export const NO_PENDING = {
   pending_plan: null,
   pending_quantity: null,
@@ -108,7 +109,7 @@ const FindForBusiness = async (q: Queryable, businessId: string): Promise<{ owne
 };
 
 const CountBusinessesCreatedBy = (q: Queryable, accountId: string): Promise<number> => {
-  return q.$count(businesses, eq(businesses.created_by, accountId));
+  return q.$count(businesses, and(eq(businesses.created_by, accountId), isNull(businesses.deleted_at)));
 };
 
 export type RazorpayPlanKeyType = { plan: PlanCodeEnum; interval: BillingIntervalTypeEnum; amount: number; currency: string };
@@ -148,14 +149,11 @@ const InsertInvoice = async (q: Queryable, invoice: NewInvoiceType): Promise<voi
   await q.insert(invoices).values(invoice).onConflictDoNothing({ target: invoices.provider_payment_id });
 };
 
-/** An account's invoices, newest first. */
-const ListInvoices = (q: Queryable, accountId: string): Promise<InvoiceRow[]> => {
-  return q
-    .select()
-    .from(invoices)
-    .where(eq(invoices.account_id, accountId))
-    .orderBy(desc(invoices.paid_at), ...NewestIdFirst(invoices.id));
+const ListInvoices = (q: Queryable, accountId: string, page?: PageType): Promise<InvoiceRow[]> => {
+  return WithPage(q.select().from(invoices).where(eq(invoices.account_id, accountId)).orderBy(desc(invoices.paid_at), ...NewestIdFirst(invoices.id)).$dynamic(), page);
 };
+
+const CountInvoices = (q: Queryable, accountId: string): Promise<number> => q.$count(invoices, eq(invoices.account_id, accountId));
 
 /** One of the account's invoices; undefined for someone else's. */
 const FindInvoice = async (q: Queryable, accountId: string, id: string): Promise<InvoiceRow | undefined> => {
@@ -178,5 +176,6 @@ export const billingRepository = {
   RecordEvent,
   InsertInvoice,
   ListInvoices,
+  CountInvoices,
   FindInvoice,
 };

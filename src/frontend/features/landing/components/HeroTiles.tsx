@@ -24,7 +24,6 @@ export const useLiveEvent = () => {
   return index;
 };
 
-/** Words wrapped for the rise-in: each sits in a clipped box, with `accent` words painted in the moving gradient. */
 const Accented = ({ text, accent, rise = false }: { text: string; accent: string[]; rise?: boolean }) => (
   <>
     {text.split(' ').map((word, i) => {
@@ -52,7 +51,6 @@ export const Headline = ({ text, accent, size }: { text: string; accent: string[
   </Text>
 );
 
-/** The scenes from the features page, as a row of swatches leading there. */
 export const ThumbRow = () => (
   <Link to={paths.features} aria-label="See the everyday problems StockMotion handles" className="flex w-fit items-center gap-1.5 no-underline">
     {SCENARIOS.slice(0, THUMBS_SHOWN).map((s) => (
@@ -64,7 +62,6 @@ export const ThumbRow = () => (
   </Link>
 );
 
-/** The stacked card in the headline tile: StockMotion's activity going by, with a gradient card peeking out behind. */
 export const LiveCard = ({ index }: { index: number }) => {
   const { reduced } = useMotion();
   const body = useRef<HTMLDivElement>(null);
@@ -99,7 +96,6 @@ export const LiveCard = ({ index }: { index: number }) => {
   );
 };
 
-/** The picture tile, optionally with the logo set over it. */
 export const ImageTile = ({ src, logo = false, className }: { src: string; logo?: boolean; className?: string }) => (
   <div data-tile className={Cn('bento-tile relative overflow-hidden', className)}>
     <img data-hero-image src={src} alt="" decoding="async" fetchPriority="high" className="absolute inset-0 size-full object-cover" />
@@ -113,7 +109,6 @@ export const ImageTile = ({ src, logo = false, className }: { src: string; logo?
   </div>
 );
 
-/** The tall orange tile: a glossy object with labels drifting around it, in place of the reference's keys. */
 export const ObjectTile = ({ object, className }: { object: HeroObjectType; className?: string }) => (
   <div data-tile className={Cn('bento-object relative isolate flex min-h-[360px] items-center justify-center overflow-hidden', className)}>
     <div data-depth="26" className="absolute inset-0 grid place-items-center pb-9">
@@ -130,7 +125,6 @@ export const ObjectTile = ({ object, className }: { object: HeroObjectType; clas
   </div>
 );
 
-/** The small tile with the mark, a line and the wordmark. */
 export const TaglineTile = ({ text, accent, className }: { text: string; accent: string[]; className?: string }) => (
   <div data-tile className={Cn('bento-tile flex flex-col items-center justify-center gap-4 p-5 text-center', className)}>
     <LogoMark className="h-10" />
@@ -143,14 +137,12 @@ export const TaglineTile = ({ text, accent, className }: { text: string; accent:
   </div>
 );
 
-/** The large logo. Its folds are laid down one by one as the page opens (useHeroMotion). */
 export const MarkTile = ({ className }: { className?: string }) => (
   <div data-tile data-big-mark className={Cn('bento-tile grid place-items-center p-6', className)} aria-hidden>
     <LogoMark className="h-28" />
   </div>
 );
 
-/** The reference's colour swatches, each standing for a part of the app and lit while the live card shows it. */
 export const AreaTiles = ({ index }: { index: number }) => (
   <div className="grid grid-cols-4 gap-2 lg:grid-cols-1" aria-hidden>
     {LIVE_AREAS.map((area, i) => {

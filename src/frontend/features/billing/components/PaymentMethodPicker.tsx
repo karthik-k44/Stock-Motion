@@ -11,7 +11,6 @@ const METHODS: { value: PaymentMethodEnum; label: string; detail: string; icon: 
   { value: PaymentMethodEnum.WALLET, label: 'Wallet', detail: 'Paytm, Mobikwik, Freecharge and more', icon: Wallet },
 ];
 
-/** What happens next for each method, said before the customer presses Pay. */
 const NEXT_STEP: Record<PaymentMethodEnum, string> = {
   upi: 'Razorpay opens with UPI: enter your UPI ID or scan the QR code, then approve the payment in your app.',
   card: 'Razorpay opens its secure card form: type your card number, expiry and CVV there — they never reach StockMotion.',
@@ -26,10 +25,8 @@ type Props = {
   cardOnly?: boolean;
 };
 
-/** Whether a method can be paid with: in test mode, only Card. */
 export const IsPayableMethod = (method: PaymentMethodEnum, cardOnly: boolean) => !cardOnly || method === PaymentMethodEnum.CARD;
 
-/** The four ways to pay, as radio cards; Razorpay then opens on the one chosen. */
 export const PaymentMethodPicker = ({ value, onChange, cardOnly = false }: Props) => (
   <div className="grid gap-3">
     <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Payment method" onKeyDown={MoveRadio}>

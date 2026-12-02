@@ -71,7 +71,6 @@ export type PlanResponseType = {
 /** What the owner will be charged next, and when: after the trial, or at the next renewal. */
 export type NextBillType = { plan: PlanResponseType; interval: BillingIntervalTypeEnum; quantity: number; amountMinor: number; currency: string; date: string | null };
 
-/** The signed-in account's plan, as the Billing page shows it. */
 export type BillingResponseType = {
   plan: PlanResponseType;
   status: SubscriptionStatusTypeEnum;
@@ -102,7 +101,6 @@ export type BillingResponseType = {
   maxInventories: number;
 };
 
-/** A payment that went through, as an invoice: what was bought, for which period, who paid and how. */
 export type InvoiceResponseType = {
   /** Also the invoice number, e.g. IVID100000 */
   id: string;
@@ -118,7 +116,6 @@ export type InvoiceResponseType = {
   paymentId: string | null;
   orderId: string | null;
   subscriptionId: string | null;
-  /** upi, card, netbanking, wallet …; null when unknown */
   paymentMethod: string | null;
   billedTo: { name: string; email: string; contact: string | null };
   periodStart: string;
@@ -126,7 +123,6 @@ export type InvoiceResponseType = {
   paidAt: string;
 };
 
-/** Everything the browser needs to open Razorpay Checkout: for a subscription, or for one period's order. */
 export type RazorpayCheckoutResponseType = {
   provider: typeof BillingProviderTypeEnum.RAZORPAY;
   keyId: string;
@@ -145,10 +141,8 @@ export type CheckoutResponseType = RazorpayCheckoutResponseType | { provider: ty
 
 export type PurchasablePlanType = typeof PlanCodeEnum.STARTER | typeof PlanCodeEnum.PRO;
 
-/** What the browser sends to start a checkout, or to set up the trial. */
 export type PlanChoiceType = { plan: PurchasablePlanType; interval: BillingIntervalTypeEnum; quantity: number };
 
-/** What Razorpay Checkout hands back once the customer pays. */
 export type RazorpayPaymentResponseType = { razorpay_payment_id: string; razorpay_signature: string } & (
   | { razorpay_order_id: string }
   | { razorpay_subscription_id: string }

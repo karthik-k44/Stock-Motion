@@ -1,3 +1,4 @@
+import type { PageType } from '@/backend/common/utils/pagination';
 import { BadRequest, Conflict, Forbidden, NotFound } from '@/backend/common/errors';
 import { RecordActivity } from '@/backend/common/services/audit';
 import { GenerateOpaqueToken, HashOpaqueToken } from '@/backend/common/utils/crypto';
@@ -50,9 +51,11 @@ const Create = async (scope: ScopeType, input: CreateInviteInput): Promise<Creat
   return { ...toInvite(row), token };
 };
 
-const List = async (scope: ScopeType): Promise<InviteResponseType[]> => {
-  return (await invitesRepository.ListPending(db, scope.businessId)).map(toInvite);
+const List = async (scope: ScopeType, page?: PageType): Promise<InviteResponseType[]> => {
+  return (await invitesRepository.ListPending(db, scope.businessId, page)).map(toInvite);
 };
+
+const Count = (scope: ScopeType): Promise<number> => invitesRepository.CountPending(db, scope.businessId);
 
 const Revoke = async (scope: ScopeType, inviteId: string): Promise<void> => {
   if (!(await invitesRepository.Revoke(db, scope.businessId, inviteId))) throw NotFound('Invite', inviteId);
@@ -98,7 +101,6 @@ const join = async (tx: Queryable, token: string, account: AccountResponseType) 
   return { businessId: business.id, activity };
 };
 
-/** An existing account joins the business. */
 const Accept = async (account: AccountResponseType, token: string): Promise<BusinessResponseType> => {
   const { businessId, activity } = await db.transaction((tx) => join(tx, token, account));
   BroadcastChange(businessId, JOIN_RESOURCES, [activity]);
@@ -106,7 +108,6 @@ const Accept = async (account: AccountResponseType, token: string): Promise<Busi
   return mine.find((b) => b.id === businessId)!;
 };
 
-/** A new person signs up straight from the invite link. */
 const Register = async (token: string, input: RegisterInput): Promise<IssuedSessionType & { businessId: string }> => {
   const newAccount = await authService.PrepareAccount(input);
   const result = await db.transaction(async (tx) => {
@@ -119,4 +120,4 @@ const Register = async (token: string, input: RegisterInput): Promise<IssuedSess
   return { ...result.session, businessId: result.businessId };
 };
 
-export const invitesService = { Create, List, Revoke, Preview, Accept, Register };
+export const invitesService = { Create, List, Count, Revoke, Preview, Accept, Register };

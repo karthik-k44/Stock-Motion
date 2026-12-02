@@ -3,7 +3,6 @@ import { Cn } from '@/frontend/lib/utils';
 
 export const STEPS = ['Inventory types', 'Names'];
 
-/** Where you are in the setup. Finished steps are buttons, so you can go straight back to one. */
 export const OnboardingSteps = ({ step, onJump }: { step: number; onJump: (step: number) => void }) => (
   <ol className="m-0 flex list-none items-center gap-2.5 p-0" aria-label="Setup progress">
     {STEPS.map((label, i) => {

@@ -7,7 +7,6 @@ type Props = { location: LocationResponseType; dimmed: boolean; onOpen: (sku: st
 const worst = (l: LocationResponseType) =>
   l.items.some((i) => i.status === 'OUT') ? 'out' : l.items.some((i) => i.status === 'LOW') ? 'low' : 'in_stock';
 
-/** One bin / shelf: empty, a single product (warehouse bins) or several items (shared shelves). */
 export const LocationCell = ({ location, dimmed, onOpen }: Props) => {
   const { items, code, name } = location;
   if (!items.length) {

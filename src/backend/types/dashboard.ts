@@ -45,7 +45,6 @@ export type DashboardResponseType = {
   stockHealth: { inStock: number; low: number; out: number };
   /** The last 14 days, oldest first, ending today */
   trends: { stockValue: DailyPointType[]; revenue: DailyPointType[] };
-  /** Open orders per stage of the template's flow */
   ordersByStatus: Record<string, number>;
   unitsByCategory: { category: string; name: string; units: number }[];
   zones: ZoneSummaryType[];
@@ -70,7 +69,6 @@ export const ResourceTypeEnum = {
 } as const;
 export type ResourceTypeEnum = (typeof ResourceTypeEnum)[keyof typeof ResourceTypeEnum];
 
-/** Payload of the `data:changed` realtime event */
 export type DataChangedPayloadType = {
   businessId: string;
   resources: ResourceTypeEnum[];

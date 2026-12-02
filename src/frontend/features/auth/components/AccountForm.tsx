@@ -13,7 +13,6 @@ type Props = { initialEmail?: string } & (
   | { mode: 'register'; submitLabel: string; busy: boolean; error: ApiError | null; onSubmit: (input: RegisterInput) => void }
 );
 
-/** Email + password (and name when signing up), validated before it is sent. */
 export const AccountForm = (props: Props) => {
   const [values, setValues] = useState({ name: '', email: props.initialEmail ?? '', password: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});

@@ -13,14 +13,13 @@ import { Inventories } from '@/frontend/features/billing/lib/billing-format';
 import { billingService } from '@/frontend/features/billing/services';
 import { BillingProviderTypeEnum, type BillingResponseType } from '@/frontend/features/billing/types';
 import { businessesService } from '@/frontend/features/businesses/services';
-import { CreateBusinessSchema, type BusinessTypeEnum, type TemplateResponseType } from '@/frontend/features/businesses/types';
+import { BUSINESS_CURRENCY, CreateBusinessSchema, type BusinessTypeEnum, type TemplateResponseType } from '@/frontend/features/businesses/types';
 import { SessionGate } from '@/frontend/features/shell/components/SessionGate';
 import { useDocumentTitle } from '@/frontend/hooks/use-document-title';
 import { BusinessPreview } from './components/BusinessPreview';
 import { NamesStep, type DraftInventoryType } from './components/NamesStep';
 import { OnboardingSteps, STEPS } from './components/OnboardingSteps';
 import { TemplateCard } from './components/TemplateCard';
-import { DefaultCurrency, OTHER_CURRENCY } from './lib/onboarding-options';
 
 /** "Café / restaurant" → "Café": the start of a template's name, for default inventory names. */
 const ShortName = (t: TemplateResponseType) => t.name.split(/\s*[/&]\s*/)[0];
@@ -37,10 +36,6 @@ const Drafts = (templates: TemplateResponseType[], counts: Partial<Record<Busine
 
 type WizardProps = { billing: BillingResponseType; templates: TemplateResponseType[]; hasBusinesses: boolean };
 
-/**
- * Set up the inventories the plan covers: how many of each kind (adding up to exactly the number still to set up),
- * then a name for each and their currency. Every inventory is created in one go, then the dashboard opens.
- */
 const Wizard = ({ billing, templates, hasBusinesses }: WizardProps) => {
   const navigate = useNavigate();
   const create = businessesService.useCreateBusinesses();
@@ -49,8 +44,6 @@ const Wizard = ({ billing, templates, hasBusinesses }: WizardProps) => {
   const [counts, setCounts] = useState<Partial<Record<BusinessTypeEnum, number>>>({});
   const [names, setNames] = useState<Record<string, string>>({});
   const [previewing, setPreviewing] = useState<BusinessTypeEnum | null>(null);
-  const [currencyChoice, setCurrencyChoice] = useState(DefaultCurrency);
-  const [otherCurrency, setOtherCurrency] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   // Inventories still to set up: exactly this many, or (a plan with no limit) at least one.
@@ -58,7 +51,6 @@ const Wizard = ({ billing, templates, hasBusinesses }: WizardProps) => {
   const chosen = Object.values(counts).reduce((a, n) => a + (n ?? 0), 0);
   const full = slots !== null && chosen >= slots;
   const drafts = useMemo(() => Drafts(templates, counts, names), [templates, counts, names]);
-  const currency = currencyChoice === OTHER_CURRENCY ? otherCurrency : currencyChoice;
   const last = step === STEPS.length - 1;
   const firstChosen = drafts[0];
   const shown = templates.find((t) => t.type === (previewing ?? firstChosen?.type)) ?? templates[0];
@@ -114,7 +106,7 @@ const Wizard = ({ billing, templates, hasBusinesses }: WizardProps) => {
     }
     const found: Record<string, string> = {};
     drafts.forEach((d, i) => {
-      const parsed = CreateBusinessSchema.safeParse({ name: d.name, type: d.type, currency });
+      const parsed = CreateBusinessSchema.safeParse({ name: d.name, type: d.type });
       if (!parsed.success) {
         for (const issue of parsed.error.issues) {
           const key = issue.path[0] === 'name' ? `inventories.${i}.name` : String(issue.path[0]);
@@ -125,7 +117,7 @@ const Wizard = ({ billing, templates, hasBusinesses }: WizardProps) => {
     setErrors(found);
     if (Object.keys(found).length) return;
     create.mutate(
-      { currency: currency.trim().toUpperCase(), inventories: drafts.map((d) => ({ name: d.name.trim(), type: d.type })) },
+      { currency: BUSINESS_CURRENCY, inventories: drafts.map((d) => ({ name: d.name.trim(), type: d.type })) },
       { onSuccess: () => navigate(paths.dashboard, { replace: true }) },
     );
   };
@@ -186,12 +178,8 @@ const Wizard = ({ billing, templates, hasBusinesses }: WizardProps) => {
             {step === 1 && (
               <NamesStep
                 inventories={drafts}
-                currencyChoice={currencyChoice}
-                otherCurrency={otherCurrency}
                 errors={errors}
                 onName={(key, name) => setNames((n) => ({ ...n, [key]: name }))}
-                onCurrencyChoice={setCurrencyChoice}
-                onOtherCurrency={setOtherCurrency}
               />
             )}
 
@@ -228,7 +216,7 @@ const Wizard = ({ billing, templates, hasBusinesses }: WizardProps) => {
 
       <aside aria-label="Preview of your business" className="auth-art sticky top-0 hidden h-dvh place-items-center overflow-hidden p-8 lg:grid xl:p-12">
         <ArtStreaks />
-        {shown && <BusinessPreview template={shown} name={drafts.find((d) => d.type === shown.type)?.name ?? ''} currency={step > 0 ? currency : ''} />}
+        {shown && <BusinessPreview template={shown} name={drafts.find((d) => d.type === shown.type)?.name ?? ''} currency={step > 0 ? BUSINESS_CURRENCY : ''} />}
       </aside>
       <Toaster />
     </div>

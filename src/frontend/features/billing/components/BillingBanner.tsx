@@ -5,7 +5,6 @@ import { DaysLeft, PER } from '../lib/billing-format';
 import { billingService } from '../services';
 import { SubscriptionStatusTypeEnum } from '../types';
 
-/** Trial days left at which the banner starts reminding. */
 const REMIND_DAYS = 5;
 
 /**

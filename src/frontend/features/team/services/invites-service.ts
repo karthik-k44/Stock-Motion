@@ -33,7 +33,6 @@ const useRevokeInvite = () =>
     successToast: () => ({ title: 'Invite link revoked' }),
   });
 
-/** The link a new teammate opens. */
 const InviteLink = (token: string) => `${window.location.origin}/invite/${token}`;
 
 export const invitesService = {

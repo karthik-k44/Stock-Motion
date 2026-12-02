@@ -1,8 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ToastManager } from '@/frontend/components/toast/toast-manager';
 import type { ApiError } from '@/frontend/services/api-error';
 import { ToApiError } from '@/frontend/services/api-error';
-import { Get, Post } from '@/frontend/services/request';
+import { Get, GetPage, Post, type PageParamsType, type PageResultType } from '@/frontend/services/request';
 import { OpenRazorpayCheckout, type PayerType } from '../lib/razorpay-checkout';
 import { BillingProviderTypeEnum, type BillingResponseType, type CheckoutResponseType, type InvoiceResponseType, type PlanChoiceType } from '../types';
 
@@ -12,7 +12,6 @@ const billingKeys = {
   invoice: (id: string) => [...billingKeys.all, 'invoices', id] as const,
 };
 
-/** The signed-in account's plan. */
 const useGetBilling = () => useQuery({ queryKey: billingKeys.all, queryFn: (): Promise<BillingResponseType> => Get('/billing') });
 
 /** A plan change can make businesses writable again (or not), so their cached access is stale too; a payment adds an invoice. */
@@ -28,8 +27,14 @@ const useApplyBilling = () => {
   };
 };
 
-/** The account's invoices, newest first. */
 const useGetInvoices = () => useQuery({ queryKey: billingKeys.invoices(), queryFn: (): Promise<InvoiceResponseType[]> => Get('/billing/invoices') });
+
+const useGetInvoicesPage = (page: PageParamsType) =>
+  useQuery({
+    queryKey: [...billingKeys.invoices(), page] as const,
+    queryFn: (): Promise<PageResultType<InvoiceResponseType>> => GetPage('/billing/invoices', page),
+    placeholderData: keepPreviousData,
+  });
 
 const useGetInvoice = (id: string | undefined) =>
   useQuery({
@@ -68,14 +73,12 @@ const useChoosePlan = () => {
       }
       return payment ? Post<BillingResponseType>('/billing/checkout/verify', payment) : null;
     },
-    // The payment page shows the confirmation itself.
     onSuccess: async (billing) => {
       if (billing) await apply(billing);
     },
   });
 };
 
-/** Stop renewing; the paid period keeps working. */
 const useCancelPlan = () => {
   const apply = useApplyBilling();
   return useMutation<BillingResponseType, ApiError, void>({
@@ -98,4 +101,4 @@ const useSyncBilling = () => {
   });
 };
 
-export const billingService = { billingKeys, useGetBilling, useGetInvoices, useGetInvoice, useChooseTrialPlan, useChoosePlan, useCancelPlan, useSyncBilling };
+export const billingService = { billingKeys, useGetBilling, useGetInvoices, useGetInvoicesPage, useGetInvoice, useChooseTrialPlan, useChoosePlan, useCancelPlan, useSyncBilling };

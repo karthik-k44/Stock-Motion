@@ -30,11 +30,6 @@ const PANEL = [
   'group-data-[viewport=false]/navigation-menu:shadow-[0_24px_60px_-24px_rgb(0_7_16/0.25)]',
 ].join(' ');
 
-/**
- * The marketing navbar (docs/design/style-reference.md): a Carbon announcement bar, then a white bar with the
- * wordmark, a "Use cases" mega menu spanning the whole bar, plain links, "Log in" as text and one orange
- * "Get started". shadcn NavigationMenu gives hover intent, arrow keys and Escape.
- */
 export const LandingNav = ({ signedIn }: { signedIn: boolean }) => {
   const { pathname } = useLocation();
   const [scrolled, setScrolled] = useState(false);

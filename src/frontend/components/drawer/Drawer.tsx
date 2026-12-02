@@ -12,7 +12,6 @@ type DrawerProps = {
   footer?: ReactNode;
 };
 
-/** Right-hand side panel (full screen on phones). */
 export const Drawer = ({ open, title, subtitle, onClose, children, footer }: DrawerProps) => {
   const ref = useOverlay<HTMLElement>(open, onClose);
   const titleId = useId();

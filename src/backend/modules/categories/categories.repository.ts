@@ -1,9 +1,11 @@
 import { and, asc, eq, isNull, max } from 'drizzle-orm';
+import type { PageType } from '@/backend/common/utils/pagination';
 import type { Queryable } from '@/backend/db/client';
+import { WithPage } from '@/backend/db/paging';
 import { categories, items, type CategoryRow } from '@/backend/db/schema';
 
-const List = (q: Queryable, businessId: string): Promise<(CategoryRow & { item_count: number })[]> => {
-  return q
+const List = (q: Queryable, businessId: string, page?: PageType): Promise<(CategoryRow & { item_count: number })[]> => {
+  const query = q
     .select({
       business_id: categories.business_id,
       code: categories.code,
@@ -13,8 +15,12 @@ const List = (q: Queryable, businessId: string): Promise<(CategoryRow & { item_c
     })
     .from(categories)
     .where(eq(categories.business_id, businessId))
-    .orderBy(asc(categories.position), asc(categories.name));
+    .orderBy(asc(categories.position), asc(categories.name), asc(categories.code))
+    .$dynamic();
+  return WithPage(query, page);
 };
+
+const Count = (q: Queryable, businessId: string): Promise<number> => q.$count(categories, eq(categories.business_id, businessId));
 
 const Find = async (q: Queryable, businessId: string, code: string): Promise<CategoryRow | undefined> => {
   const [row] = await q.select().from(categories).where(and(eq(categories.business_id, businessId), eq(categories.code, code)));
@@ -41,4 +47,4 @@ const Delete = async (q: Queryable, businessId: string, code: string): Promise<v
   await q.delete(categories).where(and(eq(categories.business_id, businessId), eq(categories.code, code)));
 };
 
-export const categoriesRepository = { List, Find, Insert, InsertMany, Delete };
+export const categoriesRepository = { List, Count, Find, Insert, InsertMany, Delete };

@@ -7,14 +7,12 @@ export const paths = {
   plans: '/plans',
   /** Our payment page, for the plan, interval and inventories in the query (see billing/lib/plan-choice.ts) */
   checkout: (query: string) => `/checkout?${query}`,
-  /** The public front page */
   landing: '/',
   features: '/features',
   howItWorks: '/how-it-works',
   pricing: '/pricing',
   faq: '/faq',
   contact: '/contact',
-  /** Where the signed-in app starts */
   home: '/world',
   world: '/world',
   dashboard: '/dashboard',
@@ -29,6 +27,7 @@ export const paths = {
   customers: '/customers',
   customer: (id: string) => `/customers/${id}`,
   suppliers: '/suppliers',
+  inventories: '/inventories',
   team: '/team',
   settings: '/settings',
   billing: '/billing',

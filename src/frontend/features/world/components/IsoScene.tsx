@@ -13,13 +13,11 @@ type Props = {
   ctx: WorldContextType;
   view: ViewType;
   onView: (view: ViewType) => void;
-  /** The object to ring: the selected one, or the one holding the selected record */
   highlighted: string | null;
   tab: WorldTrackerTabType;
   tags: boolean;
   compact: boolean;
   animate: boolean;
-  /** Space the floating panels cover; the scene is fitted into what is left */
   insets: InsetsType;
   onSelect: (selection: WorldSelectionType) => void;
   onClear: () => void;
@@ -57,10 +55,6 @@ const slotOf = (groups: PreparedGroupType[], key: number) => {
   return i < 0 ? groups.length : i;
 };
 
-/**
- * The business drawn as an isometric scene (the reference design's renderer): flat-shaded boxes in painter's order,
- * soft shadows, rings, live tags and pins. Trucks and people move every frame without re-rendering the static scene.
- */
 export const IsoScene = ({ scene, objects, ctx, view, onView, highlighted, tab, tags, compact, animate, insets, onSelect, onClear }: Props) => {
   const prepared = useMemo(() => PrepareScene(scene, view.turns), [scene, view.turns]);
   const { proj, groups, movers } = prepared;
@@ -82,7 +76,6 @@ export const IsoScene = ({ scene, objects, ctx, view, onView, highlighted, tab, 
     return () => observer.disconnect();
   }, []);
 
-  // Fit the picture into the free area between the panels.
   const freeW = Math.max(160, box.w - insets.left - insets.right);
   const freeH = Math.max(120, box.h - insets.top - insets.bottom);
   const fit = Math.min(freeW / proj.W, freeH / proj.H) || 0;
@@ -91,7 +84,6 @@ export const IsoScene = ({ scene, objects, ctx, view, onView, highlighted, tab, 
   const left = insets.left + (freeW - width) / 2;
   const top = insets.top + (freeH - height) / 2;
 
-  // Movers: where they are now, and which objects they are drawn between.
   const initialPoses = useCallback((): PoseStateType => {
     const t = animate ? (performance.now() - clock.current) / 1000 : 0;
     return Object.fromEntries(movers.map((m) => {

@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 
 type Row = { key: string; label: ReactNode; value: number; display?: string };
 
-/** Single-series horizontal bars (one hue), every bar direct-labelled. */
 export const BarList = ({ rows, label }: { rows: Row[]; label: string }) => {
   const max = Math.max(1, ...rows.map((r) => r.value));
   return (

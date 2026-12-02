@@ -17,7 +17,6 @@ const appliedMigrations = pgSchema('drizzle').table('__drizzle_migrations', {
 
 type JournalType = { entries: { tag: string; when: number }[] };
 
-/** When the newest applied migration was written, or 0 on a database that has never been migrated. */
 const lastApplied = async (): Promise<number> => {
   try {
     const [row] = await db.select({ when: max(appliedMigrations.created_at) }).from(appliedMigrations);

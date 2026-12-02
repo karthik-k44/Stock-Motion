@@ -6,7 +6,6 @@ import { authService } from '@/frontend/features/auth/services';
 import { OnSignedOut } from '@/frontend/services/api';
 import { FullPageStatus } from './FullPageStatus';
 
-/** Renders children only for a signed-in account; otherwise sends people to sign in and back. */
 export const SessionGate = ({ children }: { children: ReactNode }) => {
   const qc = useQueryClient();
   const location = useLocation();

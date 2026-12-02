@@ -4,7 +4,6 @@ export const Skeleton = ({ height = 16, width = '100%', className }: { height?: 
   return <span className={Cn('skeleton', className)} style={{ height, width }} aria-hidden />;
 };
 
-/** A stack of placeholder rows with an accessible loading label. */
 export const SkeletonRows = ({ rows = 6, height = 44, label = 'Loading' }: { rows?: number; height?: number; label?: string }) => {
   return (
     <div className="skeleton-rows" role="status" aria-label={label}>

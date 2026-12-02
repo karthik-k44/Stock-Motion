@@ -1,7 +1,6 @@
 import { Text } from '@/frontend/components/text';
 import { FEATURES } from '../lib/landing-content';
 
-/** What it does: the six things people notice first, on hairline-topped columns. */
 export const FeatureGrid = () => (
   <section aria-labelledby="feature-grid-title" className="mx-auto max-w-300 px-4 sm:px-6">
     <h2 id="feature-grid-title" className="sr-only">

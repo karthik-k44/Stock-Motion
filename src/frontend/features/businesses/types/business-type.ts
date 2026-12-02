@@ -17,7 +17,6 @@ export type BaseRoleTypeEnum = (typeof BaseRoleTypeEnum)[keyof typeof BaseRoleTy
 
 export const IsManagementRole = (role: string) => role === BaseRoleTypeEnum.OWNER || role === BaseRoleTypeEnum.MANAGER;
 
-/** One stage of a template's order flow (mirrors the backend template). */
 export type OrderStageType = {
   status: OrderStatusTypeEnum;
   label: string;
@@ -75,17 +74,22 @@ export type BusinessResponseType = {
   createdAt: string;
 };
 
-/** `access`: whether it can be changed right now — its owner's plan decides. */
 export type BusinessDetailResponseType = BusinessResponseType & { access: BusinessAccessType; template: TemplateResponseType };
+
+/**
+ * Every business counts in Indian rupees for now — not chosen at sign-up, not editable in Settings (the API refuses
+ * any other currency too). Widen this, the backend's BUSINESS_CURRENCY and the two screens when more are offered.
+ */
+export const BUSINESS_CURRENCY = 'INR';
+export const BUSINESS_CURRENCY_NAME = 'Indian rupee';
+export const BUSINESS_CURRENCY_SYMBOL = '₹';
 
 export const CreateBusinessSchema = z.object({
   name: z.string().trim().min(1, 'Name your business').max(80),
   type: z.nativeEnum(BusinessTypeEnum, { errorMap: () => ({ message: 'Choose a business type' }) }),
-  currency: z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/, 'Use a 3-letter code, e.g. USD'),
 });
 export type CreateBusinessInput = z.infer<typeof CreateBusinessSchema>;
 
-/** Several inventories at once, right after choosing a plan: one per inventory paid for, all in one currency. */
 export type CreateBusinessesInput = { currency: string; inventories: { name: string; type: BusinessTypeEnum }[] };
 
-export type UpdateBusinessInput = { name?: string; currency?: string };
+export type UpdateBusinessInput = { name?: string };

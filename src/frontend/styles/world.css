@@ -1,15 +1,13 @@
 /*
- * Live world layout, by window width:
- *   < 1024   everything stacks: numbers, camera buttons, scene, details, tracker
- *   1024–1439 a grid: numbers on top, scene with the details beside it, tracker below
- *   ≥ 1440   the scene fills the screen and the panels float over it; the scene is fitted into the part
- *            they leave free (useCoveredInsets + IsoScene). Panel looks are Tailwind classes in the components.
+ * Live world layout. It follows the page's own width (a container query), not the window's, so the sidebar can never
+ * squeeze it. Nothing floats over the scene except its own small controls (LIVE, camera, details).
+ *   < 1000px  stacked: numbers, scene, tracker; the details open in a sheet (World.tsx: WIDE_STAGE)
+ *   >= 1000px a grid: numbers on top, scene with the tracker under it, details docked on the right
  */
-.page-world { padding: 0; max-width: none; gap: 0; }
+.page-world { padding: 0; max-width: none; gap: 0; container: world / inline-size; }
 
 .world-stage {
-  --inspector-w: 368px;
-  position: relative;
+  --inspector-w: 360px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -19,8 +17,7 @@
 
 .world-scene {
   position: relative;
-  height: min(62dvh, 540px);
-  min-height: 340px;
+  height: clamp(300px, 52dvh, 480px);
   border-radius: 16px;
   overflow: hidden;
   border: 1px solid var(--color-line);
@@ -39,40 +36,29 @@
   box-shadow: var(--shadow-card);
 }
 
-.world-tools { align-self: flex-start; }
+@container world (min-width: 640px) {
+  .world-scene { height: clamp(340px, 56dvh, 540px); }
+}
 
-@media (min-width: 1024px) and (max-width: 1439px) {
+@container world (min-width: 1000px) {
   .world-stage {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
-    grid-template-areas: 'kpis kpis' 'tools inspector' 'scene inspector' 'tracker tracker';
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) var(--inspector-w);
+    grid-template-areas: 'kpis kpis' 'scene inspector' 'tracker inspector';
+    gap: 16px;
+    padding: 16px;
   }
   .world-kpis { grid-area: kpis; }
-  .world-tools { grid-area: tools; }
-  .world-scene { grid-area: scene; height: min(64dvh, 560px); }
-  .world-inspector { grid-area: inspector; align-self: stretch; max-height: calc(min(64dvh, 560px) + 64px); overflow-y: auto; }
+  .world-scene { grid-area: scene; height: clamp(420px, calc(100dvh - var(--topbar-h) - 420px), 680px); }
+  /* contain: size — the details never stretch the rows; they fill the scene and tracker rows and scroll inside */
+  .world-inspector { grid-area: inspector; contain: size; min-height: 0; overflow-y: auto; }
   .world-tracker { grid-area: tracker; }
 }
 
-@media (min-width: 1440px) {
-  .world-stage { height: calc(100dvh - var(--topbar-h)); min-height: 760px; padding: 0; }
-  .world-scene { position: absolute; inset: 0; height: auto; border: 0; border-radius: 0; }
-  .world-kpis,
-  .world-tools,
-  .world-inspector,
-  .world-tracker { position: absolute; z-index: 20; }
-  .world-kpis { top: 16px; left: 16px; right: calc(var(--inspector-w) + 32px); }
-  .world-inspector { top: 16px; right: 16px; bottom: 16px; width: var(--inspector-w); overflow-y: auto; }
-  .world-tools { top: 50%; right: calc(var(--inspector-w) + 28px); transform: translateY(-50%); }
-  .world-tracker { left: 16px; bottom: 16px; right: calc(var(--inspector-w) + 32px); }
+@container world (min-width: 1400px) {
+  .world-stage { --inspector-w: 400px; }
 }
 
-@media (min-width: 1600px) {
-  .world-stage { --inspector-w: 392px; }
-}
-
-/* Isometric scene */
 .iso-host { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; background: var(--color-canvas); }
 .iso-camera { position: absolute; transform-origin: center; will-change: transform; }
 .iso-camera-ease { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -84,16 +70,13 @@
 .iso-ring-march { animation: ring-march 0.9s linear infinite; }
 @keyframes ring-march { to { stroke-dashoffset: -22; } }
 
-/* Pins drop in when their tab opens, then bob gently */
 .iso-pin { display: block; filter: drop-shadow(0 4px 6px rgb(28 25 23 / 0.25)); animation: pin-drop 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) both, pin-bob 1.8s ease-in-out 0.6s infinite; }
 @keyframes pin-drop { from { opacity: 0; translate: 0 -28px; } to { opacity: 1; translate: 0 0; } }
 @keyframes pin-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
 
-/* Tags that belong to the open tab pop once */
 .iso-tag-focus > span:first-child { animation: tag-pop 0.5s ease-out both; }
 @keyframes tag-pop { 0% { transform: scale(0.85); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
 
-/* Tracker rows slide in one after another; the inspector cross-fades */
 .world-row-in { animation: row-in 0.32s ease-out both; animation-delay: calc(var(--i, 0) * 28ms); }
 @keyframes row-in { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
 .world-swap { animation: swap-in 0.25s ease-out both; }

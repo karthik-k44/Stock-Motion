@@ -7,11 +7,10 @@ const SEGMENTS = [
   { key: 'out', label: 'Out', className: 'seg-critical' },
 ] as const;
 
-/** One stacked bar of SKUs by stock status, direct-labelled, with a table fallback. */
-export const StockHealthChart = ({ health }: { health: DashboardResponseType['stockHealth'] }) => {
+export const StockHealthChart = ({ health, className }: { health: DashboardResponseType['stockHealth']; className?: string }) => {
   const total = health.inStock + health.low + health.out || 1;
   return (
-    <Card title="Stock levels" subtitle="SKUs by stock status">
+    <Card title="Stock levels" subtitle="SKUs by stock status" className={className} scroll>
       <div className="stack-bar" role="img" aria-label={`${health.inStock} in stock, ${health.low} low, ${health.out} out of stock`}>
         {SEGMENTS.map((s) =>
           health[s.key] ? (

@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import { PageOf, SendList } from '@/backend/common/utils/pagination';
 import { ScopeOf } from '@/backend/modules/businesses/rest-api/businesses.middleware';
 import { deliveriesService } from '../deliveries.service';
 import {
@@ -14,7 +15,10 @@ const numberOf = (req: Request) => DeliveryNumberParamSchema.parse(req.params).n
 
 export const deliveriesController = {
   List: async (req: Request, res: Response) => {
-    res.json(await deliveriesService.List(ScopeOf(req), ListDeliveriesQuerySchema.parse(req.query)));
+    const scope = ScopeOf(req);
+    const filters = ListDeliveriesQuerySchema.parse(req.query);
+    const page = PageOf(req.query);
+    SendList(res, await deliveriesService.List(scope, filters, page), page && (await deliveriesService.Count(scope, filters)));
   },
   Get: async (req: Request, res: Response) => {
     res.json(await deliveriesService.Get(ScopeOf(req), numberOf(req)));

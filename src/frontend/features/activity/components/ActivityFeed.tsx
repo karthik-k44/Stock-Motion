@@ -1,19 +1,29 @@
 import { EmptyState, ErrorState, SkeletonRows } from '@/frontend/components/feedback';
 import { DayLabel } from '@/frontend/utils/format';
-import type { activityService } from '../services';
+import type { ActivityResponseType } from '../types';
 import { ActivityItem } from './ActivityItem';
 
-type Props = {
-  query: ReturnType<typeof activityService.useGetActivity>;
-  compact?: boolean;
-  /** Group entries under day headings */
-  grouped?: boolean;
+/** What the feed needs from a query: its entries (a whole list, or one page's rows) and its loading / error state. */
+export type ActivityFeedQueryType = {
+  data: ActivityResponseType[] | undefined;
+  isPending: boolean;
+  isError: boolean;
+  error: { message: string } | null;
+  refetch: () => unknown;
 };
 
-export const ActivityFeed = ({ query, compact, grouped }: Props) => {
-  if (query.isPending) return <SkeletonRows rows={compact ? 4 : 8} height={compact ? 36 : 48} label="Loading activity" />;
-  if (query.isError) return <ErrorState message={query.error.message} onRetry={() => query.refetch()} />;
-  if (!query.data.length) return <EmptyState icon="clock" title="No activity yet" />;
+type Props = {
+  query: ActivityFeedQueryType;
+  compact?: boolean;
+  grouped?: boolean;
+  empty?: string;
+};
+
+export const ActivityFeed = ({ query: feed, compact, grouped, empty = 'No activity yet' }: Props) => {
+  if (feed.isPending) return <SkeletonRows rows={compact ? 4 : 8} height={compact ? 36 : 48} label="Loading activity" />;
+  if (feed.isError) return <ErrorState message={feed.error?.message ?? 'Could not load activity'} onRetry={() => feed.refetch()} />;
+  const query = { data: feed.data ?? [] };
+  if (!query.data.length) return <EmptyState icon="clock" title={empty} />;
 
   if (!grouped) {
     return (

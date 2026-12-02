@@ -26,7 +26,6 @@ const toValues = (item: ItemResponseType | undefined, unit: string): ItemFieldVa
   supplierId: item?.supplierId ?? '',
 });
 
-/** Add a stock item, made item or service — or edit one. */
 export const ItemFormModal = (props: Props) => {
   const { template } = businessesService.useBusiness();
   const kind = props.item?.kind ?? props.kind!;
