@@ -3,7 +3,8 @@ import { useContext, useSyncExternalStore } from 'react';
 import { ToastManager } from '@/frontend/components/toast/toast-manager';
 import type { ApiError } from '@/frontend/services/api-error';
 import { PatchWhere, useOptimisticMutation } from '@/frontend/services/optimistic';
-import { Biz, Get, Patch, Post } from '@/frontend/services/request';
+import { CONFIRM_DELETE_WORD } from '@/frontend/components/modal';
+import { Biz, Delete, Get, Patch, Post } from '@/frontend/services/request';
 import { sessionState } from '@/frontend/services/session-state';
 import { tokenStore } from '@/frontend/services/token-store';
 import { BusinessContext } from '../lib/business-context';
@@ -108,7 +109,6 @@ const useUpdateBusiness = () => {
   });
 };
 
-/** Rename any inventory you manage, not just the one open (Settings lists them all). */
 const useRenameBusiness = () => {
   const qc = useQueryClient();
   return useMutation<BusinessDetailResponseType, ApiError, { id: string; name: string }>({
@@ -124,12 +124,30 @@ const useRenameBusiness = () => {
 const useResetData = () => {
   const qc = useQueryClient();
   return useMutation<{ ok: true }, ApiError, void>({
-    mutationFn: () => Biz.Post('/reset'),
+    mutationFn: () => Biz.Post('/reset', { confirm: CONFIRM_DELETE_WORD }),
     onSuccess: async () => {
       await qc.invalidateQueries({ predicate: (q) => !GLOBAL_KEYS.has(String(q.queryKey[0])) });
-      ToastManager.Success('All data cleared', 'Your team and settings were kept');
+      ToastManager.Success('All data cleared', 'Hidden from the app and kept in your records. Your team and settings stay.');
     },
-    onError: (err) => ToastManager.Error('Could not reset', err.message),
+    onError: (err) => ToastManager.Error('Could not clear the data', err.message),
+  });
+};
+
+/**
+ * Owner only: delete an inventory. It is marked deleted (kept in the database) and disappears for the whole team.
+ * Deleting the one you're in moves you to another, or to setting one up when none are left.
+ */
+const useDeleteBusiness = () => {
+  const qc = useQueryClient();
+  return useMutation<{ ok: true }, ApiError, { id: string; name: string }>({
+    mutationFn: ({ id }) => Delete(`/businesses/${id}`, { data: { confirm: CONFIRM_DELETE_WORD } }),
+    onSuccess: async (_, { id, name }) => {
+      const left = (await ListMine()).filter((b) => b.id !== id);
+      if (sessionState.GetBusinessId() === id) SelectBusiness(qc, left[0]?.id ?? null);
+      await qc.invalidateQueries({ queryKey: businessesKeys.mine() });
+      ToastManager.Success(`${name} deleted`, 'It no longer shows for anyone. Its records are kept.');
+    },
+    onError: (err) => ToastManager.Error('Inventory not deleted', err.message),
   });
 };
 
@@ -147,4 +165,5 @@ export const businessesService = {
   useUpdateBusiness,
   useRenameBusiness,
   useResetData,
+  useDeleteBusiness,
 };

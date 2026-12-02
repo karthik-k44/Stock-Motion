@@ -25,7 +25,6 @@ export type OrderLineResponseType = {
   unit: string;
   location: string | null;
   qty: number;
-  /** Picked / used so far */
   done: number;
   unitPrice: number;
 };

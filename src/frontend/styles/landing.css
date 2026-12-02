@@ -30,7 +30,6 @@ html:has(.landing) { scroll-behavior: smooth; }
   font-feature-settings: 'calt' 0, 'liga' 0, 'ss03', 'cv01', 'cv05' 0, 'cv10', 'ss01' 0, 'zero' 0;
 }
 
-/* The bento hero, after the brand-board reference in the orange and white theme: white hairline tiles on the white page. */
 .bento-tile { border-radius: 20px; background: #ffffff; box-shadow: inset 0 0 0 1px var(--color-line); }
 .bento-object {
   border-radius: 20px;
@@ -83,8 +82,6 @@ html.reduce-motion .inventory-sketch * { animation: none !important; }
 .sketch-hop { animation: sketch-hop 900ms ease-in-out both; }
 @keyframes sketch-hop { 0%, 100% { translate: 0 0; } 50% { translate: 0 -30px; } }
 
-
-/* Pricing, the reference's three cards in the orange and white theme: each has its own colour of light falling over a faint line drawing of boxes. */
 .pricing-card { --glow: rgb(255 214 173 / 0.75); --art: #ffb877; }
 .pricing-card-pro { --glow: rgb(255 138 31 / 0.34); --art: #ff7900; }
 .pricing-card-scale { --glow: rgb(221 214 206 / 0.8); --art: #b8aea4; }
@@ -108,7 +105,6 @@ html.reduce-motion .inventory-sketch * { animation: none !important; }
 }
 .pricing-cta { background: linear-gradient(180deg, #ff9233 0%, var(--color-primary) 100%); }
 
-/* How it works: the line down the side of the box's journey, which fills as the page scrolls, and each stage's number. */
 .journey-rail { position: absolute; inset-block: 6px; left: 15px; width: 2px; border-radius: 2px; background: var(--color-primary-200); }
 .journey-rail > span { display: block; height: 100%; border-radius: inherit; background: var(--color-primary); transform-origin: top; }
 .journey-dot {
@@ -133,10 +129,8 @@ html.reduce-motion .inventory-sketch * { animation: none !important; }
   .journey-step:nth-child(even) .journey-picture { order: -1; }
 }
 
-/* Flat cards (no elevation shadows): a hairline that darkens on hover. */
 .landing-card { transition: border-color 0.2s ease; }
 .landing-card:hover { border-color: var(--color-line-strong); }
-
 
 .landing-wash-soft { opacity: 0; }
 .landing-wash {
@@ -150,7 +144,6 @@ html.reduce-motion .inventory-sketch * { animation: none !important; }
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
   mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
 }
-/* The closing section's 3D icon tiles, floating like app icons (GSAP moves them: usePageMotion). */
 .landing-tile {
   translate: -50% -50%;
   rotate: var(--tilt, 0deg);

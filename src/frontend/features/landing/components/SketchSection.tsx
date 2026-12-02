@@ -4,10 +4,6 @@ import { Text } from '@/frontend/components/text';
 import { paths } from '@/frontend/config/paths';
 import { InventorySketch, SketchStatus, useSketchRound } from './InventorySketch';
 
-/**
- * Straight after the hero: a compact heading and the live step written over the hand-drawn sketch of a company's stock,
- * which runs behind them as the section's background, drawn straight onto the white page.
- */
 export const SketchSection = () => {
   const { ref, drawn, stop } = useSketchRound();
   return (

@@ -4,7 +4,6 @@ import { businessesService } from '@/frontend/features/businesses/services';
 import { FormatDateTime } from '@/frontend/utils/format';
 import type { ItemDetailResponseType } from '../types';
 
-/** Orders waiting on this item and deliveries bringing more of it. */
 export const ItemOpenWork = ({ item }: { item: ItemDetailResponseType }) => {
   const { template } = businessesService.useBusiness();
   if (!item.openOrders.length && !item.incomingDeliveries.length) {

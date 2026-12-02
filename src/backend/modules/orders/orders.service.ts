@@ -1,3 +1,4 @@
+import type { PageType } from '@/backend/common/utils/pagination';
 import { BadRequest, Conflict, NotFound } from '@/backend/common/errors';
 import { RecordActivity, RecordMovement } from '@/backend/common/services/audit';
 import { ToIso, ToIsoOrNull } from '@/backend/common/utils/dates';
@@ -83,7 +84,6 @@ const assertOpen = (scope: ScopeType, order: LoadedOrderType) => {
   }
 };
 
-/** Run a change in a transaction, then broadcast it and return the fresh order. */
 const mutate = async (
   scope: ScopeType,
   number: () => string,
@@ -135,7 +135,6 @@ const assertAvailable = async (tx: Queryable, order: LoadedOrderType) => {
   }
 };
 
-/** Take quantities of lines out of stock, record the ledger and mark the lines done. */
 const consume = async (tx: Queryable, scope: ScopeType, order: LoadedOrderType, takes: { line: OrderLineRow; qty: number }[]) => {
   const byItem = new Map(takes.map((t) => [t.line.item_id, t.qty]));
   const needs = await stockNeeds(tx, takes.map((t) => t.line), (l) => byItem.get(l.item_id) ?? 0);
@@ -156,8 +155,10 @@ const consume = async (tx: Queryable, scope: ScopeType, order: LoadedOrderType, 
   return locked.map((i) => i.sku);
 };
 
-const List = async (scope: ScopeType, filters: OrderFiltersType): Promise<OrderResponseType[]> => {
-  const rows = await ordersRepository.List(db, scope.businessId, filters);
+const Count = (scope: ScopeType, filters: OrderFiltersType): Promise<number> => ordersRepository.Count(db, scope.businessId, filters);
+
+const List = async (scope: ScopeType, filters: OrderFiltersType, page?: PageType): Promise<OrderResponseType[]> => {
+  const rows = await ordersRepository.List(db, scope.businessId, filters, page);
   return (await withLines(db, rows)).map(toOrder);
 };
 
@@ -259,7 +260,6 @@ const SetLines = (scope: ScopeType, number: string, input: SetLinesInput): Promi
   });
 };
 
-/** Move an order to the next stage of its template's flow, applying that stage's stock rules. */
 const Advance = (scope: ScopeType, number: string, input: AdvanceOrderInput): Promise<OrderResponseType> => {
   return mutate(scope, () => number, async (tx) => {
     const order = await find(tx, scope, number, true);
@@ -295,7 +295,6 @@ const Advance = (scope: ScopeType, number: string, input: AdvanceOrderInput): Pr
   });
 };
 
-/** Pick / use stock for one line (optionally part of it) or for every open line. */
 const Consume = (scope: ScopeType, number: string, input: ConsumeInput): Promise<OrderResponseType> => {
   return mutate(scope, () => number, async (tx) => {
     const order = await find(tx, scope, number, true);
@@ -345,4 +344,4 @@ const Cancel = (scope: ScopeType, number: string): Promise<OrderResponseType> =>
   });
 };
 
-export const ordersService = { List, Get, Create, Update, SetLines, Advance, Consume, Cancel };
+export const ordersService = { List, Count, Get, Create, Update, SetLines, Advance, Consume, Cancel };

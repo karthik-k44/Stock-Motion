@@ -31,7 +31,6 @@ const Card = ({ useCase, inMenu }: { useCase: UseCaseType; inMenu: boolean }) =>
   );
 };
 
-/** The six use cases as cards — the navbar's mega menu, laid out like the reference design. */
 export const UseCaseGrid = ({ inMenu = false }: { inMenu?: boolean }) => (
   <div>
     <Text variant="eyebrow" className="mb-4">

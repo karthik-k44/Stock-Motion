@@ -8,7 +8,6 @@ declare global {
   }
 }
 
-/** The ways to pay that the payment page offers; each opens Razorpay straight on that method. */
 export const PaymentMethodEnum = {
   UPI: 'upi',
   CARD: 'card',

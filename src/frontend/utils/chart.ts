@@ -24,5 +24,4 @@ export const NiceMax = (n: number): number => {
   return ([1, 2, 2.5, 5, 10].find((step) => step * power >= n) ?? 10) * power;
 };
 
-/** Percentage change, or null when there is nothing to compare against. */
 export const PercentChange = (from: number, to: number): number | null => (from === 0 ? null : ((to - from) / Math.abs(from)) * 100);

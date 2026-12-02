@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, foreignKey, index, integer, numeric, pgTable, pgView, primaryKey, text, unique } from 'drizzle-orm/pg-core';
+import { check, foreignKey, index, integer, numeric, pgTable, pgView, primaryKey, text, uniqueIndex } from 'drizzle-orm/pg-core';
 import { businesses } from './businesses';
 import { locations, suppliers } from './catalog';
 import { ItemKindTypeEnum } from '@/backend/types/item';
@@ -36,7 +36,8 @@ export const items = pgTable(
     check('items_reorder_level_check', sql`${t.reorder_level} >= 0`),
     check('items_cost_check', sql`${t.cost} >= 0`),
     check('items_price_check', sql`${t.price} >= 0`),
-    unique('items_business_id_sku_key').on(t.business_id, t.sku),
+    // Unique among live items only, so a SKU can be used again once its item is archived (or the data cleared).
+    uniqueIndex('items_business_id_sku_key').on(t.business_id, t.sku).where(sql`${t.archived_at} IS NULL`),
     foreignKey({ name: 'items_business_id_fkey', columns: [t.business_id], foreignColumns: [businesses.id] }).onDelete('cascade'),
     foreignKey({ name: 'items_supplier_id_fkey', columns: [t.supplier_id], foreignColumns: [suppliers.id] }).onDelete('set null'),
     foreignKey({

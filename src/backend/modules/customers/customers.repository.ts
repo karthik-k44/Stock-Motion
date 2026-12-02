@@ -1,8 +1,10 @@
-import { and, asc, eq, ilike, isNotNull, max, or, sql } from 'drizzle-orm';
+import { and, asc, eq, ilike, isNotNull, isNull, max, or, sql } from 'drizzle-orm';
+import type { PageType } from '@/backend/common/utils/pagination';
 import type { Queryable } from '@/backend/db/client';
+import { WithPage } from '@/backend/db/paging';
 import { customers, orderLines, orders, type CustomerRow, type DbDate, type DbNumeric } from '@/backend/db/schema';
 
-export type CustomerListRow = CustomerRow & {
+export type CustomerListRow = Omit<CustomerRow, 'deleted_at'> & {
   order_count: number;
   open_orders: number;
   total_spent: DbNumeric;
@@ -30,7 +32,7 @@ const selectWithStats = (q: Queryable) => {
     })
     .from(orders)
     .innerJoin(totals, eq(totals.order_id, orders.id))
-    .where(isNotNull(orders.customer_id))
+    .where(and(isNotNull(orders.customer_id), isNull(orders.deleted_at)))
     .groupBy(orders.customer_id)
     .as('stats');
   const row = {
@@ -50,21 +52,32 @@ const selectWithStats = (q: Queryable) => {
   return { query: q.select(row).from(customers).leftJoin(stats, eq(stats.customer_id, customers.id)), stats };
 };
 
-const List = (q: Queryable, businessId: string, search?: string): Promise<CustomerListRow[]> => {
+/** The filters of the customer list, shared by the list and its count so a page and its total always agree. */
+const listWhere = (businessId: string, search?: string) => {
   const like = search ? `%${search}%` : undefined;
+  return and(
+    eq(customers.business_id, businessId),
+    isNull(customers.deleted_at),
+    like ? or(ilike(customers.name, like), ilike(customers.email, like), ilike(customers.phone, like)) : undefined,
+  );
+};
+
+/** One page when `page` is given, else every customer. The id last keeps pages deterministic (names repeat). */
+const List = (q: Queryable, businessId: string, search?: string, page?: PageType): Promise<CustomerListRow[]> => {
   const { query, stats } = selectWithStats(q);
-  return query
-    .where(
-      and(
-        eq(customers.business_id, businessId),
-        like ? or(ilike(customers.name, like), ilike(customers.email, like), ilike(customers.phone, like)) : undefined,
-      ),
-    )
-    .orderBy(sql`${stats.last_order_at} desc nulls last`, asc(customers.name));
+  const listed = query
+    .where(listWhere(businessId, search))
+    .orderBy(sql`${stats.last_order_at} desc nulls last`, asc(customers.name), asc(customers.id))
+    .$dynamic();
+  return WithPage(listed, page);
+};
+
+const Count = (q: Queryable, businessId: string, search?: string): Promise<number> => {
+  return q.$count(customers, listWhere(businessId, search));
 };
 
 const Find = async (q: Queryable, businessId: string, id: string): Promise<CustomerListRow | undefined> => {
-  const [row] = await selectWithStats(q).query.where(and(eq(customers.business_id, businessId), eq(customers.id, id)));
+  const [row] = await selectWithStats(q).query.where(and(eq(customers.business_id, businessId), eq(customers.id, id), isNull(customers.deleted_at)));
   return row;
 };
 
@@ -83,7 +96,6 @@ const Insert = async (q: Queryable, businessId: string, input: CustomerInsertTyp
   return row.id;
 };
 
-/** Many customers in one statement. Returns each new id with its name, in the order given. */
 const InsertMany = async (q: Queryable, businessId: string, rows: CustomerInsertType[]): Promise<{ id: string; name: string }[]> => {
   if (!rows.length) return [];
   return q.insert(customers).values(rows.map((r) => toRecord(businessId, r))).returning({ id: customers.id, name: customers.name });
@@ -96,9 +108,9 @@ const Update = async (q: Queryable, id: string, input: CustomerWriteType): Promi
     .where(eq(customers.id, id));
 };
 
-/** Orders keep their customer name snapshot; the link is cleared by the foreign key. */
+/** Marks the customer deleted: hidden everywhere, kept in the database (their past orders keep their name). */
 const Delete = async (q: Queryable, id: string): Promise<void> => {
-  await q.delete(customers).where(eq(customers.id, id));
+  await q.update(customers).set({ deleted_at: new Date() }).where(eq(customers.id, id));
 };
 
-export const customersRepository = { List, Find, Insert, InsertMany, Update, Delete };
+export const customersRepository = { List, Count, Find, Insert, InsertMany, Update, Delete };

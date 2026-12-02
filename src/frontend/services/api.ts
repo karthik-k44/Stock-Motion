@@ -44,7 +44,6 @@ export const RefreshAccessToken = (): Promise<RefreshResultType> => {
   return refreshInFlight;
 };
 
-/** Called when the session can't be renewed (signed out elsewhere, cookie expired). */
 export const OnSignedOut = (fn: () => void) => {
   signedOutListeners.add(fn);
   return () => {

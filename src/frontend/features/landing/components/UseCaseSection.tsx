@@ -3,7 +3,7 @@ import { Fragment } from 'react';
 import { Link } from 'react-router';
 import { Text } from '@/frontend/components/text';
 import { Cn } from '@/frontend/lib/utils';
-import { SCENARIOS, USE_CASES, type UseCaseType } from '../lib/landing-content';
+import { USE_CASES, type UseCaseType } from '../lib/landing-content';
 import { SectionHeading } from './SectionHeading';
 
 const CHIP = 'inline-flex h-7 items-center rounded-full border border-line bg-white px-3 text-[13px] font-medium text-ink-2';
@@ -28,7 +28,7 @@ const Row = ({ useCase, flipped }: { useCase: UseCaseType; flipped: boolean }) =
     <li id={useCase.id} data-reveal className="grid scroll-mt-32 items-center gap-8 lg:grid-cols-2 lg:gap-14">
       <img
         src={`/landing/scenarios/${useCase.image}.jpg`}
-        alt={SCENARIOS.find((s) => s.image === useCase.image)?.alt ?? ''}
+        alt={useCase.alt}
         width={1600}
         height={1000}
         loading="lazy"
@@ -64,7 +64,6 @@ const Row = ({ useCase, flipped }: { useCase: UseCaseType; flipped: boolean }) =
   );
 };
 
-/** Who it's for, in detail: one illustrated row per use case, each the target of its mega-menu link. */
 export const UseCaseSection = () => (
   <section id="use-cases" className="scroll-mt-28 py-20">
     <div className="mx-auto max-w-300 px-4 sm:px-6">

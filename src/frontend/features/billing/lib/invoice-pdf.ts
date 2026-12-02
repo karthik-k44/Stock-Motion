@@ -29,7 +29,6 @@ export const DownloadInvoicePdf = async (inv: InvoiceResponseType): Promise<void
     doc.line(left, y, right, y);
   };
 
-  // Header: who it's from, and what it is.
   doc.setFillColor(...BRAND);
   doc.rect(0, 0, 210, 4, 'F');
   text(INVOICE_FROM.name, left, 22, { size: 18, bold: true, color: BRAND });
@@ -37,7 +36,6 @@ export const DownloadInvoicePdf = async (inv: InvoiceResponseType): Promise<void
   text('INVOICE', right, 22, { size: 18, bold: true, align: 'right' });
   text(inv.id, right, 28, { color: MUTED, align: 'right' });
 
-  // Billed to, and the invoice's facts.
   let y = 44;
   text('BILLED TO', left, y, { size: 8, bold: true, color: MUTED });
   text('INVOICE DETAILS', 120, y, { size: 8, bold: true, color: MUTED });
@@ -55,7 +53,6 @@ export const DownloadInvoicePdf = async (inv: InvoiceResponseType): Promise<void
     text(value, right, y + i * 5.5, { align: 'right' });
   });
 
-  // The line item.
   y += Math.max(billed.length, facts.length) * 5.5 + 10;
   doc.setFillColor(247, 245, 243);
   doc.rect(left, y - 5, right - left, 8, 'F');
@@ -73,7 +70,6 @@ export const DownloadInvoicePdf = async (inv: InvoiceResponseType): Promise<void
   y += description.length * 5 + 8;
   rule(y);
 
-  // Totals.
   y += 8;
   text('Subtotal', 140, y, { color: MUTED });
   text(money(inv.unitAmountMinor * inv.quantity), right - 2, y, { align: 'right' });
@@ -81,7 +77,6 @@ export const DownloadInvoicePdf = async (inv: InvoiceResponseType): Promise<void
   text('Total paid', 140, y, { size: 12, bold: true });
   text(money(inv.amountMinor), right - 2, y, { size: 12, bold: true, align: 'right' });
 
-  // How it was paid.
   y += 16;
   text('PAYMENT', left, y, { size: 8, bold: true, color: MUTED });
   y += 6;
@@ -98,7 +93,6 @@ export const DownloadInvoicePdf = async (inv: InvoiceResponseType): Promise<void
     y += 5.5;
   }
 
-  // Footer.
   rule(272);
   text(inv.status === InvoiceStatusTypeEnum.PAID ? 'Paid in full — thank you.' : 'This payment was refunded.', left, 279, { size: 9 });
   text(`Questions about this invoice? Write to ${INVOICE_FROM.email}`, left, 284, { size: 8.5, color: MUTED });

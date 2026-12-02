@@ -5,7 +5,6 @@ export const HOME_VIEW: ViewType = { zoom: 1, turns: 0, pan: [0, 0] };
 export const MAX_ZOOM = 3;
 const STEP = 1.3;
 
-/** The view after a toolbar button: zoom in steps (back to centre at 1×), turn a quarter, or start over. */
 export const ApplyCommand = (view: ViewType, command: CameraCommandType): ViewType => {
   switch (command) {
     case 'zoomIn':

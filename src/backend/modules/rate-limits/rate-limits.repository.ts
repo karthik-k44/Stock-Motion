@@ -20,7 +20,6 @@ const Hit = async (q: Queryable, key: string, windowMs: number): Promise<number>
   return row.count;
 };
 
-/** Drop counters whose window has passed. */
 const DeleteExpired = async (q: Queryable): Promise<void> => {
   await q.delete(rateLimits).where(lte(rateLimits.reset_at, new Date()));
 };

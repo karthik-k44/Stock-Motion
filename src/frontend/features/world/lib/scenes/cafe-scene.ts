@@ -14,7 +14,6 @@ const WALKS: XZType[][] = [
   [[9, 19], [25, 19]],
 ];
 
-/** Goods on each shelf of a cabinet, one row of boxes per level (bottom first), coloured by stock status. */
 const shelfGoods = (rows: SlotStatusType[][], x: number, z: number, w: number, y0: number, lh: number): BoxType[] =>
   rows.flatMap((row, l) => {
     const c = GOODS[row[0] ?? 'empty'];
@@ -23,7 +22,6 @@ const shelfGoods = (rows: SlotStatusType[][], x: number, z: number, w: number, y
     return [B(x, z, w * 0.42, 0.3, h, c, y0 + l * lh), B(x + w * 0.5, z, w * 0.36, 0.3, h * 0.85, c, y0 + l * lh)];
   });
 
-/** The café from the reference design: counter, storage at the back, tables up front, drop-offs at the curb. */
 export const CafeScene = (ctx: WorldContextType, team: string[]): IsoSceneType => {
   const ground: BoxType[] = [B(0, 0, 34, 26, 0.8, 'ground', -0.8), B(0, 22.5, 34, 2.6, 0.04, 'road'), B(0, 20.6, 34, 1.9, 0.08, 'stone'), B(4, 3, 26, 17, 0.15, 'woodFloor')];
   for (let i = 0; i < 10; i++) ground.push(B(1.2 + i * 3.4, 23.7, 1.4, 0.16, 0.06, 'dash'));

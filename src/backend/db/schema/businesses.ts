@@ -10,9 +10,11 @@ export const businesses = pgTable(
     id: prefixedId('businesses'),
     name: text().notNull(),
     type: businessTypeEnum().notNull(),
-    currency: text().notNull().default('USD'),
+    currency: text().notNull().default('INR'),
     created_by: text(),
     created_at: createdAt(),
+    /** Set when it was deleted: hidden everywhere in the app, but kept in the database */
+    deleted_at: timestampTz(),
   },
   (t) => [
     foreignKey({ name: 'businesses_created_by_fkey', columns: [t.created_by], foreignColumns: [accounts.id] }).onDelete('set null'),

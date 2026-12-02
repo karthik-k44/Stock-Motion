@@ -10,16 +10,12 @@ export type OptimisticPatchType = {
 
 type OptimisticOptionsType<TData, TVars> = {
   mutationFn: (vars: TVars) => Promise<TData>;
-  /** Cache changes to show immediately, before the server answers */
   optimistic?: (vars: TVars) => OptimisticPatchType[];
-  /** Query prefixes re-fetched once the server has answered, success or failure */
   invalidate: QueryKey[];
   errorTitle: string;
-  /** Toast on success; omit for none */
   successToast?: (data: TData, vars: TVars) => { title: string; message?: string } | null;
   onSuccess?: (data: TData, vars: TVars) => void;
   onError?: (err: ApiError, vars: TVars) => void;
-  /** Hide the error toast (the screen shows the error inline instead) */
   quietError?: boolean;
 };
 
@@ -57,9 +53,12 @@ export const useOptimisticMutation = <TData, TVars>(opts: OptimisticOptionsType<
   });
 };
 
-/** Apply `fn` to the matching entries of a cached list or single record; leaves anything else untouched. */
+const isPage = (old: unknown): old is { rows: unknown[]; total: number } =>
+  Boolean(old) && typeof old === 'object' && Array.isArray((old as { rows?: unknown }).rows);
+
 export const PatchWhere = <T>(match: (x: T) => boolean, fn: (x: T) => T) => {
   return (old: unknown): unknown => {
+    if (isPage(old)) return { ...old, rows: old.rows.map((x) => (match(x as T) ? fn(x as T) : x)) };
     if (Array.isArray(old)) return old.map((x: T) => (match(x) ? fn(x) : x));
     if (old && typeof old === 'object' && match(old as T)) return fn(old as T);
     return old;

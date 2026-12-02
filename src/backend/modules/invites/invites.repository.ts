@@ -1,6 +1,8 @@
 import { and, desc, eq, gt, isNull } from 'drizzle-orm';
 import { DaysFromNow } from '@/backend/common/utils/dates';
+import type { PageType } from '@/backend/common/utils/pagination';
 import type { Queryable } from '@/backend/db/client';
+import { WithPage } from '@/backend/db/paging';
 import { invites, type InviteRow } from '@/backend/db/schema';
 
 const Insert = async (
@@ -19,15 +21,16 @@ const Insert = async (
   return row;
 };
 
-const ListPending = (q: Queryable, businessId: string): Promise<InviteRow[]> => {
-  return q
-    .select()
-    .from(invites)
-    .where(and(eq(invites.business_id, businessId), isNull(invites.accepted_at), isNull(invites.revoked_at), gt(invites.expires_at, new Date())))
-    .orderBy(desc(invites.created_at));
+/** Invite links still usable: not accepted, revoked or expired. */
+const pendingWhere = (businessId: string) =>
+  and(eq(invites.business_id, businessId), isNull(invites.accepted_at), isNull(invites.revoked_at), gt(invites.expires_at, new Date()));
+
+const ListPending = (q: Queryable, businessId: string, page?: PageType): Promise<InviteRow[]> => {
+  return WithPage(q.select().from(invites).where(pendingWhere(businessId)).orderBy(desc(invites.created_at), desc(invites.id)).$dynamic(), page);
 };
 
-/** Returns false when there was no pending invite with that id. */
+const CountPending = (q: Queryable, businessId: string): Promise<number> => q.$count(invites, pendingWhere(businessId));
+
 const Revoke = async (q: Queryable, businessId: string, inviteId: string): Promise<boolean> => {
   const revoked = await q
     .update(invites)
@@ -47,4 +50,4 @@ const MarkAccepted = async (q: Queryable, inviteId: string, accountId: string): 
   await q.update(invites).set({ accepted_at: new Date(), accepted_by: accountId }).where(eq(invites.id, inviteId));
 };
 
-export const invitesRepository = { Insert, ListPending, Revoke, FindByTokenHash, MarkAccepted };
+export const invitesRepository = { Insert, ListPending, CountPending, Revoke, FindByTokenHash, MarkAccepted };

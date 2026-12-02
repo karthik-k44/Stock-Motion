@@ -6,7 +6,6 @@ import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTi
 import { paths } from '@/frontend/config/paths';
 import { NAV_LINKS, USE_CASES } from '../lib/landing-content';
 
-/** Phones and small tablets: the navbar's contents in a sheet. Every link closes it. */
 export const MobileNav = ({ signedIn }: { signedIn: boolean }) => (
   <Sheet>
     <SheetTrigger asChild>

@@ -29,7 +29,6 @@ const SubscriptionSchema = z.object({
 
 export type RazorpaySubscriptionType = z.infer<typeof SubscriptionSchema>;
 
-/** A subscription entity from a webhook payload. */
 export const ParseSubscription = (entity: unknown): RazorpaySubscriptionType => SubscriptionSchema.parse(entity);
 
 const call = async <T>(schema: z.ZodType<T>, method: 'GET' | 'POST', path: string, body?: object): Promise<T> => {
@@ -115,7 +114,6 @@ const PaymentSchema = z.object({
   currency: z.string(),
   /** created → authorized → captured; failed; refunded */
   status: z.string(),
-  /** upi, card, netbanking, wallet, emi … */
   method: z.string().nullable().optional(),
   email: z.string().nullable().optional(),
   contact: z.string().nullable().optional(),
@@ -143,7 +141,6 @@ const CapturePayment = (id: string, amount: number, currency: string): Promise<R
   return call(PaymentSchema, 'POST', `/payments/${encodeURIComponent(id)}/capture`, { amount, currency });
 };
 
-/** A payment entity from a webhook payload. */
 export const ParsePayment = (entity: unknown): RazorpayPaymentType => PaymentSchema.parse(entity);
 
 /** Constant-time comparison of a hex HMAC-SHA256 with the signature Razorpay sent. */

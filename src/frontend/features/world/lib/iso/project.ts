@@ -3,7 +3,6 @@ import { ColorOf, Shade } from './palette';
 
 const COS30 = 0.866;
 
-/** Quarter turns that take a +x facing model to `dir`. */
 export const TURNS_OF: Record<DirType, number> = { 'x+': 0, 'z+': 1, 'x-': 2, 'z-': 3 };
 
 /** A box turned by quarter turns about the origin: (x, z) → (−z, x) per turn. */
@@ -37,17 +36,14 @@ export const RotatePoint = ([x, z]: XZType, turns: number, size: XZType): XZType
 export const RotateSize = ([sx, sz]: XZType, turns: number): XZType => (turns % 2 ? [sz, sx] : [sx, sz]);
 
 export type ProjectorType = {
-  /** Picture size in SVG units */
   W: number;
   H: number;
-  /** World units → px */
   S: number;
   pt: (x: number, z: number, y: number) => [number, number];
   /** Screen offset of a move by (dx, dz) on the floor — the projection is linear, so a mover is one translate. */
   delta: (dx: number, dz: number) => [number, number];
 };
 
-/** Isometric projection that fits a `size` world into a picture `width` wide. */
 export const Projector = (size: XZType, width = 1200, pad = 18, top = 5): ProjectorType => {
   const [sx, sz] = size;
   const S = (width - pad * 2) / (COS30 * (sx + sz));
@@ -67,7 +63,6 @@ export type PolyType = { points: string; fill: string; stroke: string };
 
 const str = (ps: [number, number][]) => ps.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
 
-/** The three visible faces of a box (front, right, top), lit from the top-left. */
 export const Faces = (b: BoxType, pt: ProjectorType['pt']): PolyType[] => {
   const { x, z, w, d, h, y } = b;
   const c = ColorOf(b.c);
@@ -80,7 +75,6 @@ export const Faces = (b: BoxType, pt: ProjectorType['pt']): PolyType[] => {
 
 export type SortedGroupType = IsoGroupType & { key: number; x1: number; z1: number; x2: number; z2: number; tall: number };
 
-/** Groups in drawing order (back to front by their centre), with their footprints. */
 export const SortGroups = (groups: IsoGroupType[]): SortedGroupType[] =>
   groups
     .filter((g) => g.parts.length)
@@ -94,7 +88,6 @@ export const SortGroups = (groups: IsoGroupType[]): SortedGroupType[] =>
     })
     .sort((a, b) => a.key - b.key);
 
-/** A soft contact shadow under a group, cast toward the viewer's right. */
 export const ShadowOf = (g: SortedGroupType, pt: ProjectorType['pt']): PolyType | null => {
   if (g.tall < 0.6 || g.x2 - g.x1 > 8 || g.z2 - g.z1 > 8) return null;
   const o = Math.min(1.1, g.tall * 0.3);
@@ -105,6 +98,5 @@ export const ShadowOf = (g: SortedGroupType, pt: ProjectorType['pt']): PolyType 
   };
 };
 
-/** The outline of a floor rectangle, for selection and alert rings. */
 export const FloorRect = (x: number, z: number, w: number, d: number, margin: number, pt: ProjectorType['pt']): string =>
   str([pt(x - margin, z - margin, 0.2), pt(x + w + margin, z - margin, 0.2), pt(x + w + margin, z + d + margin, 0.2), pt(x - margin, z + d + margin, 0.2)]);

@@ -6,7 +6,6 @@ import { PlanStatusPanel } from './components/PlanStatusPanel';
 import { billingService } from './services';
 import { CheckoutModeTypeEnum } from './types';
 
-/** The signed-in account's plan and what to do next. Choosing and paying happen on the plans and payment pages. */
 export const Billing = () => {
   useDocumentTitle('Billing');
   const billing = billingService.useGetBilling();

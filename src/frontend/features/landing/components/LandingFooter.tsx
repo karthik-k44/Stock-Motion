@@ -6,10 +6,6 @@ import { BrandMark } from './BrandMark';
 const LABEL = 'm-0 text-[13px] font-medium text-muted-foreground';
 const LINK = 'text-sm font-medium text-ink no-underline transition-colors hover:text-primary-700';
 
-/**
- * The footer: the logo and a line on the left, link columns on the right, then the wordmark set huge behind a skyline of
- * factories, warehouses and a container yard. GSAP lifts the wordmark out from behind it as the page reaches the bottom.
- */
 export const LandingFooter = ({ signedIn }: { signedIn: boolean }) => {
   const account = signedIn
     ? [{ label: 'Open StockMotion', href: paths.home }]

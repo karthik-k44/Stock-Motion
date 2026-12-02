@@ -2,7 +2,6 @@ import { Text } from '@/frontend/components/text';
 import { SCENARIOS } from '../lib/landing-content';
 import { SectionHeading } from './SectionHeading';
 
-/** The features at work: each illustrated scenario on a flat card, with what StockMotion does about it. */
 export const ScenarioShowcase = () => (
   <section className="mt-16 py-16">
     <div className="mx-auto max-w-300 px-4 sm:px-6">

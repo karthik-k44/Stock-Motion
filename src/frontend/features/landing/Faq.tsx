@@ -7,7 +7,6 @@ import { FAQ_ART } from './lib/hero-content';
 import { usePageMotion } from './lib/use-landing-motion';
 import { useSignedIn } from './lib/use-signed-in';
 
-/** The FAQ page: questions people ask before signing up. */
 export const Faq = () => {
   useDocumentTitle('FAQ');
   const signedIn = useSignedIn();

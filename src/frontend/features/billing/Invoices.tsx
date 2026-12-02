@@ -5,9 +5,11 @@ import { Button } from '@/frontend/components/button';
 import { Card } from '@/frontend/components/card';
 import { EmptyState, ErrorState, SkeletonRows } from '@/frontend/components/feedback';
 import { PageHeader } from '@/frontend/components/layout';
+import { Pagination } from '@/frontend/components/pagination';
 import { ToastManager } from '@/frontend/components/toast/toast-manager';
 import { paths } from '@/frontend/config/paths';
 import { useDocumentTitle } from '@/frontend/hooks/use-document-title';
+import { usePagination } from '@/frontend/hooks/use-pagination';
 import { InvoiceDocument } from './components/InvoiceDocument';
 import { FormatMoney, Inventories, INTERVAL_LABEL } from './lib/billing-format';
 import { PeriodText, ShortDate } from './lib/invoice-format';
@@ -15,7 +17,6 @@ import { DownloadInvoicePdf } from './lib/invoice-pdf';
 import { billingService } from './services';
 import { InvoiceStatusTypeEnum, type InvoiceResponseType } from './types';
 
-/** Download an invoice's PDF, with a busy state while it's built. */
 const useDownload = () => {
   const [busy, setBusy] = useState<string | null>(null);
   const download = async (invoice: InvoiceResponseType) => {
@@ -33,12 +34,13 @@ const useDownload = () => {
 
 const InvoiceList = () => {
   const navigate = useNavigate();
-  const invoices = billingService.useGetInvoices();
+  const pagination = usePagination(null);
+  const invoices = billingService.useGetInvoicesPage(pagination);
   const { busy, download } = useDownload();
 
   if (invoices.isPending) return <SkeletonRows rows={4} label="Loading invoices" />;
   if (invoices.isError) return <ErrorState message={invoices.error.message} onRetry={() => invoices.refetch()} />;
-  if (!invoices.data.length) {
+  if (!invoices.data.total) {
     return (
       <Card>
         <EmptyState
@@ -77,7 +79,7 @@ const InvoiceList = () => {
             </tr>
           </thead>
           <tbody>
-            {invoices.data.map((inv) => (
+            {invoices.data.rows.map((inv) => (
               <tr key={inv.id}>
                 <th scope="row">
                   <Link to={paths.invoice(inv.id)} className="font-mono font-semibold text-ink underline-offset-2 hover:underline">
@@ -103,6 +105,7 @@ const InvoiceList = () => {
           </tbody>
         </table>
       </div>
+      <Pagination pagination={pagination} total={invoices.data.total} noun="invoices" />
     </Card>
   );
 };
@@ -127,7 +130,6 @@ const InvoiceDetail = ({ id }: { id: string }) => {
   );
 };
 
-/** Every payment for the plan as an invoice, each viewable in full and downloadable as a PDF. */
 export const Invoices = () => {
   const { id } = useParams();
   useDocumentTitle(id ? `Invoice ${id}` : 'Invoices');

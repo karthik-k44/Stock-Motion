@@ -18,7 +18,6 @@ type Props = {
   editing: boolean;
 };
 
-/** The form fields for an item; which ones show depends on the kind (stock / made / service). */
 export const ItemFields = ({ kind, values, errors, onChange, editing }: Props) => {
   const business = businessesService.useBusiness();
   const { template } = business;

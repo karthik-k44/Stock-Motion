@@ -1,4 +1,3 @@
-import type { Ref } from 'react';
 import { Icon, type IconName } from '@/frontend/components/icon';
 import { Button } from '@/frontend/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/frontend/components/ui/tooltip';
@@ -9,7 +8,7 @@ type Props = {
   onCommand: (command: CameraCommandType) => void;
   tags: boolean;
   onToggleTags: () => void;
-  ref?: Ref<HTMLDivElement>;
+  className?: string;
 };
 
 const MOVES: { command: CameraCommandType; icon: IconName; label: string }[] = [
@@ -29,18 +28,17 @@ const ToolButton = ({ icon, label, pressed, onClick }: { icon: IconName; label: 
         aria-label={label}
         aria-pressed={pressed}
         onClick={onClick}
-        className={Cn('size-11 rounded-xl text-ink-2 hover:bg-accent hover:text-accent-foreground', pressed && 'bg-accent text-accent-foreground')}
+        className={Cn('size-9 rounded-lg text-ink-2 @2xl/world:size-10 hover:bg-accent hover:text-accent-foreground', pressed && 'bg-accent text-accent-foreground')}
       >
         <Icon name={icon} size={18} />
       </Button>
     </TooltipTrigger>
-    <TooltipContent side="left">{label}</TooltipContent>
+    <TooltipContent side="top">{label}</TooltipContent>
   </Tooltip>
 );
 
-/** Camera buttons for people who don't drag: zoom, turn, back to the whole view, labels on or off. */
-export const CameraToolbar = ({ onCommand, tags, onToggleTags, ref }: Props) => (
-  <div ref={ref} role="toolbar" aria-label="Camera" className="world-tools flex gap-0.5 rounded-2xl border border-line bg-surface p-1.5 shadow-card min-[1440px]:flex-col">
+export const CameraToolbar = ({ onCommand, tags, onToggleTags, className }: Props) => (
+  <div role="toolbar" aria-label="Camera" className={Cn('flex gap-0.5 rounded-xl border border-line bg-surface/95 p-1 shadow-card backdrop-blur', className)}>
     {MOVES.map((m) => (
       <ToolButton key={m.command} icon={m.icon} label={m.label} onClick={() => onCommand(m.command)} />
     ))}

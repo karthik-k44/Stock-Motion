@@ -42,16 +42,18 @@ textarea.input { height: auto; padding: 8px 10px; resize: vertical; }
 .input-num { width: 96px; text-align: right; }
 
 .search { position: relative; min-width: 220px; flex: 1; }
-.search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .search-input { padding-left: 32px; }
-.search-spinner { position: absolute; right: 10px; top: 11px; color: var(--muted); }
+.search-spinner { position: absolute; right: 10px; top: 50%; margin-top: -7px; color: var(--muted); }
 
+/* A choice of a few options (a pill): the chosen one in the primary shade, no grey well behind them */
 .segmented {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 2px;
-  padding: 3px;
-  background: var(--color-canvas);
+  padding: 2px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
   border-radius: 10px;
 }
 .segment {
@@ -68,13 +70,34 @@ textarea.input { height: auto; padding: 8px 10px; resize: vertical; }
 }
 .segmented-sm .segment { height: 26px; padding: 0 9px; font-size: 12.5px; }
 .segment:hover { color: var(--ink); }
-.segment-active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); font-weight: 600; }
+.segment-active { background: var(--color-primary-50); color: var(--color-primary-800); box-shadow: none; font-weight: 600; }
 .segment-count { font-size: 11px; color: var(--muted); font-weight: 600; }
-/* Underlined tabs: the look for switching what a whole card shows */
-.segmented-tabs { display: flex; gap: 4px; padding: 0; background: none; border-radius: 0; border-bottom: 1px solid var(--line); }
-.segmented-tabs .segment { height: 38px; margin-bottom: -1px; padding: 0 18px; border-bottom: 2px solid transparent; border-radius: 0; color: var(--muted); }
+.segment-active .segment-count { color: var(--color-primary-700); }
+/*
+ * Underlined tabs (the Products page look): the one style for switching what a list or card shows — product kinds,
+ * order stages, delivery views, the live world's tracker. A row that doesn't fit scrolls sideways instead of wrapping.
+ * Both lines are inset shadows drawn inside the boxes: the row scrolls (overflow-x), which clips anything hanging
+ * below it, so an underline pulled over the row's border with a negative margin would be cut off.
+ */
+.segmented-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 -1px 0 var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.segmented-tabs::-webkit-scrollbar { display: none; }
+.segmented-tabs .segment { flex: none; height: 38px; padding: 0 14px; border: 0; border-radius: 0; color: var(--muted); white-space: nowrap; }
+.segmented-tabs.segmented-sm { gap: 0; }
+.segmented-tabs.segmented-sm .segment { height: 34px; padding: 0 8px; font-size: 13px; }
 .segmented-tabs .segment:hover { color: var(--ink); }
-.segmented-tabs .segment-active { background: none; box-shadow: none; color: var(--ink); border-bottom-color: var(--color-primary-500); }
+.segmented-tabs .segment-active { background: none; color: var(--ink); box-shadow: inset 0 -2px 0 var(--color-primary-500); }
+.segmented-tabs .segment-active .segment-count { color: var(--color-primary-700); }
 
 .field { display: grid; gap: 5px; align-content: start; }
 .field-label { font-weight: 600; font-size: 13px; }

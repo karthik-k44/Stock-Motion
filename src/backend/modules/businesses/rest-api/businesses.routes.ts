@@ -4,7 +4,6 @@ import { BaseRoleTypeEnum, MANAGEMENT_ROLES } from '@/backend/types/business';
 import { businessesController } from './businesses.controller';
 import { RequireRole } from './businesses.middleware';
 
-/** `/api/businesses` — the caller's businesses, and creating one. */
 export const businessesRoutes = Router();
 
 businessesRoutes.get('/', RequireAuth, businessesController.ListMine);
@@ -17,6 +16,8 @@ export const businessRoutes = Router();
 businessRoutes.get('/', businessesController.Get);
 businessRoutes.patch('/', RequireRole(...MANAGEMENT_ROLES), businessesController.Update);
 businessRoutes.post('/reset', RequireRole(BaseRoleTypeEnum.OWNER), businessesController.Reset);
+// Marks the inventory deleted (kept in the database); owners only, confirmed with { confirm: 'delete' }.
+businessRoutes.delete('/', RequireRole(BaseRoleTypeEnum.OWNER), businessesController.Delete);
 businessRoutes.get('/members', businessesController.ListMembers);
 businessRoutes.patch('/members/:accountId', RequireRole(BaseRoleTypeEnum.OWNER), businessesController.UpdateMember);
 businessRoutes.delete('/members/:accountId', businessesController.RemoveMember);

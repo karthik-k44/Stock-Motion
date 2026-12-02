@@ -1,6 +1,5 @@
 import type { ZodError } from 'zod';
 
-/** First message per field from a zod error, keyed by the top-level field (or `field.index.sub`). */
 export const FieldErrors = (error: ZodError, depth = 1): Record<string, string> => {
   const out: Record<string, string> = {};
   for (const issue of error.issues) {

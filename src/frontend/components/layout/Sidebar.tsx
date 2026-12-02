@@ -11,7 +11,6 @@ type SidebarProps = {
   open: boolean;
   onNavigate: () => void;
   footer?: ReactNode;
-  /** Under the brand name: the business switcher */
   brand?: ReactNode;
 };
 

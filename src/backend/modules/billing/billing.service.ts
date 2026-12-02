@@ -32,7 +32,6 @@ const HasAccess = (s: SubscriptionRow): boolean => {
 
 const PlanOf = (s: SubscriptionRow): PlanType => PLANS[s.plan];
 
-/** True when Razorpay renews the plan by itself; a plan paid period by period (or by hand) doesn't. */
 const AutoRenews = (s: SubscriptionRow): boolean => s.provider === BillingProviderTypeEnum.RAZORPAY && s.provider_subscription_id !== null;
 
 /** Inventories the account may own: as many as it pays for (or the trial covers); Scale has no limit. */
@@ -179,7 +178,6 @@ const AssertReorder = async (q: Queryable, businessId: string): Promise<void> =>
   if (subscription && !PlanOf(subscription).reorder) throw PlanLimit('Reordering low stock in one go is part of Pro — upgrade under Billing');
 };
 
-/** Whether the current business can be changed, for the app's banner. */
 const BusinessAccess = async (q: Queryable, businessId: string, accountId: string): Promise<BusinessAccessType> => {
   const { subscription, ownerId } = await businessPlan(q, businessId);
   return {

@@ -10,7 +10,6 @@ export type LineDraftType = { sku: string; qty: string };
 
 type Props = { lines: LineDraftType[]; onChange: (lines: LineDraftType[]) => void; error?: string };
 
-/** Pick what's on the order: anything you sell (stock, made items, services) × quantity. */
 export const OrderLinesEditor = ({ lines, onChange, error }: Props) => {
   const business = businessesService.useBusiness();
   const { data: items = [] } = inventoryService.useGetItems();

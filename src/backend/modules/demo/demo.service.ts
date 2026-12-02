@@ -9,6 +9,7 @@ import { businessesRepository } from '@/backend/modules/businesses/businesses.re
 import { billingService } from '@/backend/modules/billing/billing.service';
 import { businessesService } from '@/backend/modules/businesses/businesses.service';
 import { PlanCodeEnum } from '@/backend/types/billing';
+import { BUSINESS_CURRENCY } from '@/backend/types/business';
 import { BusinessTypeEnum } from '@/backend/types/template';
 
 /**
@@ -18,9 +19,9 @@ import { BusinessTypeEnum } from '@/backend/types/template';
 export const DEMO_ACCOUNT = { name: 'Sample Data', email: 'sampledata@gmail.com', password: 'sampledata123' } as const;
 
 const DEMO_BUSINESSES = [
-  { name: 'Harborline Supply Co.', type: BusinessTypeEnum.RETAIL, currency: 'USD' },
-  { name: 'Ember & Oat Café', type: BusinessTypeEnum.CAFE, currency: 'USD' },
-  { name: 'Brightwire Trades', type: BusinessTypeEnum.TRADES, currency: 'USD' },
+  { name: 'Harborline Supply Co.', type: BusinessTypeEnum.RETAIL, currency: BUSINESS_CURRENCY },
+  { name: 'Ember & Oat Café', type: BusinessTypeEnum.CAFE, currency: BUSINESS_CURRENCY },
+  { name: 'Brightwire Trades', type: BusinessTypeEnum.TRADES, currency: BUSINESS_CURRENCY },
 ];
 
 /** Visitors can change anything; a sign-in after this long reloads the sample data fresh (dates move with it). */
@@ -28,8 +29,9 @@ const DEMO_LIFETIME_MS = 24 * 60 * 60 * 1000;
 
 const IsDemoEmail = (email: string): boolean => email.trim().toLowerCase() === DEMO_ACCOUNT.email;
 
+/** All three sample businesses present, none deleted by a visitor, and less than a day old. */
 const isFresh = (owned: BusinessRow[]): boolean =>
-  owned.length === DEMO_BUSINESSES.length && owned.every((b) => Date.now() - b.created_at.getTime() < DEMO_LIFETIME_MS);
+  owned.length === DEMO_BUSINESSES.length && owned.every((b) => !b.deleted_at && Date.now() - b.created_at.getTime() < DEMO_LIFETIME_MS);
 
 /** Replace everything the demo account created with one freshly loaded business per template. */
 const reload = async (tx: Queryable, accountId: string, owned: BusinessRow[]): Promise<void> => {

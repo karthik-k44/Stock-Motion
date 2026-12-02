@@ -5,10 +5,6 @@ import { Button } from '@/frontend/components/ui/button';
 import { paths } from '@/frontend/config/paths';
 import { FAQS } from '../lib/landing-content';
 
-/**
- * Questions people ask before signing up: the heading and a way to start on the left, the answers as a stack of rounded
- * cards on the right, one open at a time. On phones the answers come straight after the heading, with the card below them.
- */
 export const FaqSection = ({ signedIn }: { signedIn: boolean }) => (
   <section aria-labelledby="faq-list-title" className="relative isolate overflow-hidden pt-4 pb-24">
     <div className="landing-wash landing-wash-soft" aria-hidden />

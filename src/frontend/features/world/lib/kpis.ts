@@ -12,7 +12,6 @@ const NextWhen = (d: DeliveryResponseType): string => {
   return day === 'Today' || day === 'Tomorrow' ? `${day.toLowerCase()} ${FormatTime(d.expectedAt)}` : FormatDateTime(d.expectedAt);
 };
 
-/** The four numbers above the scene, worded in the business's own vocabulary. */
 export const BuildKpis = (ctx: WorldContextType): WorldKpiType[] => {
   const { kpis, ordersByStatus } = ctx.dashboard;
   const { labels, orderFlow } = ctx.template;

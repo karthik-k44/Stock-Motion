@@ -146,9 +146,12 @@ describe('permissions', () => {
     await api.post(`/items/${SKU}/adjustments`, { mode: 'ADD', qty: 2, reason: 'FOUND' });
     await expect(db.update(activity).set({ message: 'rewritten' })).rejects.toMatchObject({ cause: { message: expect.stringMatching(/append-only/) } });
     await expect(db.update(movements).set({ delta: 99 })).rejects.toMatchObject({ cause: { message: expect.stringMatching(/append-only/) } });
-    // Deleting is still possible: an owner can reset a business's data, history included.
-    expect((await api.post('/reset')).status).toBe(200);
-    expect((await api.get('/activity')).body).toHaveLength(1);
+    // Clearing all data keeps the history: it only adds an entry saying so.
+    const before = (await api.get('/activity')).body.length;
+    expect((await api.post('/reset', { confirm: 'delete' })).status).toBe(200);
+    const after = (await api.get('/activity')).body;
+    expect(after).toHaveLength(before + 1);
+    expect(after[0].message).toMatch(/^Cleared all data/);
   });
 
   it('the activity log is read-only through the API', async () => {

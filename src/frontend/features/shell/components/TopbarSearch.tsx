@@ -4,7 +4,6 @@ import { SearchInput } from '@/frontend/components/form';
 import { paths } from '@/frontend/config/paths';
 import { businessesService } from '@/frontend/features/businesses/services';
 
-/** Search from any screen: Enter opens the item list filtered to the query. */
 export const TopbarSearch = () => {
   const navigate = useNavigate();
   const { labels } = businessesService.useBusiness().template;

@@ -44,6 +44,8 @@ const Customers = lazyPage(() => import('./features/customers/Customers'), 'Cust
 
 const Suppliers = lazyPage(() => import('./features/suppliers/Suppliers'), 'Suppliers');
 
+const Inventories = lazyPage(() => import('./features/businesses/Inventories'), 'Inventories');
+
 const Team = lazyPage(() => import('./features/team/Team'), 'Team');
 
 const Settings = lazyPage(() => import('./features/settings/Settings'), 'Settings');
@@ -57,17 +59,14 @@ const Invoices = lazyPage(() => import('./features/billing/Invoices'), 'Invoices
 const router = createBrowserRouter(
   createRoutesFromElements(
     <>
-      {/* Public: signing in, signing up and joining a team from an invite link. */}
       <Route path={paths.login} lazy={Login} errorElement={<RouteError />} />
       <Route path={paths.signup} lazy={Signup} errorElement={<RouteError />} />
       <Route path="/invite/:token" lazy={AcceptInvite} errorElement={<RouteError />} />
 
-      {/* Signed in, getting started: choosing a plan, paying for it, then setting up the inventories. */}
       <Route path={paths.plans} lazy={Plans} errorElement={<RouteError />} />
       <Route path="/checkout" lazy={Checkout} errorElement={<RouteError />} />
       <Route path={paths.onboarding} lazy={Onboarding} errorElement={<RouteError />} />
 
-      {/* The public marketing pages, under one layout (the navbar and footer stay mounted between them). */}
       <Route lazy={MarketingLayout} errorElement={<RouteError />}>
         <Route index lazy={Landing} />
         <Route path="features" lazy={Features} />
@@ -77,7 +76,6 @@ const router = createBrowserRouter(
         <Route path="contact" lazy={Contact} />
       </Route>
 
-      {/* Signed in, inside a business (a layout route: its pages keep their own paths). */}
       <Route element={<Shell />} errorElement={<RouteError />}>
         <Route path="world" lazy={World} />
 
@@ -95,6 +93,7 @@ const router = createBrowserRouter(
 
         <Route path="suppliers" lazy={Suppliers} />
 
+        <Route path="inventories" lazy={Inventories} />
         <Route path="team" lazy={Team} />
 
         <Route path="settings" lazy={Settings} />

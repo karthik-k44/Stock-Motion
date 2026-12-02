@@ -1,3 +1,4 @@
+import type { PageType } from '@/backend/common/utils/pagination';
 import { BadRequest, Conflict, NotFound } from '@/backend/common/errors';
 import { RecordActivity } from '@/backend/common/services/audit';
 import { ToIso } from '@/backend/common/utils/dates';
@@ -24,9 +25,11 @@ const toSupplier = (r: SupplierListRow): SupplierResponseType => ({
   createdAt: ToIso(r.created_at),
 });
 
-const List = async (scope: ScopeType, search?: string): Promise<SupplierResponseType[]> => {
-  return (await suppliersRepository.List(db, scope.businessId, search)).map(toSupplier);
+const List = async (scope: ScopeType, search?: string, page?: PageType): Promise<SupplierResponseType[]> => {
+  return (await suppliersRepository.List(db, scope.businessId, search, page)).map(toSupplier);
 };
+
+const Count = (scope: ScopeType, search?: string): Promise<number> => suppliersRepository.Count(db, scope.businessId, search);
 
 const Get = async (scope: ScopeType, id: string, q: Queryable = db): Promise<SupplierResponseType> => {
   const row = await suppliersRepository.Find(q, scope.businessId, id);
@@ -34,7 +37,6 @@ const Get = async (scope: ScopeType, id: string, q: Queryable = db): Promise<Sup
   return toSupplier(row);
 };
 
-/** Validates a supplier id from a request body belongs to this business. */
 const AssertExists = async (scope: ScopeType, id: string | null | undefined, q: Queryable = db): Promise<void> => {
   if (id && !(await suppliersRepository.Find(q, scope.businessId, id))) throw BadRequest('Choose one of your suppliers');
 };
@@ -68,9 +70,8 @@ const Update = async (scope: ScopeType, id: string, input: SupplierInput): Promi
 const Delete = async (scope: ScopeType, id: string): Promise<void> => {
   const current = await Get(scope, id);
   if (current.openDeliveries) throw Conflict(`${current.name} has ${current.openDeliveries} open deliveries — receive them first`);
-  // Items keep their stock; their supplier link is cleared by the foreign key.
   await suppliersRepository.Delete(db, id);
   BroadcastChange(scope.businessId, [ResourceTypeEnum.SUPPLIERS, ResourceTypeEnum.ITEMS]);
 };
 
-export const suppliersService = { List, Get, AssertExists, Create, Update, Delete };
+export const suppliersService = { List, Count, Get, AssertExists, Create, Update, Delete };

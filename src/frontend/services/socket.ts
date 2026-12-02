@@ -36,7 +36,6 @@ const join = () => {
 sessionState.Subscribe(join);
 
 export const realtime = {
-  /** Connects with the current access token; re-joins the current business on every (re)connect. */
   Connect: () => {
     if (socket) return;
     // WebSocket only: long-polling needs every request to reach the same server, which serverless hosts don't promise.

@@ -35,7 +35,6 @@ const STREAKS = [
   { left: 92, top: 34, height: 22 },
 ];
 
-/** The light streaks for a panel with the `auth-art` background. */
 export const ArtStreaks = () =>
   STREAKS.map((s) => <span key={s.left} className="auth-art-streak" style={{ left: `${s.left}%`, top: `${s.top}%`, height: `${s.height}%` } as CSSProperties} aria-hidden />);
 

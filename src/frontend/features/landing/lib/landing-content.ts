@@ -5,17 +5,13 @@ import { Activity, Boxes, Building2, Coffee, FileSpreadsheet, RadioTower, Store,
 export type UseCaseType = {
   id: string;
   icon: LucideIcon;
-  /** The short name, for the jump links */
   name: string;
   title: string;
-  /** One line, for the navbar's mega menu */
   text: string;
-  /** The opening sentence of its row on the front page */
   lead: string;
-  /** A scene from public/landing/scenarios */
   image: string;
+  alt: string;
   points: { title: string; text: string }[];
-  /** What the row ends on. `steps` read as a flow, in order; otherwise they are a plain list. */
   chips: { label: string; items: string[]; steps?: boolean };
 };
 export type FeatureType = { icon: LucideIcon; title: string; text: string };
@@ -29,7 +25,8 @@ export const USE_CASES: UseCaseType[] = [
     title: 'For Retail & E-commerce',
     text: 'Aisles, bins and pick lists. Orders picked, packed and shipped on time.',
     lead: 'Lay StockMotion out like your warehouse, down to the aisle and bin, then run every sales order from the first pick to the truck.',
-    image: 'picking',
+    image: 'use-case-retail',
+    alt: 'Photo: a packer taping an order shut at the bench, with stocked shelves beside her and a van loading at the door.',
     points: [
       { title: 'Stock held for the order that needs it', text: 'Releasing an order to picking reserves its units, so two orders can’t promise the same stock.' },
       { title: 'Deliveries counted in at the dock', text: 'Receive line by line. Anything short or over is noted, and what arrived goes straight onto the shelf.' },
@@ -44,7 +41,8 @@ export const USE_CASES: UseCaseType[] = [
     title: 'For Cafés & Restaurants',
     text: 'Recipes that use up ingredients, tickets from counter to served.',
     lead: 'Build your menu from recipes, and every ticket takes its ingredients off the fridge and pantry counts as it goes out.',
-    image: 'cafe',
+    image: 'use-case-cafe',
+    alt: 'Photo: a barista pouring a latte beside a stocked milk fridge and shelves of coffee beans.',
     points: [
       { title: 'Recipes that know what you have left', text: 'Each menu item lists its ingredients, so you can see how many more you can make right now.' },
       { title: 'Ingredients used when they really are', text: 'Starting a ticket sets its ingredients aside, and serving it takes them off the count.' },
@@ -59,7 +57,8 @@ export const USE_CASES: UseCaseType[] = [
     title: 'For Trades & Field Service',
     text: 'Depot, vans and job sites. Materials logged against every job.',
     lead: 'Keep the depot, every van and each site store on one map, and always know which materials went to which job.',
-    image: 'trades',
+    image: 'use-case-trades',
+    alt: 'Photo: a tradesman taking copper pipe and fittings from his racked van outside a house under scaffolding.',
     points: [
       { title: 'Stock tracked wherever it travels', text: 'Depot shelves, van racks and site stores are locations of their own, so a count means something.' },
       { title: 'Materials booked with the job', text: 'Booking a job sets its materials aside, and your crew logs what they use while they’re on site.' },
@@ -74,7 +73,8 @@ export const USE_CASES: UseCaseType[] = [
     title: 'For Multi-business Owners',
     text: 'Run every business from one login, each in its own words.',
     lead: 'Own a warehouse and a café? One login runs both, and each one keeps its own stock, team and way of working.',
-    image: 'today',
+    image: 'use-case-multi',
+    alt: 'Photo: an owner with a tablet standing between his busy café and his packing stockroom.',
     points: [
       { title: 'One account, every business', text: 'Own or join as many as you need, and switch between them in a click from the sidebar.' },
       { title: 'Each business speaks its own language', text: 'Pick a type and get the right labels, order flow, storage layout and roles from the first day.' },
@@ -89,7 +89,8 @@ export const USE_CASES: UseCaseType[] = [
     title: 'For Growing Teams',
     text: 'Invite staff with a role and see who did what, and when.',
     lead: 'Bring new people on with a link and a role, and keep a clear record of who did what as the team grows.',
-    image: 'history',
+    image: 'use-case-teams',
+    alt: 'Photo: a lead showing new staff something on a tablet in front of stocked warehouse shelves.',
     points: [
       { title: 'Invites that come with a role', text: 'Send a one-time link with a role from your business type, such as picker, barista or technician.' },
       { title: 'The right access for the job', text: 'Managers run the catalogue and settings, and everyone can work orders and stock.' },
@@ -104,7 +105,8 @@ export const USE_CASES: UseCaseType[] = [
     title: 'For Operations Leads',
     text: 'One live view of stock, orders and deliveries as they happen.',
     lead: 'See the whole operation in one place instead of chasing updates, from what is on the shelf to what is on the road.',
-    image: 'dock',
+    image: 'use-case-operations',
+    alt: 'Photo: an operations lead checking a tablet from a mezzanine above the aisles, the packing tables and a truck at the dock.',
     points: [
       { title: 'A live world of your business', text: 'Every shelf, truck and ticket is drawn from your own records and moves as your team works.' },
       { title: 'Everyone looking at the same numbers', text: 'Changes reach every open screen the moment they happen, with no refresh button.' },
@@ -170,7 +172,6 @@ export const FOOTER_COLUMNS: FooterColumnType[] = [
   { title: 'Built for', links: USE_CASES.slice(0, 4).map((u) => ({ label: u.title.replace(/^For /, ''), href: `/#${u.id}` })) },
 ];
 
-/** Illustrated moments (public/landing/scenarios), each an everyday problem StockMotion handles: the hero's carousel and the features page. */
 export type ScenarioType = { image: string; area: string; title: string; text: string; alt: string };
 
 export const SCENARIOS: ScenarioType[] = [

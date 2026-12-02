@@ -1,7 +1,6 @@
 import pg from 'pg';
 import { logger } from '@/backend/config/logger';
 
-/** The connection URL with the password masked, safe for logs. */
 export const RedactUrl = (url: string): string => {
   try {
     const u = new URL(url);

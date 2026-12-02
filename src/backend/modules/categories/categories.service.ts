@@ -1,3 +1,4 @@
+import type { PageType } from '@/backend/common/utils/pagination';
 import { BadRequest, Conflict, NotFound } from '@/backend/common/errors';
 import { db } from '@/backend/db/client';
 import { BroadcastChange } from '@/backend/realtime/socket';
@@ -7,12 +8,13 @@ import { ResourceTypeEnum } from '@/backend/types/dashboard';
 import { categoriesRepository } from './categories.repository';
 import type { CreateCategoryInput } from './categories.validators';
 
-const List = async (scope: ScopeType): Promise<CategoryResponseType[]> => {
-  const rows = await categoriesRepository.List(db, scope.businessId);
+const Count = (scope: ScopeType): Promise<number> => categoriesRepository.Count(db, scope.businessId);
+
+const List = async (scope: ScopeType, page?: PageType): Promise<CategoryResponseType[]> => {
+  const rows = await categoriesRepository.List(db, scope.businessId, page);
   return rows.map((r) => ({ code: r.code, name: r.name, itemCount: r.item_count }));
 };
 
-/** Throws unless the category exists in this business. */
 const AssertExists = async (scope: ScopeType, code: string): Promise<void> => {
   if (!(await categoriesRepository.Find(db, scope.businessId, code))) throw BadRequest(`Unknown category ${code}`);
 };
@@ -35,4 +37,4 @@ const Delete = async (scope: ScopeType, code: string): Promise<CategoryResponseT
   return List(scope);
 };
 
-export const categoriesService = { List, AssertExists, Create, Delete };
+export const categoriesService = { List, Count, AssertExists, Create, Delete };

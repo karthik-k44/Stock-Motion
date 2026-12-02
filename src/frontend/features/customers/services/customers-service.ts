@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { PatchWhere, useOptimisticMutation } from '@/frontend/services/optimistic';
-import { Biz } from '@/frontend/services/request';
+import { Biz, type PageParamsType, type PageResultType } from '@/frontend/services/request';
 import type { CustomerDetailResponseType, CustomerInput, CustomerResponseType } from '../types';
 
 const customersKeys = {
@@ -15,6 +15,13 @@ const useGetCustomers = (search?: string) =>
   useQuery({
     queryKey: customersKeys.list(search),
     queryFn: (): Promise<CustomerResponseType[]> => Biz.Get('/customers', { params: { search } }),
+    placeholderData: keepPreviousData,
+  });
+
+const useGetCustomersPage = (search: string | undefined, page: PageParamsType) =>
+  useQuery({
+    queryKey: [...customersKeys.list(search), page] as const,
+    queryFn: (): Promise<PageResultType<CustomerResponseType>> => Biz.GetPage('/customers', page, { params: { search } }),
     placeholderData: keepPreviousData,
   });
 
@@ -64,11 +71,4 @@ const useDeleteCustomer = () =>
     errorTitle: 'Not deleted',
   });
 
-export const customersService = {
-  customersKeys,
-  useGetCustomers,
-  useGetCustomer,
-  useCreateCustomer,
-  useUpdateCustomer,
-  useDeleteCustomer,
-};
+export const customersService = { customersKeys, useGetCustomers, useGetCustomersPage, useGetCustomer, useCreateCustomer, useUpdateCustomer, useDeleteCustomer };

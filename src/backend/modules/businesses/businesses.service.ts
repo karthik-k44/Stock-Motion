@@ -1,3 +1,4 @@
+import type { PageType } from '@/backend/common/utils/pagination';
 import { BadRequest, Conflict, Forbidden, NotFound } from '@/backend/common/errors';
 import { RecordActivity } from '@/backend/common/services/audit';
 import { ToIso } from '@/backend/common/utils/dates';
@@ -42,11 +43,12 @@ const Initials = (name: string) =>
     .map((p) => p[0]!.toUpperCase())
     .join('') || '?';
 
-const ListMine = async (accountId: string): Promise<BusinessResponseType[]> => {
-  return (await businessesRepository.ListForAccount(db, accountId)).map(toBusiness);
+const ListMine = async (accountId: string, page?: PageType): Promise<BusinessResponseType[]> => {
+  return (await businessesRepository.ListForAccount(db, accountId, page)).map(toBusiness);
 };
 
-/** The caller's membership, or null when they don't belong to the business. */
+const CountMine = (accountId: string): Promise<number> => businessesRepository.CountForAccount(db, accountId);
+
 const FindMembership = async (businessId: string, accountId: string, q: Queryable = db) => {
   return (await businessesRepository.FindMembership(q, businessId, accountId)) ?? null;
 };
@@ -94,20 +96,48 @@ const Update = async (scope: ScopeType, input: UpdateBusinessInput): Promise<Bus
   return Get(scope);
 };
 
-/** Owner only: clear every product, order, delivery … The team, invites and settings stay. */
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+/**
+ * Owner only, "Clear all data": every product, order, delivery, customer and supplier is marked deleted — hidden
+ * everywhere, but nothing is erased. The team, invites, categories, storage and the history all stay.
+ */
 const Reset = async (scope: ScopeType): Promise<{ ok: true }> => {
   await db.transaction(async (tx) => {
     const business = await businessesRepository.Lock(tx, scope.businessId);
     if (!business) throw NotFound('Business', scope.businessId);
-    await businessesRepository.DeleteOperationalData(tx, scope.businessId);
-    await SetupBusiness(tx, business, scope.actor.id);
+    const n = await businessesRepository.SoftClear(tx, scope.businessId, new Date());
+    const { labels } = scope.template;
+    await RecordActivity(tx, scope, {
+      kind: ActivityKindTypeEnum.SYSTEM,
+      message: `Cleared all data: ${plural(n.items, labels.item.toLowerCase())}, ${plural(n.orders, labels.order.toLowerCase())}, ${n.deliveries} ${n.deliveries === 1 ? 'delivery' : 'deliveries'}, ${plural(n.customers, 'customer')}, ${plural(n.suppliers, 'supplier')} (kept in the records, no longer shown)`,
+    });
   });
   BroadcastChange(scope.businessId, Object.values(ResourceTypeEnum));
   return { ok: true };
 };
 
-const ListMembers = async (scope: ScopeType): Promise<MemberResponseType[]> => {
-  const rows = await businessesRepository.ListMembers(db, scope.businessId);
+/**
+ * Owner only: delete the inventory. It is marked deleted, not erased — it disappears for its whole team (their open
+ * tabs are cut off at once) and its plan slot is free again, while every row stays in the database.
+ */
+const Delete = async (scope: ScopeType): Promise<{ ok: true }> => {
+  const members = await db.transaction(async (tx) => {
+    const business = await businessesRepository.Lock(tx, scope.businessId);
+    if (!business) throw NotFound('Business', scope.businessId);
+    await RecordActivity(tx, scope, { kind: ActivityKindTypeEnum.SYSTEM, message: `Deleted the inventory ${business.name}` });
+    await businessesRepository.SoftDelete(tx, scope.businessId, new Date());
+    return businessesRepository.ListMemberIds(tx, scope.businessId);
+  });
+  BroadcastChange(scope.businessId, Object.values(ResourceTypeEnum));
+  for (const accountId of members) RevokeRealtimeAccess(scope.businessId, accountId);
+  return { ok: true };
+};
+
+const CountMembers = (scope: ScopeType): Promise<number> => businessesRepository.CountMembers(db, scope.businessId);
+
+const ListMembers = async (scope: ScopeType, page?: PageType): Promise<MemberResponseType[]> => {
+  const rows = await businessesRepository.ListMembers(db, scope.businessId, page);
   return rows.map((r) => ({
     accountId: r.account_id,
     name: r.name,
@@ -166,18 +196,4 @@ const RemoveMember = async (scope: ScopeType, accountId: string): Promise<Member
   return leaving ? [] : ListMembers(scope);
 };
 
-export const businessesService = {
-  CreateIn,
-  ListMine,
-  FindMembership,
-  AddMember,
-  Create,
-  CreateMany,
-  Get,
-  Update,
-  Reset,
-  ListMembers,
-  UpdateMember,
-  RemoveMember,
-  Initials,
-};
+export const businessesService = { CreateIn, ListMine, CountMine, FindMembership, AddMember, Create, CreateMany, Get, Update, Reset, Delete, ListMembers, CountMembers, UpdateMember, RemoveMember, Initials };

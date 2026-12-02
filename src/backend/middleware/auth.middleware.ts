@@ -4,7 +4,6 @@ import { VerifyAccessToken } from '@/backend/common/utils/jwt';
 import { authService } from '@/backend/modules/auth/auth.service';
 import type { AccountResponseType } from '@/backend/types/account';
 
-/** Reads `Authorization: Bearer <access token>` and loads the account into `req.account`. */
 export const RequireAuth = async (req: Request, _res: Response, next: NextFunction) => {
   const header = req.header('authorization');
   if (!header?.startsWith('Bearer ')) return next(Unauthorized());

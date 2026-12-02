@@ -85,9 +85,7 @@ export type ComponentResponseType = {
 
 export type ItemDetailResponseType = ItemResponseType & {
   supplierName: string | null;
-  /** What a made item is built from */
   components: ComponentResponseType[];
-  /** Made items that use this stock item */
   usedIn: { sku: string; name: string; qty: number }[];
   movements: MovementResponseType[];
   openOrders: { number: string; customerName: string; status: string; qty: number; done: number }[];

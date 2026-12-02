@@ -1,13 +1,14 @@
 import { and, asc, eq, ilike, isNull, ne, or, sql } from 'drizzle-orm';
+import type { PageType } from '@/backend/common/utils/pagination';
 import type { Queryable } from '@/backend/db/client';
+import { WithPage } from '@/backend/db/paging';
 import { deliveries, items, suppliers, type SupplierRow } from '@/backend/db/schema';
 import { DeliveryStatusTypeEnum } from '@/backend/types/delivery';
 
-export type SupplierListRow = SupplierRow & { item_count: number; open_deliveries: number };
+export type SupplierListRow = Omit<SupplierRow, 'deleted_at'> & { item_count: number; open_deliveries: number };
 
 export type SupplierWriteType = { name: string; contact: string; email: string; phone: string; leadDays: number };
 
-/** Suppliers with how many items they supply and deliveries still to come. */
 const selectWithCounts = (q: Queryable) =>
   q
     .select({
@@ -20,24 +21,33 @@ const selectWithCounts = (q: Queryable) =>
       lead_days: suppliers.lead_days,
       created_at: suppliers.created_at,
       item_count: q.$count(items, and(eq(items.supplier_id, suppliers.id), isNull(items.archived_at))),
-      open_deliveries: q.$count(deliveries, and(eq(deliveries.supplier_id, suppliers.id), ne(deliveries.status, DeliveryStatusTypeEnum.RECEIVED))),
+      open_deliveries: q.$count(
+        deliveries,
+        and(eq(deliveries.supplier_id, suppliers.id), ne(deliveries.status, DeliveryStatusTypeEnum.RECEIVED), isNull(deliveries.deleted_at)),
+      ),
     })
     .from(suppliers);
 
-const List = (q: Queryable, businessId: string, search?: string): Promise<SupplierListRow[]> => {
+/** The filters of the supplier list, shared by the list and its count so a page and its total always agree. */
+const listWhere = (businessId: string, search?: string) => {
   const like = search ? `%${search}%` : undefined;
-  return selectWithCounts(q)
-    .where(
-      and(
-        eq(suppliers.business_id, businessId),
-        like ? or(ilike(suppliers.name, like), ilike(suppliers.contact, like), ilike(suppliers.email, like)) : undefined,
-      ),
-    )
-    .orderBy(asc(suppliers.name));
+  return and(
+    eq(suppliers.business_id, businessId),
+    isNull(suppliers.deleted_at),
+    like ? or(ilike(suppliers.name, like), ilike(suppliers.contact, like), ilike(suppliers.email, like)) : undefined,
+  );
+};
+
+const List = (q: Queryable, businessId: string, search?: string, page?: PageType): Promise<SupplierListRow[]> => {
+  return WithPage(selectWithCounts(q).where(listWhere(businessId, search)).orderBy(asc(suppliers.name)).$dynamic(), page);
+};
+
+const Count = (q: Queryable, businessId: string, search?: string): Promise<number> => {
+  return q.$count(suppliers, listWhere(businessId, search));
 };
 
 const Find = async (q: Queryable, businessId: string, id: string): Promise<SupplierListRow | undefined> => {
-  const [row] = await selectWithCounts(q).where(and(eq(suppliers.business_id, businessId), eq(suppliers.id, id)));
+  const [row] = await selectWithCounts(q).where(and(eq(suppliers.business_id, businessId), eq(suppliers.id, id), isNull(suppliers.deleted_at)));
   return row;
 };
 
@@ -46,7 +56,7 @@ const FindByName = async (q: Queryable, businessId: string, name: string): Promi
   const [row] = await q
     .select()
     .from(suppliers)
-    .where(and(eq(suppliers.business_id, businessId), eq(sql`lower(${suppliers.name})`, name.toLowerCase())));
+    .where(and(eq(suppliers.business_id, businessId), eq(sql`lower(${suppliers.name})`, name.toLowerCase()), isNull(suppliers.deleted_at)));
   return row;
 };
 
@@ -64,7 +74,6 @@ const Insert = async (q: Queryable, businessId: string, input: SupplierWriteType
   return row.id;
 };
 
-/** Many suppliers in one statement. Returns each new id with its name (unique within a business). */
 const InsertMany = async (q: Queryable, businessId: string, rows: SupplierWriteType[]): Promise<{ id: string; name: string }[]> => {
   if (!rows.length) return [];
   return q.insert(suppliers).values(rows.map((r) => toRecord(businessId, r))).returning({ id: suppliers.id, name: suppliers.name });
@@ -77,8 +86,10 @@ const Update = async (q: Queryable, id: string, input: SupplierWriteType): Promi
     .where(eq(suppliers.id, id));
 };
 
+/** Marks the supplier deleted (kept in the database); its items lose the link, as they did when it was removed. */
 const Delete = async (q: Queryable, id: string): Promise<void> => {
-  await q.delete(suppliers).where(eq(suppliers.id, id));
+  await q.update(items).set({ supplier_id: null }).where(eq(items.supplier_id, id));
+  await q.update(suppliers).set({ deleted_at: new Date() }).where(eq(suppliers.id, id));
 };
 
-export const suppliersRepository = { List, Find, FindByName, Insert, InsertMany, Update, Delete };
+export const suppliersRepository = { List, Count, Find, FindByName, Insert, InsertMany, Update, Delete };

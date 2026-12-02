@@ -5,10 +5,10 @@ import type { ItemResponseType } from '@/frontend/features/inventory/types';
 import { useItemDrawer } from '@/frontend/hooks/use-item-drawer';
 import { FormatQty } from '@/frontend/utils/format';
 
-export const LowStockList = ({ items }: { items: ItemResponseType[] }) => {
+export const LowStockList = ({ items, className }: { items: ItemResponseType[]; className?: string }) => {
   const drawer = useItemDrawer();
   return (
-    <Card title="Low stock" subtitle="Lowest cover against reorder level">
+    <Card title="Low stock" subtitle="Lowest cover against reorder level" className={className} scroll>
       {!items.length ? (
         <EmptyState icon="check" title="Nothing below reorder level" />
       ) : (

@@ -10,7 +10,6 @@ const vanTag = (ctx: WorldContextType, zone: string, status: string, doing: stri
   return jobs ? { text: `${jobs} ${doing}${stock.tone === 'good' || stock.tone === 'neutral' ? '' : ` · ${stock.text}`}`, tone: stock.tone === 'critical' ? 'critical' : 'info' } : stock;
 };
 
-/** A trades business: the depot and its shelves, the site store, two vans on the road and the job sites. */
 export const TRADES_WORLD: WorldLayoutType = {
   scene: TradesScene,
   objects: [

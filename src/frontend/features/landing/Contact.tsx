@@ -11,7 +11,6 @@ const DETAILS: { icon: LucideIcon; label: string; value: string; href?: string }
   { icon: MapPin, label: 'Office', value: CONTACT.office },
 ];
 
-/** The contact page: a scene and the ways to reach the team on the left, the form on the right. */
 export const Contact = () => {
   useDocumentTitle('Contact us');
   const motion = usePageMotion();

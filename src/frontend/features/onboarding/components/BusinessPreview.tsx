@@ -8,7 +8,6 @@ import { SCENE } from '../lib/onboarding-options';
 type Props = {
   template: TemplateResponseType;
   name: string;
-  /** Empty until it has been chosen */
   currency: string;
 };
 
@@ -21,7 +20,6 @@ const Section = ({ title, children }: { title: string; children: ReactNode }) =>
   </section>
 );
 
-/** What this business will look like, drawn from the real template, so a choice is made seeing what it gives you. */
 export const BusinessPreview = ({ template, name, currency }: Props) => {
   const { labels } = template;
   const title = name.trim() || 'Your business';

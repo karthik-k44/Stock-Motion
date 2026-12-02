@@ -18,7 +18,6 @@ const storage = (zone: string, label: string, short: string): WorldObjectSpecTyp
   link: { label: 'Open storage', to: paths.locations },
 });
 
-/** A café: the counter with its coffee machine and till, storage at the back, tables and guests up front. */
 export const CAFE_WORLD: WorldLayoutType = {
   scene: CafeScene,
   objects: [

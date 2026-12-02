@@ -4,13 +4,11 @@ export const FindDelivery = (ctx: WorldContextType, number: string) => ctx.deliv
 export const FindOrder = (ctx: WorldContextType, number: string) => ctx.orders.find((o) => o.number === number);
 export const FindItem = (ctx: WorldContextType, sku: string) => ctx.items.find((i) => i.sku === sku);
 
-/** The storage zone holding an item, from its location code. */
 export const ZoneOfItem = (ctx: WorldContextType, sku: string) => {
   const code = FindItem(ctx, sku)?.location;
   return code ? ctx.locations.find((l) => l.code === code)?.zone : undefined;
 };
 
-/** The object in the scene that a selection belongs to (highlighted with a ring), if any. */
 export const ObjectIdOf = (layout: WorldLayoutType, ctx: WorldContextType, selection: WorldSelectionType | null): string | null => {
   if (!selection) return null;
   switch (selection.kind) {

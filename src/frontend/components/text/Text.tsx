@@ -81,7 +81,6 @@ type TextProps<T extends ElementType> = {
   /** Defaults to `ink`, or `muted` for captions and eyebrows */
   tone?: TextTone;
   weight?: TextWeight;
-  /** One line with an ellipsis */
   truncate?: boolean;
   className?: string;
   children?: ReactNode;

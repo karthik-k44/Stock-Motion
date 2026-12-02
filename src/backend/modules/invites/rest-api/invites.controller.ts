@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import { PageOf, SendList } from '@/backend/common/utils/pagination';
 import { AccountOf } from '@/backend/middleware/auth.middleware';
 import { SendSession } from '@/backend/modules/auth/rest-api/auth.controller';
 import { RegisterSchema } from '@/backend/modules/auth/auth.validators';
@@ -13,7 +14,9 @@ export const invitesController = {
     res.status(201).json(await invitesService.Create(ScopeOf(req), CreateInviteSchema.parse(req.body)));
   },
   List: async (req: Request, res: Response) => {
-    res.json(await invitesService.List(ScopeOf(req)));
+    const scope = ScopeOf(req);
+    const page = PageOf(req.query);
+    SendList(res, await invitesService.List(scope, page), page && (await invitesService.Count(scope)));
   },
   Revoke: async (req: Request, res: Response) => {
     await invitesService.Revoke(ScopeOf(req), InviteIdParamSchema.parse(req.params).inviteId);

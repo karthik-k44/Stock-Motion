@@ -8,7 +8,6 @@ type AuthFieldProps = {
   icon: LucideIcon;
   error?: string;
   hint?: string;
-  /** Shows the green tick once the value is good */
   valid?: boolean;
   children: ReactNode;
 };
@@ -16,7 +15,6 @@ type AuthFieldProps = {
 /** The look of an input inside AuthField: the box around it carries the border and the focus ring. */
 export const AUTH_INPUT = 'block w-full border-0 bg-transparent py-0 pl-0 text-sm font-medium text-ink outline-none';
 
-/** A sign-in field: icon, divider, then the label and input stacked inside one rounded box. */
 export const AuthField = ({ id, label, icon: FieldIcon, error, hint, valid, children }: AuthFieldProps) => (
   <div>
     <div

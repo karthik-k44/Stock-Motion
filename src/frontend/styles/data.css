@@ -13,7 +13,6 @@
 .card-actions { display: flex; gap: 8px; }
 .card-pad { padding: 16px; }
 
-/* KPI tiles */
 .stat {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -39,7 +38,6 @@
 .stat-value { grid-area: value; margin-top: 8px; font-size: 25px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
 .stat-hint { grid-area: hint; color: var(--muted); font-size: 12px; }
 
-/* badges & tags */
 .badge-group { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .badge {
   display: inline-flex;
@@ -80,7 +78,6 @@
 .cat { display: inline-flex; align-items: center; gap: 6px; }
 .cat-swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; flex: none; }
 
-/* tables */
 .table-wrap { overflow-x: auto; }
 .table th, .table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .table thead th { font-size: 12px; font-weight: 600; color: var(--muted); background: none; white-space: nowrap; }
@@ -93,11 +90,10 @@
 .row-title { display: grid; text-align: left; background: none; border: 0; padding: 0; }
 .cell-strong { font-weight: 600; }
 .cell-sub { color: var(--muted); font-size: 12px; }
-.num .cell-sub { display: block; }
+.cell-sub { display: block; }
 .cell-actions { text-align: right; width: 1%; white-space: nowrap; }
 .result-count { padding: 10px 20px 0; color: var(--muted); font-size: 12.5px; }
 
-/* The table in a card: title and filters, tabs, then rows as separate strips */
 .table-anchor { scroll-margin-top: calc(var(--topbar-h) + 12px); }
 .table-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 0 20px; }
 .table-head-title { font-size: 16px; font-weight: 650; }
@@ -115,7 +111,6 @@
 .item-thumb { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 10px; color: var(--ink); font-size: 13px; font-weight: 700; }
 .row-item .row-title { min-width: 0; }
 
-/* progress, steps */
 .progress { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .progress-fill { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.4s ease; }
 .progress-good { background: var(--good); }
@@ -133,7 +128,6 @@
 .step-current { border-color: var(--accent); color: var(--ink); font-weight: 650; }
 .steps-lg .step { font-size: 13px; }
 
-/* feedback */
 .skeleton {
   display: block;
   border-radius: 6px;
@@ -171,7 +165,6 @@
   .stat-badge { display: none; }
   .stat-label { white-space: normal; }
   .filters .select { flex: 1; min-width: 0; }
-  /* Inventory table becomes stacked cards */
   .table-cards thead { display: none; }
   .table-cards tr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
   .table-strips, .table-strips tbody { display: block; }

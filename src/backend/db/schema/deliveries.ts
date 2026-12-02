@@ -21,6 +21,8 @@ export const deliveries = pgTable(
     received_at: timestampTz(),
     status: deliveryStatusEnum().notNull(),
     created_at: createdAt(),
+    /** Set when it was deleted: hidden everywhere in the app, but kept in the database */
+    deleted_at: timestampTz(),
   },
   (t) => [
     unique('deliveries_business_id_number_key').on(t.business_id, t.number),
@@ -53,7 +55,6 @@ export const deliveryLines = pgTable(
 
 export type DeliveryRow = typeof deliveries.$inferSelect;
 
-/** A delivery line with its item's details. */
 export type DeliveryLineRow = {
   delivery_id: string;
   item_id: string;

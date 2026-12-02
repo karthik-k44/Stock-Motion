@@ -15,7 +15,6 @@
   --accent-ink: var(--color-primary-700);
   --focus: var(--color-primary-600);
 
-  /* status (always paired with icon + label) */
   --good: #16a34a;
   --good-ink: var(--color-success);
   --good-bg: var(--color-success-bg);
@@ -94,7 +93,6 @@ table {
   width: 100%;
 }
 
-/* utilities */
 .sr-only {
   position: absolute !important;
   width: 1px;

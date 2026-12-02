@@ -1,20 +1,24 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Button } from '@/frontend/components/button';
-import { Card } from '@/frontend/components/card';
 import { Field, Select } from '@/frontend/components/form';
+import { Input } from '@/frontend/components/ui/input';
 import { businessesService } from '@/frontend/features/businesses/services';
 import { locationsService } from '@/frontend/features/locations/services';
 
-/** Add a shelf / bin beyond the ones the template created. */
 export const LocationsCard = () => {
   const { template } = businessesService.useBusiness();
+  const { data: locations = [] } = locationsService.useGetLocations();
   const create = locationsService.useCreateLocation();
   const [zone, setZone] = useState(template.zones[0]?.code ?? '');
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
   const [error, setError] = useState('');
+  const place = template.labels.location.toLowerCase();
 
-  const submit = () => {
+  const zones = template.zones.map((z) => ({ ...z, count: locations.filter((l) => l.zone === z.code).length }));
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
     if (!/^[A-Z0-9][A-Z0-9-]{0,23}$/.test(code)) return setError('Use letters, numbers and dashes for the code, e.g. FRIDGE-4');
     if (!name.trim()) return setError('Give it a name people recognise');
     setError('');
@@ -22,24 +26,43 @@ export const LocationsCard = () => {
   };
 
   return (
-    <Card title={`Add to ${template.labels.locations.toLowerCase()}`} subtitle={`Your ${template.labels.locations.toLowerCase()} came from the template. Add more ${template.labels.location.toLowerCase()}s here.`}>
-      <form className="form" onSubmit={(e) => (e.preventDefault(), submit())} noValidate>
-        {error && <p className="form-error" role="alert">{error}</p>}
-        <div className="form-grid">
+    <div className="card grid gap-5">
+      <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3 xl:grid-cols-4" aria-label="Zones">
+        {zones.map((z) => (
+          <li key={z.code} className="rounded-xl border border-line bg-canvas px-3 py-2.5">
+            <p className="m-0 truncate text-[13px] font-semibold text-ink" title={z.name}>
+              {z.name}
+            </p>
+            <p className="m-0 mt-0.5 text-xs text-muted-foreground tabular-nums">
+              {z.count} {z.count === 1 ? place : `${place}s`}
+            </p>
+          </li>
+        ))}
+      </ul>
+      <form className="grid gap-3 border-t border-line pt-4" onSubmit={submit} noValidate>
+        <p className="m-0 text-sm font-semibold text-ink">Add a {place}</p>
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,1.4fr)]">
           <Field id="loc-zone" label="Zone">
             <Select id="loc-zone" value={zone} options={template.zones.map((z) => ({ value: z.code, label: z.name }))} onChange={setZone} />
           </Field>
           <Field id="loc-code" label="Code">
-            <input id="loc-code" className="input mono" maxLength={24} value={code} placeholder={`${zone}-9`} onChange={(e) => setCode(e.target.value.toUpperCase())} />
+            <Input id="loc-code" className="h-8 rounded-lg font-mono shadow-none" maxLength={24} value={code} placeholder={`${zone}-9`} onChange={(e) => setCode(e.target.value.toUpperCase())} />
           </Field>
           <Field id="loc-name" label="Name">
-            <input id="loc-name" className="input" maxLength={80} value={name} placeholder="e.g. Top shelf by the door" onChange={(e) => setName(e.target.value)} />
+            <Input id="loc-name" className="h-8 rounded-lg shadow-none" maxLength={80} value={name} placeholder="e.g. Top shelf by the door" onChange={(e) => setName(e.target.value)} />
           </Field>
         </div>
-        <div className="form-actions">
-          <Button type="submit" icon="plus" loading={create.isPending}>Add {template.labels.location.toLowerCase()}</Button>
+        <div>
+          <Button type="submit" icon="plus" loading={create.isPending}>
+            Add {place}
+          </Button>
         </div>
       </form>
-    </Card>
+    </div>
   );
 };

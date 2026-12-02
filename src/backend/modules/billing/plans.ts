@@ -25,7 +25,6 @@ export const CURRENCY = 'INR';
 export const TRIAL_DAYS = 14;
 /** Most inventories one account can pay for at checkout; more is a Scale conversation. */
 export const MAX_INVENTORIES = 50;
-/** A year costs this many months. */
 const MONTHS_PAID_PER_YEAR = 10;
 
 const priced = (monthly: number) => ({
@@ -40,18 +39,15 @@ export const PLANS: Record<PlanCodeEnum, PlanType> = {
   SCALE: { code: PlanCodeEnum.SCALE, name: 'Scale', pricePerInventoryMinor: null, maxMembers: Infinity, reorder: true, unlimitedInventories: true },
 };
 
-/** The plans someone can buy at checkout. */
 export const PURCHASABLE = [PlanCodeEnum.STARTER, PlanCodeEnum.PRO] as const;
 export type PurchasablePlanType = (typeof PURCHASABLE)[number];
 
 export const IsPurchasable = (code: PlanCodeEnum | null): code is PurchasablePlanType =>
   code !== null && (PURCHASABLE as readonly PlanCodeEnum[]).includes(code);
 
-/** What one period of `plan` costs for `quantity` inventories. */
 export const TotalMinor = (plan: PlanType, interval: BillingIntervalTypeEnum, quantity: number): number =>
   (plan.pricePerInventoryMinor?.[interval] ?? 0) * quantity;
 
-/** When a period that starts at `from` ends. */
 export const PeriodEndFrom = (from: Date, interval: BillingIntervalTypeEnum): Date => {
   const d = new Date(from);
   d.setMonth(d.getMonth() + (interval === BillingIntervalTypeEnum.YEARLY ? 12 : 1));

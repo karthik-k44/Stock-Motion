@@ -11,7 +11,6 @@ const NavGroupEnum = {
   BUSINESS: 'Business',
 } as const;
 
-/** The sidebar, grouped by category and worded in the business's own vocabulary (Tickets, Jobs, Sales orders …). */
 export const BuildNavigation = (labels: TemplateLabelsType, isManager: boolean): NavItemType[] => [
   { label: 'Live world', path: paths.world, icon: 'globe', group: NavGroupEnum.OVERVIEW },
   { label: 'Dashboard', path: paths.dashboard, icon: 'dashboard', group: NavGroupEnum.OVERVIEW },
@@ -26,6 +25,7 @@ export const BuildNavigation = (labels: TemplateLabelsType, isManager: boolean):
   { label: labels.deliveries, path: paths.deliveries, icon: 'truck', group: NavGroupEnum.PURCHASING, badge: 'deliveries' },
   { label: labels.suppliers, path: paths.suppliers, icon: 'store', group: NavGroupEnum.PURCHASING },
 
+  { label: 'Your inventories', path: paths.inventories, icon: 'layers', group: NavGroupEnum.BUSINESS },
   { label: 'Team', path: paths.team, icon: 'users', group: NavGroupEnum.BUSINESS },
   { label: 'Billing', path: paths.billing, icon: 'money', group: NavGroupEnum.BUSINESS },
   { label: 'Invoices', path: paths.invoices, icon: 'receipt', group: NavGroupEnum.BUSINESS },

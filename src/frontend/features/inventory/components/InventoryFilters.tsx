@@ -1,4 +1,4 @@
-import { SearchInput, Select } from '@/frontend/components/form';
+import { ClearFilters, SearchInput, Select } from '@/frontend/components/form';
 import { businessesService } from '@/frontend/features/businesses/services';
 import { STATUS_FILTERS } from '../lib/inventory-options';
 import { categoriesService } from '../services';
@@ -16,9 +16,11 @@ type Props = {
   value: InventoryFilterState;
   onChange: (next: InventoryFilterState) => void;
   searching: boolean;
+  filtered: boolean;
+  onClear: () => void;
 };
 
-export const InventoryFilters = ({ kind, value, onChange, searching }: Props) => {
+export const InventoryFilters = ({ kind, value, onChange, searching, filtered, onClear }: Props) => {
   const { template } = businessesService.useBusiness();
   const { data: categories = [] } = categoriesService.useGetCategories();
   const set = <K extends keyof InventoryFilterState>(key: K, v: InventoryFilterState[K]) => onChange({ ...value, [key]: v });
@@ -48,6 +50,7 @@ export const InventoryFilters = ({ kind, value, onChange, searching }: Props) =>
           onChange={(v) => set('status', v as InventoryFilterState['status'])}
         />
       )}
+      <ClearFilters active={filtered} onClear={onClear} />
     </div>
   );
 };

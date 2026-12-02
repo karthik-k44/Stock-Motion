@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Biz } from '@/frontend/services/request';
+import { Biz, type PageParamsType, type PageResultType } from '@/frontend/services/request';
 import type { ActivityResponseType, ListActivityParams } from '../types';
 
 const activityKeys = {
@@ -15,4 +15,11 @@ const useGetActivity = (filter: ListActivityParams) =>
     placeholderData: keepPreviousData,
   });
 
-export const activityService = { activityKeys, useGetActivity };
+const useGetActivityPage = (filter: ListActivityParams, page: PageParamsType) =>
+  useQuery({
+    queryKey: [...activityKeys.list(filter), page] as const,
+    queryFn: (): Promise<PageResultType<ActivityResponseType>> => Biz.GetPage('/activity', page, { params: filter }),
+    placeholderData: keepPreviousData,
+  });
+
+export const activityService = { activityKeys, useGetActivity, useGetActivityPage };

@@ -1,3 +1,4 @@
+import type { PageType } from '@/backend/common/utils/pagination';
 import { BadRequest, Conflict, Forbidden, NotFound } from '@/backend/common/errors';
 import { RecordActivity, RecordMovement } from '@/backend/common/services/audit';
 import { Plural } from '@/backend/common/utils/format';
@@ -42,15 +43,16 @@ const find = async (q: Queryable, scope: ScopeType, number: string, lock = false
   return { row, delivery: (await load(q, [row]))[0] };
 };
 
-const List = async (scope: ScopeType, filters: DeliveryFiltersType): Promise<DeliveryResponseType[]> => {
-  return load(db, await deliveriesRepository.List(db, scope.businessId, filters));
+const List = async (scope: ScopeType, filters: DeliveryFiltersType, page?: PageType): Promise<DeliveryResponseType[]> => {
+  return load(db, await deliveriesRepository.List(db, scope.businessId, filters, page));
 };
+
+const Count = (scope: ScopeType, filters: DeliveryFiltersType): Promise<number> => deliveriesRepository.Count(db, scope.businessId, filters);
 
 const Get = async (scope: ScopeType, number: string): Promise<DeliveryResponseType> => {
   return (await find(db, scope, number)).delivery;
 };
 
-/** Create one delivery inside a transaction; returns its number and the activity entry. */
 const insert = async (tx: Queryable, scope: ScopeType, input: CreateDeliveryInput) => {
   let supplierName = input.supplierName;
   if (input.supplierId) {
@@ -193,4 +195,4 @@ const Receive = async (scope: ScopeType, number: string, input: ReceiveDeliveryI
   return result.delivery;
 };
 
-export const deliveriesService = { List, Get, Create, Reorder, UpdateStatus, Receive };
+export const deliveriesService = { List, Count, Get, Create, Reorder, UpdateStatus, Receive };

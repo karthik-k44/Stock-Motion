@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import { PageOf, SendList } from '@/backend/common/utils/pagination';
 import { ScopeOf } from '@/backend/modules/businesses/rest-api/businesses.middleware';
 import { suppliersService } from '../suppliers.service';
 import { ListSuppliersQuerySchema, SupplierIdParamSchema, SupplierSchema } from '../suppliers.validators';
@@ -7,7 +8,10 @@ const idOf = (req: Request) => SupplierIdParamSchema.parse(req.params).id;
 
 export const suppliersController = {
   List: async (req: Request, res: Response) => {
-    res.json(await suppliersService.List(ScopeOf(req), ListSuppliersQuerySchema.parse(req.query).search));
+    const scope = ScopeOf(req);
+    const { search } = ListSuppliersQuerySchema.parse(req.query);
+    const page = PageOf(req.query);
+    SendList(res, await suppliersService.List(scope, search, page), page && (await suppliersService.Count(scope, search)));
   },
   Get: async (req: Request, res: Response) => {
     res.json(await suppliersService.Get(ScopeOf(req), idOf(req)));

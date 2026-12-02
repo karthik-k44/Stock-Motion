@@ -26,8 +26,15 @@ export const InspectorOverview = ({ businessName, objects, ctx, onSelect }: Prop
         Everything here is your own data. Click a shelf, a vehicle or a row below to see what it holds; drag to turn, scroll to zoom.
       </Text>
     </header>
-    <nav aria-label="Places in the world" className="min-h-0">
-      <ul className="m-0 grid gap-1.5">
+    {/*
+      The places scroll on their own under the header. The bottom fades out so a cut-off row reads as "more below",
+      and pb-6 leaves room for the last row to sit clear of the fade once scrolled to the end.
+    */}
+    <nav
+      aria-label="Places in the world"
+      className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pb-6 [mask-image:linear-gradient(to_bottom,black_calc(100%-28px),transparent)]"
+    >
+      <ul className="m-0 grid gap-2">
         {objects.map((o) => {
           const tag = o.tag(ctx);
           const alert = Boolean(o.alert?.(ctx));

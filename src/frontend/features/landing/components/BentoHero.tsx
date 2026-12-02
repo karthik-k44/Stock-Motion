@@ -69,7 +69,6 @@ type PageHeroProps = {
   art: HeroArtType;
 };
 
-/** The same bento, shorter, opening the pages after the front one: their content stays near the fold. */
 export const PageHero = ({ eyebrow, title, accent, lead, art }: PageHeroProps) => {
   const root = useHeroMotion();
   return (

@@ -14,7 +14,6 @@ export type PlanType = {
   icon: LucideIcon;
   /** The two lines under the button: `lead` is set bold, `rest` follows it. */
   highlights: { icon: LucideIcon; lead: string; rest: string }[];
-  /** The label on the divider above `features` */
   builds: string;
   features: { text: string; tag?: string }[];
   cta: string;
@@ -65,14 +64,12 @@ export const PLANS: Record<PlanType['id'], PlanType> = {
   },
 };
 
-/** The pricing page's calculator: how often to pay, and for how many inventories. */
 export type PricingIntervalType = 'MONTHLY' | 'YEARLY';
 /** A year costs this many months (two free), as the backend charges. */
 export const MONTHS_PAID_PER_YEAR = 10;
 /** The most inventories the calculator (and checkout) goes up to; more is a Scale conversation. */
 export const MAX_PRICED_INVENTORIES = 50;
 
-/** Rupees for one inventory for the interval; null when the plan is agreed in person. */
 export const PricePerInventory = (plan: PlanType, interval: PricingIntervalType): number | null =>
   plan.price === null ? null : interval === 'YEARLY' ? plan.price * MONTHS_PAID_PER_YEAR : plan.price;
 

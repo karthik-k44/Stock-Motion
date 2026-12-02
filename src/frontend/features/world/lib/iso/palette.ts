@@ -1,4 +1,3 @@
-/** Scene colours: the bright warehouse look, with orange wherever the reference design used blue. */
 export const PALETTE = {
   ground: '#ece7e1',
   grass: '#d6e9d4',
@@ -57,7 +56,6 @@ const hex = (h: string): [number, number, number] => {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 };
 
-/** A colour lightened or darkened by `f` (1 = as is), for the lit and shaded faces of a box. */
 export const Shade = (color: string, f: number): string => {
   const [r, g, b] = hex(color);
   const k = (v: number) => Math.min(255, Math.round(v * f));

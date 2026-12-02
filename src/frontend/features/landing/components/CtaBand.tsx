@@ -25,7 +25,6 @@ const TILES: { icon: string; x: number; y: number; size: number; tilt: number; w
   { icon: 'launch', x: 72, y: 12, size: 58, tilt: 9, wide: true },
 ];
 
-/** The closing ask, after the reference: centred promise and two pills, with the product's world floating around it. */
 export const CtaBand = ({ signedIn, more = { to: paths.howItWorks, label: 'See how it works' } }: { signedIn: boolean; more?: { to: string; label: string } }) => (
   <section className="relative isolate overflow-x-clip py-28 sm:py-36" aria-labelledby="cta-title">
     <div className="landing-wash" aria-hidden />

@@ -9,7 +9,6 @@ const RACK_W = 6;
 const DOOR_X = [11, 18, 25, 36];
 const LANE_Z = 33.4;
 
-/** Where the team works: aisle walkways, the packing area, the dock apron. */
 const WALKS: XZType[][] = [
   [[8, 9.6], [35, 9.6]],
   [[34.8, 9.6], [34.8, 19.5], [8.5, 19.5]],
@@ -19,14 +18,12 @@ const WALKS: XZType[][] = [
   [[28.6, 8.6], [28.6, 19.2]],
 ];
 
-/** The shelf-tag spot of a slot on a rack, for its drop pin. */
 const slotPoint = (x: number, rows: number, bins: number, level: number, bin: number): [number, number, number] => {
   const binW = (RACK_W - 0.2) / bins;
   const lh = rows > 3 ? 0.9 : 1.1;
   return [x + 0.17 + bin * binW + binW / 2, 7.55, 0.18 + level * lh + 0.25];
 };
 
-/** The warehouse from the reference design, every rack, door, truck and carton taken from the business's records. */
 export const RetailScene = (ctx: WorldContextType, team: string[]): IsoSceneType => {
   const ground: BoxType[] = [B(0, 0, 50, 37, 0.7, 'ground', -0.7), B(0, 0, 5.2, 23, 0.06, 'grass'), B(0, 23, 50, 9, 0.04, 'yard'), B(0, 32, 50, 5, 0.05, 'road')];
   for (let i = 0; i < 13; i++) ground.push(B(1 + i * 3.9, 34.35, 1.8, 0.18, 0.06, 'dash'));
@@ -40,7 +37,6 @@ export const RetailScene = (ctx: WorldContextType, team: string[]): IsoSceneType
   const links: Record<string, WorldSelectionType> = {};
   const owners: Record<string, string> = {};
 
-  // Racks: one per storage zone, each slot coloured by what the business really keeps there.
   ctx.template.zones.slice(0, 8).forEach((zone, i) => {
     const x = RACK_X[i % 4];
     const z = i < 4 ? 6.2 : 12.4;
@@ -56,7 +52,6 @@ export const RetailScene = (ctx: WorldContextType, team: string[]): IsoSceneType
       });
   });
 
-  // Packing bench: a carton per order being picked, a pallet stack per order packed.
   const picking = Math.min(3, OpenIn(ctx, (s) => s.consumeLines));
   const packed = PackedOrders(ctx);
   const bench: BoxType[] = [B(37.5, 13.5, 4.2, 1.5, 0.95, 'bench')];
@@ -69,7 +64,6 @@ export const RetailScene = (ctx: WorldContextType, team: string[]): IsoSceneType
   hotspots.push({ id: 'packing', rect: [37.5, 13.5, 4.2, 5.3], tagAt: [39.6, 15.5, 2.4] });
   if (ctx.orders.length) pins.push({ key: 'packing', at: [39.6, 14.2, 1.2], tone: 'primary', tab: 'orders' });
 
-  // Front wall with four dock doors.
   [[6, 10.82], [14.18, 17.82], [21.18, 24.82], [28.18, 35.82], [39.18, 46]].forEach(([a, c]) => groups.push(...WallX(a, c, 21.6, 3.6, 0.4)));
   DOOR_X.forEach((dx) => groups.push({ id: null, parts: [B(dx, 21.6, 3, 0.4, 1.0, 'wall', 2.6), B(dx, 21.58, 3, 0.48, 0.32, 'orange', 3.6)] }));
   groups.push({ id: null, parts: Split(46, 3.4, 0.4, 18.6, 3.6, 'wall', 0, 2.2) });

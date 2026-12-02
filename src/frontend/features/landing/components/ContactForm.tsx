@@ -10,7 +10,6 @@ const INPUT = 'h-10 rounded-lg border-line-strong';
 
 type TextField = 'firstName' | 'email' | 'phone' | 'message';
 
-/** First name, email, optional phone and a message, checked here and then handed to the visitor's email app. */
 export const ContactForm = () => {
   const [values, setValues] = useState({ firstName: '', email: '', country: 'US', phone: '', message: '', consent: false });
   const [errors, setErrors] = useState<Record<string, string>>({});

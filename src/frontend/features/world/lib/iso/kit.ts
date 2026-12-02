@@ -1,7 +1,6 @@
 import type { BoxType, DirType, IsoGroupType, SlotStatusType } from '../../types';
 import { RotateBoxAtOrigin, TURNS_OF } from './project';
 
-/** One axis-aligned box: footprint x..x+w by z..z+d, from height y up by h. */
 export const B = (x: number, z: number, w: number, d: number, h: number, c: string, y = 0): BoxType => ({ x, z, w, d, h, c, y });
 
 /** A long box cut into pieces so the painter's sort can put things between them. */
@@ -15,7 +14,6 @@ export const Split = (x: number, z: number, w: number, d: number, h: number, c: 
   });
 };
 
-/** A cladded wall along x: panels with vertical ribs on the visible face and an orange cap. */
 export const WallX = (x1: number, x2: number, z: number, h: number, t: number): IsoGroupType[] =>
   Split(x1, z, x2 - x1, t, h, 'wall', 0, 2.2).map((seg) => {
     const parts = [seg];
@@ -24,7 +22,6 @@ export const WallX = (x1: number, x2: number, z: number, h: number, t: number): 
     return { id: null, parts };
   });
 
-/** The same wall running along z. */
 export const WallZ = (x: number, z1: number, z2: number, h: number, t: number): IsoGroupType[] =>
   Split(x, z1, t, z2 - z1, h, 'wall', 0, 2.2).map((seg) => {
     const parts = [seg];
@@ -33,7 +30,6 @@ export const WallZ = (x: number, z1: number, z2: number, h: number, t: number): 
     return { id: null, parts };
   });
 
-/** A dock door in a wall along x: dark opening, rolled-up shutter, orange frame, rubber bumpers, door light. */
 export const Door = (id: string, x: number, z: number, staged: BoxType[] = []): IsoGroupType => {
   const W = 3;
   const H = 2.6;
@@ -85,7 +81,6 @@ export const Rack = (id: string, x: number, z: number, rows: SlotStatusType[][],
   return { id, parts };
 };
 
-/** A box truck facing +x, centred on the origin (wheels on both sides so it reads from any angle). */
 const TRUCK: BoxType[] = (() => {
   const x = -4.2;
   const z = -1.1;
@@ -97,7 +92,6 @@ const TRUCK: BoxType[] = (() => {
   return p;
 })();
 
-/** A delivery van facing +x, centred on the origin. */
 const VAN = (body: string): BoxType[] => {
   const x = -2.35;
   const z = -1.0;
@@ -110,29 +104,24 @@ const VAN = (body: string): BoxType[] => {
 
 export type VehicleKindType = 'truck' | 'van' | 'vanDark';
 
-/** A vehicle's boxes facing `dir`, centred on the origin. */
 export const Vehicle = (kind: VehicleKindType, dir: DirType): BoxType[] => {
   const base = kind === 'truck' ? TRUCK : VAN(kind === 'van' ? 'orange' : 'beam');
   return base.map((b) => RotateBoxAtOrigin(b, TURNS_OF[dir]));
 };
 
-/** A vehicle parked at (x, z) facing `dir`. */
 export const Parked = (id: string | null, kind: VehicleKindType, x: number, z: number, dir: DirType): IsoGroupType => ({
   id,
   parts: Vehicle(kind, dir).map((b) => ({ ...b, x: b.x + x, z: b.z + z })),
 });
 
-/** A worker in a coloured vest, centred on the origin. */
 export const Person = (vest: string, y = 0): BoxType[] => [B(-0.27, -0.22, 0.55, 0.45, 1.05, vest, y), B(-0.18, -0.17, 0.37, 0.35, 0.37, 'skin', y + 1.08)];
 
 export const PersonAt = (x: number, z: number, vest: string, y = 0): BoxType[] => Person(vest, y).map((b) => ({ ...b, x: b.x + x, z: b.z + z }));
 
 export const Tree = (x: number, z: number): BoxType[] => [B(x + 0.55, z + 0.55, 0.3, 0.3, 0.9, 'trunk'), B(x, z, 1.4, 1.4, 1.1, 'leafDark', 0.85), B(x + 0.2, z + 0.2, 1.0, 1.0, 0.7, 'leaf', 1.95)];
 
-/** A carton with a tape strip, coloured by stock status. */
 export const Carton = (x: number, z: number, w: number, d: number, h: number, y: number, c = 'carton'): BoxType[] => [B(x, z, w, d, h, c, y), B(x + w / 2 - 0.05, z, 0.1, d, 0.02, 'tape', y + h)];
 
-/** A house on a job site; `busy` adds scaffolding. */
 export const House = (x: number, z: number, wall: string, busy: boolean): BoxType[] => [
   B(x, z, 4, 3.4, 2.1, wall),
   B(x + 1.4, z + 3.35, 0.8, 0.08, 1.3, 'woodDark'),

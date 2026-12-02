@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery, type QueryKey } from '@tanstack/react-query';
 import { PatchWhere, useOptimisticMutation } from '@/frontend/services/optimistic';
-import { Biz } from '@/frontend/services/request';
+import { Biz, type PageParamsType, type PageResultType } from '@/frontend/services/request';
 import { NextOnHand, WithOnHand } from '../lib/stock-math';
 import type {
   AdjustStockInput,
@@ -30,6 +30,14 @@ const useGetItems = (filter: ListItemsParams = {}) =>
   useQuery({
     queryKey: itemsKeys.list(filter),
     queryFn: (): Promise<ItemResponseType[]> => Biz.Get('/items', { params: filter }),
+    placeholderData: keepPreviousData,
+  });
+
+/** One page of the item list (the Products table); the whole list stays in useGetItems for pickers and the world. */
+const useGetItemsPage = (filter: ListItemsParams, page: PageParamsType) =>
+  useQuery({
+    queryKey: [...itemsKeys.list(filter), page] as const,
+    queryFn: (): Promise<PageResultType<ItemResponseType>> => Biz.GetPage('/items', page, { params: filter }),
     placeholderData: keepPreviousData,
   });
 
@@ -106,14 +114,4 @@ const useSetItemComponents = () =>
     successToast: (item) => ({ title: 'Recipe saved', message: `${item.name} · ${item.available} can be made now` }),
   });
 
-export const inventoryService = {
-  itemsKeys,
-  useGetItems,
-  useGetItem,
-  useAdjustStock,
-  useRelocateItem,
-  useCreateItem,
-  useUpdateItem,
-  useArchiveItem,
-  useSetItemComponents,
-};
+export const inventoryService = { itemsKeys, useGetItems, useGetItemsPage, useGetItem, useAdjustStock, useRelocateItem, useCreateItem, useUpdateItem, useArchiveItem, useSetItemComponents };

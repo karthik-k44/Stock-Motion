@@ -37,7 +37,6 @@ const Action = ({ action }: { action: WorldActionType }) => {
   );
 };
 
-/** The selected object or record, in full: status, progress, the shelves it holds, its numbers and its records. */
 export const Inspector = ({ model, currency, animate, onSelect, onClose }: Props) => (
   <div className="flex min-h-0 flex-1 flex-col gap-4">
     <header className="flex items-start gap-3">

@@ -1,6 +1,8 @@
-import { and, asc, eq, getTableColumns, ilike, inArray, not, or, sql } from 'drizzle-orm';
+import { and, asc, eq, getTableColumns, ilike, inArray, isNull, not, or, sql } from 'drizzle-orm';
+import type { PageType } from '@/backend/common/utils/pagination';
 import type { Queryable } from '@/backend/db/client';
 import { NextNumber } from '@/backend/db/next-number';
+import { WithPage } from '@/backend/db/paging';
 import { accounts, items, orderLines, orders, type DbDate, type OrderLineRow, type OrderRow } from '@/backend/db/schema';
 import type { OrderStatusTypeEnum } from '@/backend/types/order';
 
@@ -32,44 +34,54 @@ export type OrderLineInsertType = { orderId: string; itemId: string; position: n
 
 const toDate = (value: DbDate | null | undefined) => (value === null || value === undefined ? value : new Date(value));
 
-/** Orders with their assignee's name. */
 const selectOrders = (q: Queryable) =>
   q
     .select({ ...getTableColumns(orders), assignee_name: accounts.name })
     .from(orders)
     .leftJoin(accounts, eq(accounts.id, orders.assignee_id));
 
-const List = (q: Queryable, businessId: string, filters: OrderFiltersType = {}): Promise<OrderRow[]> => {
+/** The filters of the order list, shared by the list and its count so a page and its total always agree. */
+const listWhere = (businessId: string, filters: OrderFiltersType) => {
   const like = filters.search ? `%${filters.search}%` : undefined;
-  return selectOrders(q)
-    .where(
-      and(
-        eq(orders.business_id, businessId),
-        filters.status ? eq(orders.status, filters.status) : undefined,
-        filters.open === undefined ? undefined : eq(orders.closed, !filters.open),
-        filters.customerId ? eq(orders.customer_id, filters.customerId) : undefined,
-        like ? or(ilike(orders.number, like), ilike(orders.customer_name, like)) : undefined,
-      ),
-    )
-    // Open first, by due date; then closed, most recently closed first.
+  return and(
+    eq(orders.business_id, businessId),
+    isNull(orders.deleted_at),
+    filters.status ? eq(orders.status, filters.status) : undefined,
+    filters.open === undefined ? undefined : eq(orders.closed, !filters.open),
+    filters.customerId ? eq(orders.customer_id, filters.customerId) : undefined,
+    like ? or(ilike(orders.number, like), ilike(orders.customer_name, like)) : undefined,
+  );
+};
+
+const List = (q: Queryable, businessId: string, filters: OrderFiltersType = {}, page?: PageType): Promise<OrderRow[]> => {
+  const query = selectOrders(q)
+    .where(listWhere(businessId, filters))
+    // Open first, by due date; then closed, most recently closed first. The id last keeps pages deterministic.
     .orderBy(
       asc(orders.closed),
       sql`case when ${orders.closed} then ${orders.closed_at} end desc`,
       sql`${orders.due_at} asc nulls last`,
       asc(orders.created_at),
+      asc(orders.id),
     )
-    .limit(filters.limit ?? 500);
+    .limit(filters.limit ?? 500)
+    .$dynamic();
+  return WithPage(query, page);
+};
+
+const Count = (q: Queryable, businessId: string, filters: OrderFiltersType = {}): Promise<number> => {
+  return q.$count(orders, listWhere(businessId, filters));
 };
 
 const FindByNumber = async (q: Queryable, businessId: string, number: string): Promise<OrderRow | undefined> => {
-  const [row] = await selectOrders(q).where(and(eq(orders.business_id, businessId), eq(orders.number, number)));
+  const [row] = await selectOrders(q).where(and(eq(orders.business_id, businessId), eq(orders.number, number), isNull(orders.deleted_at)));
   return row;
 };
 
 /** The order row is locked for the rest of the transaction, so its stage changes one request at a time. */
 const LockByNumber = async (q: Queryable, businessId: string, number: string): Promise<OrderRow | undefined> => {
   const [row] = await selectOrders(q)
-    .where(and(eq(orders.business_id, businessId), eq(orders.number, number)))
+    .where(and(eq(orders.business_id, businessId), eq(orders.number, number), isNull(orders.deleted_at)))
     .for('update', { of: orders });
   return row;
 };
@@ -117,13 +129,11 @@ const Insert = async (q: Queryable, input: OrderInsertType): Promise<string> => 
   return row.id;
 };
 
-/** Many orders in one statement. Returns each new id with its number (unique within a business). */
 const InsertMany = async (q: Queryable, rows: OrderInsertType[]): Promise<{ id: string; number: string }[]> => {
   if (!rows.length) return [];
   return q.insert(orders).values(rows.map(toOrderRecord)).returning({ id: orders.id, number: orders.number });
 };
 
-/** Every line in one statement. */
 const InsertLines = async (q: Queryable, rows: OrderLineInsertType[]): Promise<void> => {
   if (!rows.length) return;
   await q
@@ -175,7 +185,6 @@ const ClearAssignee = async (q: Queryable, businessId: string, accountId: string
   await q.update(orders).set({ assignee_id: null }).where(and(eq(orders.business_id, businessId), eq(orders.assignee_id, accountId)));
 };
 
-/** Open orders that include an item, for the item detail panel. */
 const ListOpenForItem = (
   q: Queryable,
   itemId: string,): Promise<{ number: string; customer_name: string; status: string; qty: number; done: number }[]> => {
@@ -183,12 +192,13 @@ const ListOpenForItem = (
     .select({ number: orders.number, customer_name: orders.customer_name, status: orders.status, qty: orderLines.qty, done: orderLines.done })
     .from(orderLines)
     .innerJoin(orders, eq(orders.id, orderLines.order_id))
-    .where(and(eq(orderLines.item_id, itemId), not(orders.closed)))
+    .where(and(eq(orderLines.item_id, itemId), not(orders.closed), isNull(orders.deleted_at)))
     .orderBy(sql`${orders.due_at} asc nulls last`, asc(orders.created_at));
 };
 
 export const ordersRepository = {
   List,
+  Count,
   FindByNumber,
   LockByNumber,
   ListLines,

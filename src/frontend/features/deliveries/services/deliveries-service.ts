@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery, type QueryKey } from '@tanstack/react-query';
 import { PatchWhere, useOptimisticMutation } from '@/frontend/services/optimistic';
-import { Biz } from '@/frontend/services/request';
+import { Biz, type PageParamsType, type PageResultType } from '@/frontend/services/request';
 import {
   DeliveryStatusTypeEnum,
   type DeliveryResponseType,
@@ -25,6 +25,13 @@ const useGetDeliveries = (filter: ListDeliveriesParams = {}) =>
   useQuery({
     queryKey: deliveriesKeys.list(filter),
     queryFn: (): Promise<DeliveryResponseType[]> => Biz.Get('/deliveries', { params: filter }),
+    placeholderData: keepPreviousData,
+  });
+
+const useGetDeliveriesPage = (filter: ListDeliveriesParams, page: PageParamsType) =>
+  useQuery({
+    queryKey: [...deliveriesKeys.list(filter), page] as const,
+    queryFn: (): Promise<PageResultType<DeliveryResponseType>> => Biz.GetPage('/deliveries', page, { params: filter }),
     placeholderData: keepPreviousData,
   });
 
@@ -88,12 +95,4 @@ const useReceiveDelivery = () =>
     }),
   });
 
-export const deliveriesService = {
-  deliveriesKeys,
-  useGetDeliveries,
-  useGetDelivery,
-  useCreateDelivery,
-  useReorder,
-  useUpdateDeliveryStatus,
-  useReceiveDelivery,
-};
+export const deliveriesService = { deliveriesKeys, useGetDeliveries, useGetDeliveriesPage, useGetDelivery, useCreateDelivery, useReorder, useUpdateDeliveryStatus, useReceiveDelivery };

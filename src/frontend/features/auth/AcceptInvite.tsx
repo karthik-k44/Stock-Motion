@@ -10,7 +10,6 @@ import { AccountForm } from './components/AccountForm';
 import { AuthSplitLayout } from './components/AuthSplitLayout';
 import { authService } from './services';
 
-/** `/invite/:token` — join a team as a new person, or with the account you're signed in to. */
 export const AcceptInvite = () => {
   useDocumentTitle('Join a team');
   const { token = '' } = useParams();

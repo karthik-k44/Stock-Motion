@@ -1,3 +1,4 @@
+import type { PageType } from '@/backend/common/utils/pagination';
 import { Conflict } from '@/backend/common/errors';
 import { db } from '@/backend/db/client';
 import { ToItemResponse } from '@/backend/modules/items/items.mapper';
@@ -9,9 +10,11 @@ import { locationsRepository } from './locations.repository';
 import type { CreateLocationInput } from './locations.validators';
 
 /** Every location of the business with the items stored there (shared shelves can hold several). */
-const List = async (scope: ScopeType): Promise<LocationResponseType[]> => {
+const Count = (scope: ScopeType): Promise<number> => locationsRepository.Count(db, scope.businessId);
+
+const List = async (scope: ScopeType, page?: PageType): Promise<LocationResponseType[]> => {
   const [locations, items] = await Promise.all([
-    locationsRepository.List(db, scope.businessId),
+    locationsRepository.List(db, scope.businessId, page),
     itemsRepository.ListViews(db, scope.businessId),
   ]);
   return locations.map((l) => ({
@@ -29,4 +32,4 @@ const Create = async (scope: ScopeType, input: CreateLocationInput): Promise<Loc
   return List(scope);
 };
 
-export const locationsService = { List, Create };
+export const locationsService = { List, Count, Create };

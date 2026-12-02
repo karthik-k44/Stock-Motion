@@ -10,7 +10,6 @@ import { Cn } from '@/frontend/lib/utils';
 import { useSignedIn } from '../lib/use-signed-in';
 import { MAX_PRICED_INVENTORIES, PLANS, PricePerInventory, Rupees, type PlanType, type PricingIntervalType } from '../lib/pricing-content';
 
-/** What the visitor is pricing: how many inventories, paid monthly or yearly. */
 type CalcType = { quantity: number; interval: PricingIntervalType };
 
 const PER: Record<PricingIntervalType, string> = { MONTHLY: 'month', YEARLY: 'year' };
@@ -24,7 +23,6 @@ const LOGOS: Record<PlanType['id'], string> = {
 
 const CARTONS = 'M96 8 170 50v84l-74 42-74-42V50zM22 50l74 42 74-42M96 92v84M170 92l74-42 56 32v84l-56 32-74-42';
 
-/** Stacked cartons in outline, as ribbons: a wide stroke under a slightly narrower one of the card's white. */
 const Art = () => (
   <svg viewBox="0 0 300 220" fill="none" strokeLinejoin="round" className="pricing-art" aria-hidden>
     <path d={CARTONS} stroke="currentColor" strokeWidth="19" strokeOpacity="0.55" />
@@ -32,7 +30,6 @@ const Art = () => (
   </svg>
 );
 
-/** One inventory's price for the interval, then the total for the inventories chosen (and the yearly saving). */
 const Price = ({ plan, big, calc }: { plan: PlanType; big: boolean; calc: CalcType }) => {
   const each = PricePerInventory(plan, calc.interval);
   if (each === null) {
@@ -151,10 +148,6 @@ const PlanCard = ({ plan, calc, featured = false }: { plan: PlanType; calc: Calc
   );
 };
 
-/**
- * The three plans, after the reference: side cards either side of a larger Pro card with the page's one solid orange
- * button. On phones and tablets they stack, Pro in the middle as on the wide layout.
- */
 export const PricingPlans = () => {
   const [calc, setCalc] = useState<CalcType>({ quantity: 1, interval: 'MONTHLY' });
   return (

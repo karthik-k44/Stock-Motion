@@ -12,7 +12,6 @@ const MORE = [
   { to: paths.faq, label: 'Read the FAQ' },
 ];
 
-/** The pricing page: the bento hero, the three plans on white, and the way on to the features and the FAQ. */
 export const Pricing = () => {
   useDocumentTitle('Pricing');
   const motion = usePageMotion();

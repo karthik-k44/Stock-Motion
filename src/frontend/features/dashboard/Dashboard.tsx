@@ -15,6 +15,10 @@ import { StockHealthChart } from './components/StockHealthChart';
 import { UpcomingDeliveries } from './components/UpcomingDeliveries';
 import { dashboardService } from './services';
 
+/** Each row of cards shares one height; longer content scrolls inside its card. */
+const ROW_TOP = 'h-72';
+const ROW_LISTS = 'h-[26rem]';
+
 export const Dashboard = () => {
   useDocumentTitle('Dashboard');
   const business = businessesService.useBusiness();
@@ -37,15 +41,15 @@ export const Dashboard = () => {
         <KpiGrid kpis={data.kpis} trends={data.trends} />
       )}
       <div className="grid-3">
-        {isPending ? <SkeletonRows rows={3} height={60} /> : <StockHealthChart health={data.stockHealth} />}
-        <Card title={`Open ${labels.orders.toLowerCase()} by stage`}>
+        {isPending ? <SkeletonRows rows={3} height={60} /> : <StockHealthChart health={data.stockHealth} className={ROW_TOP} />}
+        <Card title={`Open ${labels.orders.toLowerCase()} by stage`} className={ROW_TOP} scroll>
           {isPending ? (
             <SkeletonRows rows={4} height={24} />
           ) : (
             <BarList label="Open by stage" rows={orderFlow.filter((s) => !s.closed).map((s) => ({ key: s.status, label: s.label, value: data.ordersByStatus[s.status] ?? 0 }))} />
           )}
         </Card>
-        <Card title="Best sellers this month">
+        <Card title="Best sellers this month" className={ROW_TOP} scroll>
           {isPending ? (
             <SkeletonRows rows={5} height={20} />
           ) : !data.topSellers.length ? (
@@ -56,9 +60,9 @@ export const Dashboard = () => {
         </Card>
       </div>
       <div className="grid-3">
-        {isPending ? <SkeletonRows rows={4} /> : <LowStockList items={data.lowStockItems} />}
-        {isPending ? <SkeletonRows rows={4} /> : <UpcomingDeliveries deliveries={data.upcomingDeliveries} />}
-        <Card title="Recent activity">
+        {isPending ? <SkeletonRows rows={4} /> : <LowStockList items={data.lowStockItems} className={ROW_LISTS} />}
+        {isPending ? <SkeletonRows rows={4} /> : <UpcomingDeliveries deliveries={data.upcomingDeliveries} className={ROW_LISTS} />}
+        <Card title="Recent activity" className={ROW_LISTS} scroll>
           <ActivityFeed query={activity} compact />
         </Card>
       </div>

@@ -11,7 +11,6 @@ export const STATUS_FILTERS: { value: ItemFilterStatusTypeEnum | 'ALL'; label: s
   { value: ItemFilterStatusTypeEnum.INCOMING, label: 'Incoming' },
 ];
 
-/** The three kinds of things a business sells or stocks, in its own words. */
 export const KindOptions = (labels: TemplateLabelsType) => [
   { value: ItemKindTypeEnum.STOCK, label: labels.items },
   { value: ItemKindTypeEnum.MADE, label: labels.madePlural },

@@ -8,7 +8,6 @@ type FieldProps = {
   children: ReactNode;
 };
 
-/** Label + control + hint/error, wired up for screen readers via `${id}-hint` / `${id}-error`. */
 export const Field = ({ id, label, error, hint, children }: FieldProps) => {
   return (
     <div className={error ? 'field field-invalid' : 'field'}>

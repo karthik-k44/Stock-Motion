@@ -33,7 +33,7 @@ const SalesSummary = async (q: Queryable, businessId: string): Promise<SalesSumm
     })
     .from(orders)
     .leftJoin(orderLines, eq(orderLines.order_id, orders.id))
-    .where(and(eq(orders.business_id, businessId), or(gte(orders.created_at, month), gte(orders.closed_at, month))))
+    .where(and(eq(orders.business_id, businessId), isNull(orders.deleted_at), or(gte(orders.created_at, month), gte(orders.closed_at, month))))
     .groupBy(orders.id)
     .as('totals');
   const sold = sql`${totals.closed} and not ${totals.cancelled}`;
@@ -49,16 +49,14 @@ const SalesSummary = async (q: Queryable, businessId: string): Promise<SalesSumm
   return row;
 };
 
-/** Open orders per status. */
 const OpenByStatus = (q: Queryable, businessId: string): Promise<{ status: string; n: number }[]> => {
   return q
     .select({ status: orders.status, n: count() })
     .from(orders)
-    .where(and(eq(orders.business_id, businessId), not(orders.closed)))
+    .where(and(eq(orders.business_id, businessId), isNull(orders.deleted_at), not(orders.closed)))
     .groupBy(orders.status);
 };
 
-/** Best sellers this month by quantity, from closed orders. */
 const TopSellers = (q: Queryable, businessId: string, limit: number): Promise<{ sku: string; name: string; qty: number; revenue: number }[]> => {
   const qty = sql<number>`sum(${orderLines.qty})`.mapWith(Number);
   const revenue = sql<number>`sum(${lineTotal})`.mapWith(Number);
@@ -67,13 +65,12 @@ const TopSellers = (q: Queryable, businessId: string, limit: number): Promise<{ 
     .from(orderLines)
     .innerJoin(orders, eq(orders.id, orderLines.order_id))
     .innerJoin(items, eq(items.id, orderLines.item_id))
-    .where(and(eq(orders.business_id, businessId), eq(orders.closed, true), not(orders.cancelled), gte(orders.closed_at, StartOfUtcMonth())))
+    .where(and(eq(orders.business_id, businessId), isNull(orders.deleted_at), eq(orders.closed, true), not(orders.cancelled), gte(orders.closed_at, StartOfUtcMonth())))
     .groupBy(items.sku, items.name)
     .orderBy(desc(qty), desc(revenue))
     .limit(limit);
 };
 
-/** The UTC day of a timestamp, as YYYY-MM-DD. */
 const dayOf = (column: unknown) => sql<string>`to_char(${column} at time zone 'UTC', 'YYYY-MM-DD')`;
 
 /** One row per day for the last `days` days, oldest first; days with no rows are 0. */
@@ -107,7 +104,7 @@ const DailyRevenue = async (q: Queryable, businessId: string, days: number): Pro
     .from(orders)
     .innerJoin(orderLines, eq(orderLines.order_id, orders.id))
     .where(
-      and(eq(orders.business_id, businessId), eq(orders.closed, true), not(orders.cancelled), gte(orders.closed_at, StartOfUtcDay(1 - days))),
+      and(eq(orders.business_id, businessId), isNull(orders.deleted_at), eq(orders.closed, true), not(orders.cancelled), gte(orders.closed_at, StartOfUtcDay(1 - days))),
     )
     .groupBy(day);
   return fillDays(totals, days);
@@ -115,8 +112,8 @@ const DailyRevenue = async (q: Queryable, businessId: string, days: number): Pro
 
 const Counts = async (q: Queryable, businessId: string): Promise<{ customers: number; new_customers_month: number; team: number }> => {
   const [all, newThisMonth, team] = await Promise.all([
-    q.$count(customers, eq(customers.business_id, businessId)),
-    q.$count(customers, and(eq(customers.business_id, businessId), gte(customers.created_at, StartOfUtcMonth()))),
+    q.$count(customers, and(eq(customers.business_id, businessId), isNull(customers.deleted_at))),
+    q.$count(customers, and(eq(customers.business_id, businessId), isNull(customers.deleted_at), gte(customers.created_at, StartOfUtcMonth()))),
     q.$count(memberships, eq(memberships.business_id, businessId)),
   ]);
   return { customers: all, new_customers_month: newThisMonth, team };

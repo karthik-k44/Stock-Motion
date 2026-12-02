@@ -6,7 +6,6 @@ export const DeliveryStatusTypeEnum = {
 } as const;
 export type DeliveryStatusTypeEnum = (typeof DeliveryStatusTypeEnum)[keyof typeof DeliveryStatusTypeEnum];
 
-/** Which deliveries a list shows: all, the ones still to come, or the ones received. */
 export const DeliveryFilterTypeEnum = {
   ALL: 'ALL',
   UPCOMING: 'UPCOMING',

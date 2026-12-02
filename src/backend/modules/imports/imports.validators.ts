@@ -3,7 +3,6 @@ import { CostSchema, PriceSchema, QuantitySchema, SkuSchema } from '@/backend/mo
 import { ItemKindTypeEnum } from '@/backend/types/item';
 
 export const ImportItemsSchema = z.object({
-  /** The CSV file's text. First row is the header. */
   csv: z.string().min(1, 'The file is empty').max(1_000_000, 'Keep the file under 1 MB'),
 });
 export type ImportItemsInput = z.infer<typeof ImportItemsSchema>;
@@ -34,7 +33,6 @@ export const ImportRowSchema = z.object({
 });
 export type ImportRowInput = z.infer<typeof ImportRowSchema>;
 
-/** Accepted header spellings → field. */
 export const IMPORT_HEADERS: Record<string, keyof ImportRowInput> = {
   sku: 'sku', code: 'sku',
   name: 'name', item: 'name', product: 'name',

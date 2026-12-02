@@ -2,7 +2,6 @@ import express, { Router } from 'express';
 import { RequireAuth } from '@/backend/middleware/auth.middleware';
 import { billingController } from './billing.controller';
 
-/** `/api/billing` — the signed-in account's plan. */
 export const billingRoutes = Router();
 
 billingRoutes.get('/', RequireAuth, billingController.Get);

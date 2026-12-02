@@ -1,6 +1,8 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useSearchParams } from 'react-router';
 import { ErrorState } from '@/frontend/components/feedback';
+import { Icon } from '@/frontend/components/icon';
+import { Sheet, SheetContent, SheetTitle } from '@/frontend/components/ui/sheet';
 import { Skeleton } from '@/frontend/components/ui/skeleton';
 import { businessesService } from '@/frontend/features/businesses/services';
 import { dashboardService } from '@/frontend/features/dashboard/services';
@@ -11,9 +13,7 @@ import { locationsService } from '@/frontend/features/locations/services';
 import { ordersService } from '@/frontend/features/orders/services';
 import { teamService } from '@/frontend/features/team/services';
 import { useConnection } from '@/frontend/hooks/use-connection';
-import { useCoveredInsets } from '@/frontend/hooks/use-covered-insets';
 import { useDocumentTitle } from '@/frontend/hooks/use-document-title';
-import { useMediaQuery } from '@/frontend/hooks/use-media-query';
 import { useMotion } from '@/frontend/hooks/use-motion';
 import { CameraToolbar } from './components/CameraToolbar';
 import { Inspector } from './components/Inspector';
@@ -31,9 +31,29 @@ import { WORLDS } from './lib/worlds';
 import type { ViewType, WorldContextType, WorldSelectionType, WorldTrackerTabType } from './types';
 
 const OPEN_ORDERS = { open: true };
+/** Page widths (not window widths, so the sidebar can't squeeze the layout) — keep in step with styles/world.css. */
+const WIDE_STAGE = 1000;
+const PHONE_STAGE = 640;
+/** Below this the scene's labels stay short (A, D1, Pack) so they don't run into each other; the selected one still reads in full. */
+const FULL_TAGS_STAGE = 1280;
+/** Room the scene keeps free for its own controls: LIVE top-left, the camera pill bottom-right. */
+const SCENE_INSETS = { top: 52, right: 12, bottom: 60, left: 12 };
+
+const useWidth = (ref: RefObject<HTMLElement | null>) => {
+  const [width, setWidth] = useState(() => (typeof window === 'undefined' ? 0 : window.innerWidth));
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => setWidth(el.getBoundingClientRect().width);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+  return width;
+};
 const UPCOMING = { view: DeliveryViewTypeEnum.UPCOMING };
 
-/** The live world of the business. Every shelf, vehicle, label, number and row is the business's own data. */
 export const World = () => {
   useDocumentTitle('Live world');
   const business = businessesService.useBusiness();
@@ -46,7 +66,6 @@ export const World = () => {
   const { data: members = [] } = teamService.useGetMembers();
   const connected = useConnection();
   const { reduced } = useMotion();
-  const lite = useMediaQuery('(max-width: 760px)');
   const [params, setParams] = useSearchParams();
 
   const [selection, setSelection] = useState<WorldSelectionType | null>(null);
@@ -55,11 +74,12 @@ export const World = () => {
   const search = useDeferredValue(query);
   const [tags, setTags] = useState(true);
   const [view, setView] = useState<ViewType>(HOME_VIEW);
+  const [overviewOpen, setOverviewOpen] = useState(false);
 
-  const stage = useRef<HTMLDivElement>(null);
-  const kpiRef = useRef<HTMLElement>(null);
-  const toolsRef = useRef<HTMLDivElement>(null);
-  const trackerRef = useRef<HTMLElement>(null);
+  const page = useRef<HTMLDivElement>(null);
+  const width = useWidth(page);
+  const wide = width >= WIDE_STAGE;
+  const phone = width < PHONE_STAGE;
 
   const ctx = useMemo<WorldContextType | null>(() => {
     if (!dashboard.data || !locations.data || !orders.data || !deliveries.data || !items.data) return null;
@@ -76,7 +96,6 @@ export const World = () => {
 
   const teamColors = useMemo(() => members.map((m) => m.color), [members]);
   const scene = useMemo(() => (ctx ? layout.scene(ctx, teamColors) : null), [layout, ctx, teamColors]);
-  const insets = useCoveredInsets(stage, { top: kpiRef, right: toolsRef, bottom: trackerRef }, Boolean(ctx));
 
   // "Show in world" from an item: select it, which rings the shelf that holds it.
   const focus = params.get('focus');
@@ -105,19 +124,35 @@ export const World = () => {
   const rows = ctx ? (search.trim() ? SearchRows(ctx, search) : TRACKER_ROWS[tab](ctx)) : [];
   const pickObject = (id: string) => setSelection(scene?.links[id] ?? { kind: 'object', id });
 
+  // Below WIDE_STAGE the details open in a sheet: the selection, or the overview from the scene's Details button.
+  const sheetOpen = !wide && (Boolean(active) || overviewOpen);
+  const closeSheet = () => {
+    setSelection(null);
+    setOverviewOpen(false);
+  };
+
+  const details = ctx && (
+    <div key={active ? JSON.stringify(active) : 'overview'} className="world-swap flex min-h-0 flex-1 flex-col">
+      {inspector ? (
+        <Inspector model={inspector} currency={business.currency} animate={!reduced} onSelect={setSelection} onClose={() => setSelection(null)} />
+      ) : (
+        <InspectorOverview businessName={business.name} objects={layout.objects} ctx={ctx} onSelect={pickObject} />
+      )}
+    </div>
+  );
+
   return (
-    <div className="page page-world">
-      <div ref={stage} className="world-stage">
+    <div ref={page} className="page page-world">
+      <div className="world-stage">
         {ctx ? (
-          <KpiBar ref={kpiRef} kpis={BuildKpis(ctx)} currency={business.currency} animate={!reduced} />
+          <KpiBar kpis={BuildKpis(ctx)} currency={business.currency} animate={!reduced} />
         ) : (
-          <div className="world-kpis grid grid-cols-2 gap-3 lg:grid-cols-4" aria-hidden>
+          <div className="world-kpis grid grid-cols-2 gap-2.5 @4xl/world:grid-cols-4 @4xl/world:gap-3" aria-hidden>
             {[0, 1, 2, 3].map((i) => (
               <Skeleton key={i} className="h-23 rounded-2xl" />
             ))}
           </div>
         )}
-        {ctx && <CameraToolbar ref={toolsRef} onCommand={(c) => setView((v) => ApplyCommand(v, c))} tags={tags} onToggleTags={() => setTags((t) => !t)} />}
         <div className="world-scene">
           {ctx && scene ? (
             <>
@@ -130,15 +165,30 @@ export const World = () => {
                 highlighted={HighlightOf(scene, layout, ctx, active)}
                 tab={tab}
                 tags={tags}
-                compact={lite}
+                compact={width < FULL_TAGS_STAGE}
                 animate={!reduced}
-                insets={insets}
+                insets={SCENE_INSETS}
                 onSelect={setSelection}
                 onClear={() => setSelection(null)}
               />
-              <div className="pointer-events-none absolute z-20" style={{ top: insets.top || 12, left: (insets.left || 0) + 12 }}>
+              <div className="pointer-events-none absolute top-3 left-3 z-20 max-w-[calc(100%-7rem)]">
                 <LiveBadge updatedAt={dashboard.dataUpdatedAt} connected={connected} />
               </div>
+              {!wide && (
+                <button
+                  type="button"
+                  onClick={() => setOverviewOpen(true)}
+                  className="absolute top-3 right-3 z-20 inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-surface/95 px-3 text-[13px] font-semibold text-ink shadow-card backdrop-blur hover:bg-sunken"
+                >
+                  <Icon name="layers" size={15} /> Details
+                </button>
+              )}
+              <CameraToolbar
+                className="absolute right-3 bottom-3 z-20"
+                onCommand={(c) => setView((v) => ApplyCommand(v, c))}
+                tags={tags}
+                onToggleTags={() => setTags((t) => !t)}
+              />
             </>
           ) : (
             <div className="world-loading" role="status">
@@ -146,21 +196,27 @@ export const World = () => {
             </div>
           )}
         </div>
-        {ctx && (
+        {ctx && wide && (
           <aside className="world-inspector" aria-label="Details" aria-live="polite">
-            <div key={active ? JSON.stringify(active) : 'overview'} className="world-swap flex min-h-0 flex-1 flex-col">
-              {inspector ? (
-                <Inspector model={inspector} currency={business.currency} animate={!reduced} onSelect={setSelection} onClose={() => setSelection(null)} />
-              ) : (
-                <InspectorOverview businessName={business.name} objects={layout.objects} ctx={ctx} onSelect={pickObject} />
-              )}
-            </div>
+            {details}
           </aside>
         )}
-        {ctx && (
-          <Tracker ref={trackerRef} ctx={ctx} tab={tab} onTab={setTab} counts={counts} rows={rows} query={query} onQuery={setQuery} selection={active} onSelect={setSelection} />
-        )}
+        {ctx && <Tracker ctx={ctx} tab={tab} onTab={setTab} counts={counts} rows={rows} query={query} onQuery={setQuery} selection={active} onSelect={setSelection} />}
       </div>
+      {!wide && (
+        <Sheet open={sheetOpen} onOpenChange={(open) => !open && closeSheet()}>
+          <SheetContent
+            side={phone ? 'bottom' : 'right'}
+            showCloseButton={!inspector}
+            aria-describedby={undefined}
+            className={phone ? 'max-h-[88dvh] gap-2 rounded-t-2xl bg-surface px-4 pt-2 pb-4' : 'w-full gap-0 bg-surface p-5 sm:max-w-md'}
+          >
+            {phone && <span className="mx-auto h-1.5 w-10 flex-none rounded-full bg-line-strong" aria-hidden />}
+            <SheetTitle className="sr-only">Details</SheetTitle>
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{details}</div>
+          </SheetContent>
+        </Sheet>
+      )}
     </div>
   );
 };

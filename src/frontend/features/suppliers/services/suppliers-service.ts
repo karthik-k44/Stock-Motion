@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { PatchWhere, useOptimisticMutation } from '@/frontend/services/optimistic';
-import { Biz } from '@/frontend/services/request';
+import { Biz, type PageParamsType, type PageResultType } from '@/frontend/services/request';
 import type { SupplierInput, SupplierResponseType } from '../types';
 
 const suppliersKeys = {
@@ -12,6 +12,13 @@ const useGetSuppliers = () =>
   useQuery({
     queryKey: suppliersKeys.list(),
     queryFn: (): Promise<SupplierResponseType[]> => Biz.Get('/suppliers'),
+  });
+
+const useGetSuppliersPage = (search: string | undefined, page: PageParamsType) =>
+  useQuery({
+    queryKey: [...suppliersKeys.list(), search ?? '', page] as const,
+    queryFn: (): Promise<PageResultType<SupplierResponseType>> => Biz.GetPage('/suppliers', page, { params: { search } }),
+    placeholderData: keepPreviousData,
   });
 
 const useCreateSupplier = () =>
@@ -55,10 +62,4 @@ const useDeleteSupplier = () =>
     errorTitle: 'Not deleted',
   });
 
-export const suppliersService = {
-  suppliersKeys,
-  useGetSuppliers,
-  useCreateSupplier,
-  useUpdateSupplier,
-  useDeleteSupplier,
-};
+export const suppliersService = { suppliersKeys, useGetSuppliers, useGetSuppliersPage, useCreateSupplier, useUpdateSupplier, useDeleteSupplier };

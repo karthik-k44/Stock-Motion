@@ -1,3 +1,4 @@
+import type { PageType } from '@/backend/common/utils/pagination';
 import { BadRequest, Conflict, NotFound } from '@/backend/common/errors';
 import { RecordActivity, RecordMovement } from '@/backend/common/services/audit';
 import { ToIso } from '@/backend/common/utils/dates';
@@ -57,7 +58,6 @@ const lock = async (q: Queryable, scope: ScopeType, sku: string): Promise<ItemLo
   return row;
 };
 
-/** Run a change in a transaction, then broadcast it and return the fresh item. */
 const mutate = async (
   scope: ScopeType,
   sku: string,
@@ -71,9 +71,11 @@ const mutate = async (
   return item;
 };
 
-const List = async (scope: ScopeType, filters: ListItemsQuery): Promise<ItemResponseType[]> => {
-  return (await itemsRepository.ListViews(db, scope.businessId, filters)).map(ToItemResponse);
+const List = async (scope: ScopeType, filters: ListItemsQuery, page?: PageType): Promise<ItemResponseType[]> => {
+  return (await itemsRepository.ListViews(db, scope.businessId, filters, page)).map(ToItemResponse);
 };
+
+const Count = (scope: ScopeType, filters: ListItemsQuery): Promise<number> => itemsRepository.CountViews(db, scope.businessId, filters);
 
 const toMovement = (r: MovementRow): MovementResponseType => ({
   id: r.id, at: ToIso(r.at), sku: r.sku, type: r.type as MovementTypeEnum, delta: r.delta,
@@ -261,4 +263,4 @@ const Relocate = (scope: ScopeType, sku: string, input: RelocateInput): Promise<
   });
 };
 
-export const itemsService = { List, Get, Create, Update, Archive, SetComponents, Adjust, Relocate };
+export const itemsService = { List, Count, Get, Create, Update, Archive, SetComponents, Adjust, Relocate };
