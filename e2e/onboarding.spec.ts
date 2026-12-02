@@ -34,11 +34,11 @@ test.describe('a new owner getting started', () => {
 test.describe('the shared demo account', () => {
   test('is one click from the sign-in page, full of sample data', async ({ page }) => {
     await page.goto('/login');
-    const note = page.getByRole('complementary', { name: 'Just looking around?' });
+    const note = page.getByRole('complementary', { name: /Just looking\?/ });
     await expect(note.getByText('sampledata@gmail.com')).toBeVisible();
     await expect(note.getByText('sampledata123')).toBeVisible();
 
-    await note.getByRole('button', { name: 'Explore the demo' }).click();
+    await note.getByRole('button', { name: 'Try demo' }).click();
     await expect(page).not.toHaveURL(/\/login/);
     await page.goto('/inventory');
     await expect(page.getByText(/^[A-Z]{3}-\d{3,4}$/).first()).toBeVisible();
