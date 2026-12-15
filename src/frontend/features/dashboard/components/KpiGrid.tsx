@@ -37,7 +37,7 @@ export const KpiGrid = ({ kpis, trends }: Pick<DashboardResponseType, 'kpis' | '
         hint={`${kpis.outOfStock} out · ${kpis.totalItems} ${labels.items.toLowerCase()}`}
         icon="alert"
         tone={kpis.outOfStock ? 'critical' : kpis.lowStock ? 'warning' : 'neutral'}
-        onClick={() => navigate(paths.inventory)}
+        onClick={() => navigate(paths.inventoryTable)}
       />
       <StatCard label="Stock value" value={money(kpis.stockValue)} hint={`${FormatNumber(kpis.unitsInStock)} units at cost`} icon="package" />
       <StatCard label={labels.deliveries} value={kpis.incomingDeliveries} hint={`${FormatNumber(kpis.incomingUnits)} units on the way`} icon="truck" onClick={() => navigate(paths.deliveries)} />

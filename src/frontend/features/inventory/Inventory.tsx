@@ -1,18 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { Button } from '@/frontend/components/button';
-import { Card } from '@/frontend/components/card';
 import { EmptyState, ErrorState, SkeletonRows } from '@/frontend/components/feedback';
 import { SegmentedControl } from '@/frontend/components/form';
 import { PageHeader } from '@/frontend/components/layout';
 import { Pagination } from '@/frontend/components/pagination';
+import { ScrollBox } from '@/frontend/components/scroll';
 import { businessesService } from '@/frontend/features/businesses/services';
 import { IsManagementRole } from '@/frontend/features/businesses/types';
 import { useDebouncedValue } from '@/frontend/hooks/use-debounced-value';
 import { useDocumentTitle } from '@/frontend/hooks/use-document-title';
 import { useItemDrawer } from '@/frontend/hooks/use-item-drawer';
 import { usePagination } from '@/frontend/hooks/use-pagination';
-import { FormatNumber } from '@/frontend/utils/format';
+import { Cn } from '@/frontend/lib/utils';
 import { ImportModal } from './components/ImportModal';
 import { InventoryFilters, type InventoryFilterState } from './components/InventoryFilters';
 import { InventoryOverview } from './components/InventoryOverview';
@@ -23,6 +23,9 @@ import { inventoryService } from './services';
 import { ItemFilterStatusTypeEnum, ItemKindTypeEnum, type ListItemsParams } from './types';
 
 const EMPTY: InventoryFilterState = { search: '', category: '', zone: '', status: 'ALL' };
+
+const PageViewEnum = { DASHBOARD: 'dashboard', TABLE: 'table' } as const;
+type PageViewEnum = (typeof PageViewEnum)[keyof typeof PageViewEnum];
 
 const statusFrom = (value: string | null): InventoryFilterState['status'] =>
   Object.values(ItemFilterStatusTypeEnum).find((s) => s === value) ?? 'ALL';
@@ -35,16 +38,24 @@ export const Inventory = () => {
   const [filters, setFilters] = useState<InventoryFilterState>(EMPTY);
   const [dialog, setDialog] = useState<'new' | 'import' | null>(null);
   const [url, setUrl] = useSearchParams();
-  const table = useRef<HTMLDivElement>(null);
+  // In the URL, so a refresh, Back or a shared link keeps the tab.
+  const view = url.get('view') === PageViewEnum.TABLE ? PageViewEnum.TABLE : PageViewEnum.DASHBOARD;
   const search = useDebouncedValue(filters.search.trim());
   const drawer = useItemDrawer();
   const manager = IsManagementRole(business.role);
 
-  /** Show a filtered list and bring it into view, from the overview above or from a link in the top bar. */
+  const show = (next: PageViewEnum) =>
+    setUrl((p) => {
+      const copy = new URLSearchParams(p);
+      copy.set('view', next);
+      return copy;
+    });
+
+  /** From the dashboard tab to the table, filtered. */
   const review = (next: Partial<InventoryFilterState>) => {
     setKind(ItemKindTypeEnum.STOCK);
     setFilters({ ...EMPTY, ...next });
-    table.current?.scrollIntoView();
+    show(PageViewEnum.TABLE);
   };
 
   const urlSearch = url.get('search');
@@ -58,11 +69,11 @@ export const Inventory = () => {
         const next = new URLSearchParams(p);
         next.delete('search');
         next.delete('status');
+        next.set('view', PageViewEnum.TABLE);
         return next;
       },
       { replace: true, preventScrollReset: true },
     );
-    table.current?.scrollIntoView();
   }, [urlSearch, urlStatus, setUrl]);
 
   const params: ListItemsParams = {
@@ -78,7 +89,7 @@ export const Inventory = () => {
   const noun = KindOptions(labels).find((k) => k.value === kind)?.label.toLowerCase() ?? 'items';
 
   return (
-    <div className="page">
+    <div className={Cn('page', view === PageViewEnum.TABLE && 'page-fit')}>
       <PageHeader
         title={labels.items}
         description={`Everything you stock, make and sell. Select a row for details, history, ${labels.consume.toLowerCase()} and stock actions.`}
@@ -91,11 +102,22 @@ export const Inventory = () => {
           )
         }
       />
-      <InventoryOverview onReview={(status) => review({ status })} />
-      <div ref={table} className="table-anchor">
-        <Card flush>
-          <div className="table-head">
-            <h2 className="table-head-title">{labels.items}</h2>
+      <SegmentedControl
+        label="Page view"
+        tabs
+        value={view}
+        options={[
+          { value: PageViewEnum.DASHBOARD, label: `${labels.item} dashboard` },
+          { value: PageViewEnum.TABLE, label: `${labels.item} table` },
+        ]}
+        onChange={show}
+      />
+      {view === PageViewEnum.DASHBOARD ? (
+        <InventoryOverview onReview={(status) => review({ status })} />
+      ) : (
+        <section className="card card-flush page-fit-body flex flex-col" aria-label={`${labels.item} table`}>
+          <div className="table-head flex-none pt-3">
+            <SegmentedControl label="What to show" tabs value={kind} options={KindOptions(labels)} onChange={(k) => (setKind(k), setFilters(EMPTY))} />
             <InventoryFilters
               kind={kind}
               value={filters}
@@ -105,36 +127,36 @@ export const Inventory = () => {
               onClear={() => setFilters(EMPTY)}
             />
           </div>
-          <SegmentedControl label="What to show" tabs className="table-tabs" value={kind} options={KindOptions(labels)} onChange={(k) => (setKind(k), setFilters(EMPTY))} />
-          <p className="result-count" role="status" aria-live="polite">
-            {data ? `${FormatNumber(data.total)} ${data.total === 1 ? 'item' : 'items'}${filtered ? ' match' : ''}` : 'Loading…'}
-          </p>
-          {isPending ? (
-            <SkeletonRows rows={8} label="Loading items" />
-          ) : isError ? (
-            <ErrorState message={error.message} onRetry={() => refetch()} />
-          ) : data.total === 0 ? (
-            <EmptyState
-              icon={filtered ? 'search' : 'box'}
-              title={filtered ? 'Nothing matches these filters' : `No ${KindOptions(labels).find((k) => k.value === kind)?.label.toLowerCase()} yet`}
-              action={
-                filtered ? (
-                  <Button size="sm" onClick={() => setFilters(EMPTY)}>Clear filters</Button>
-                ) : (
-                  manager && <Button size="sm" variant="primary" icon="plus" onClick={() => setDialog('new')}>Add the first one</Button>
-                )
-              }
-            >
-              {filtered ? 'Try a different name or SKU, or widen the filters.' : kind === ItemKindTypeEnum.STOCK ? 'Add items one by one, or import your spreadsheet as CSV.' : undefined}
-            </EmptyState>
-          ) : (
+          {data && data.total > 0 ? (
             <>
               <InventoryTable kind={kind} items={data.rows} selectedSku={drawer.sku} onSelect={drawer.open} />
-              <Pagination pagination={pagination} total={data.total} noun={noun} />
+              <Pagination pagination={pagination} total={data.total} noun={noun} className="flex-none" />
             </>
+          ) : (
+            <ScrollBox className="flex-1">
+              {isPending ? (
+                <SkeletonRows rows={8} label="Loading items" />
+              ) : isError ? (
+                <ErrorState message={error.message} onRetry={() => refetch()} />
+              ) : (
+                <EmptyState
+                  icon={filtered ? 'search' : 'box'}
+                  title={filtered ? 'Nothing matches these filters' : `No ${noun} yet`}
+                  action={
+                    filtered ? (
+                      <Button size="sm" onClick={() => setFilters(EMPTY)}>Clear filters</Button>
+                    ) : (
+                      manager && <Button size="sm" variant="primary" icon="plus" onClick={() => setDialog('new')}>Add the first one</Button>
+                    )
+                  }
+                >
+                  {filtered ? 'Try a different name or SKU, or widen the filters.' : kind === ItemKindTypeEnum.STOCK ? 'Add items one by one, or import your spreadsheet as CSV.' : undefined}
+                </EmptyState>
+              )}
+            </ScrollBox>
           )}
-        </Card>
-      </div>
+        </section>
+      )}
       {dialog === 'new' && <ItemFormModal kind={kind} onClose={() => setDialog(null)} onSaved={(sku) => (setDialog(null), drawer.open(sku))} />}
       {dialog === 'import' && <ImportModal onClose={() => setDialog(null)} />}
     </div>

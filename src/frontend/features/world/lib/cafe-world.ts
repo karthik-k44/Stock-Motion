@@ -56,7 +56,7 @@ export const CAFE_WORLD: WorldLayoutType = {
         { label: `Top seller: ${ctx.dashboard.topSellers[0]?.name ?? 'none yet'}`, value: ctx.dashboard.topSellers[0]?.qty ?? 0, suffix: 'sold' },
         { label: 'Preparing now', value: OpenCount(ctx, 'PREPARING') },
       ],
-      link: { label: 'Open menu', to: paths.inventory },
+      link: { label: 'Open menu', to: paths.inventoryTable },
     },
     {
       id: 'till',

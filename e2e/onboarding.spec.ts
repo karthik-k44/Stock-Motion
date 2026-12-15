@@ -14,7 +14,7 @@ test.describe('a new owner getting started', () => {
     await expect(page.getByText('Your 2 inventories are ready')).toBeVisible();
     await expect(page.getByText(/sample data/i)).toHaveCount(0);
 
-    await page.goto('/inventory');
+    await page.goto('/inventory?view=table');
     await expect(page.getByText(/ELC-\d+/)).toHaveCount(0);
   });
 
@@ -73,7 +73,7 @@ test.describe('the shared demo account', () => {
 
     await note.getByRole('button', { name: 'Try demo' }).click();
     await expect(page).not.toHaveURL(/\/login/);
-    await page.goto('/inventory');
+    await page.goto('/inventory?view=table');
     await expect(page.getByText(/^[A-Z]{3}-\d{3,4}$/).first()).toBeVisible();
   });
 

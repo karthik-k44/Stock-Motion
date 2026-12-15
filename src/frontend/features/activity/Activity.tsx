@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Card } from '@/frontend/components/card';
 import { ClearFilters, SearchInput, Select } from '@/frontend/components/form';
 import { PageHeader } from '@/frontend/components/layout';
 import { Pagination } from '@/frontend/components/pagination';
+import { ScrollBox } from '@/frontend/components/scroll';
 import { teamService } from '@/frontend/features/team/services';
 import { useDebouncedValue } from '@/frontend/hooks/use-debounced-value';
 import { useDocumentTitle } from '@/frontend/hooks/use-document-title';
@@ -30,24 +30,24 @@ export const Activity = () => {
   };
 
   return (
-    <div className="page">
+    <div className="page page-fit">
       <PageHeader title="Activity history" description="Everything that happened in this business, who did it and when: deliveries, counts, reservations, stock used and team changes." />
-      <Card flush>
-        <div className="filters">
+      <section className="card card-flush page-fit-body flex flex-col" aria-label="Activity">
+        <div className="filters flex-none">
           <SearchInput label="Search activity" placeholder="Search messages, SKUs, numbers…" value={search} onChange={setSearch} busy={page.isFetching && !page.isPending} />
           <Select aria-label="Filter by type" value={kind} options={KIND_OPTIONS} onChange={(v) => setKind(v as ActivityKindTypeEnum | '')} />
           <Select aria-label="Filter by person" value={accountId} options={[{ value: '', label: 'Everyone' }, ...members.map((m) => ({ value: m.accountId, label: m.name }))]} onChange={setAccountId} />
           <ClearFilters active={filtered} onClear={clear} />
         </div>
-        <div className="card-pad">
+        <ScrollBox className="card-pad flex-1" tabIndex={0} role="region" aria-label="Activity entries">
           <ActivityFeed
             query={{ data: page.data?.rows, isPending: page.isPending, isError: page.isError, error: page.error, refetch: page.refetch }}
             grouped
             empty={filtered ? 'Nothing matches these filters' : 'No activity yet'}
           />
-        </div>
-        {page.data && <Pagination pagination={pagination} total={page.data.total} noun="entries" />}
-      </Card>
+        </ScrollBox>
+        {page.data && <Pagination pagination={pagination} total={page.data.total} noun="entries" className="flex-none" />}
+      </section>
     </div>
   );
 };

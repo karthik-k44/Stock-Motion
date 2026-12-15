@@ -107,7 +107,7 @@ export const InspectItem = (i: ItemResponseType, ctx: WorldContextType): WorldIn
     ],
     actions: [
       { label: `Open ${labels.item.toLowerCase()}`, item: i.sku, primary: true },
-      { label: `All ${labels.items.toLowerCase()}`, to: paths.inventory },
+      { label: `All ${labels.items.toLowerCase()}`, to: paths.inventoryTable },
     ],
   };
 };

@@ -18,6 +18,7 @@ export const paths = {
   world: '/world',
   dashboard: '/dashboard',
   inventory: '/inventory',
+  inventoryTable: '/inventory?view=table',
   /** Inventory with its filters already set. The page applies these once, then clears them from the URL. */
   inventoryWith: (filters: { search?: string; status?: string }) => `/inventory?${new URLSearchParams(filters)}`,
   orders: '/orders',

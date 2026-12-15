@@ -17,7 +17,7 @@ export const InventoryTable = ({ kind, items, selectedSku, onSelect }: Props) =>
   const stocked = kind === ItemKindTypeEnum.STOCK;
   const made = kind === ItemKindTypeEnum.MADE;
   return (
-    <div className="table-wrap table-strips-wrap">
+    <div className="table-wrap table-strips-wrap table-scroll" role="region" aria-label="Items" tabIndex={0}>
       <table className="table table-cards table-strips">
         <caption className="sr-only">Select a row to see details.</caption>
         <thead>

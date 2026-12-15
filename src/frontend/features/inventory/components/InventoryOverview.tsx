@@ -19,7 +19,7 @@ type Props = { onReview: (status: ItemFilterStatusTypeEnum) => void };
 
 const WEEK = 7;
 
-/** The whole stockroom at a glance. It always counts everything stocked, whatever the table below is filtered to. */
+/** The whole stockroom at a glance. It always counts everything stocked, whatever the table is filtered to. */
 export const InventoryOverview = ({ onReview }: Props) => {
   const navigate = useNavigate();
   const canOpen = useCanOpen();

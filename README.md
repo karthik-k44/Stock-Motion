@@ -28,9 +28,14 @@ Inventory and orders for any small business, with a live 3D world of the busines
 Requires Node 20.19+ or 22.13+ (tested on Node 24).
 
 ```bash
+git clone https://github.com/karthik-k44/Stock-Motion.git
+cd Stock-Motion
 npm install
-npm run dev          # http://localhost:3000 — API + frontend (Vite HMR) on one port
+cp .env.example .env # optional: the defaults work as they are
+npm run dev          # http://localhost:3000, API + frontend (Vite HMR) on one port
 ```
+
+No database to install: with `DATABASE_URL` empty, the app runs its own embedded Postgres and applies the migrations on start.
 
 To look around without setting anything up, sign in to the shared **demo account** — it is on the login page too, with a one-click button:
 
@@ -44,7 +49,7 @@ Or create your own account at `/signup`.
 
 ### Settings
 
-Settings are read from `.env` in the project root (git-ignored). Real environment variables override it.
+Settings are read from `.env` in the project root (git-ignored). `.env.example` lists every one with a safe default: copy it to `.env` and change what you need. Real environment variables override it.
 
 ```
 # Leave empty to use the embedded Postgres (PGlite) in .data/pglite instead
@@ -83,6 +88,8 @@ Sessions use a short-lived access token held in memory, plus a rotating, httpOnl
 | `npm run db:generate -- --name <change>` | Write a migration from changes to `src/backend/db/schema/` (drizzle-kit) |
 
 ## Roles and tabs
+
+**Postman:** import `docs/postman/StockMotion.postman_collection.json` for every API request, in folders by area. Start with Auth > Register; the token and ids are saved for the requests after it. `npm test` runs the whole collection and fails if a route is missing from it.
 
 Each role opens only its own tabs, listed most important first. Staff start on the first one; an address outside their tabs sends them back to it.
 
@@ -182,6 +189,46 @@ Checklist:
 - **Status:** *Out* when nothing is on hand (or nothing can be made), *Low* when available ≤ reorder level.
 
 All of these are derived in one place, the `item_views` SQL view (`src/backend/db/migrations/sql/initial-schema.sql`).
+
+## Database schema and migrations
+
+- **Migrations:** `src/backend/db/migrations/*.sql`, numbered in order. They run when the server starts, or with `npm run db:migrate`.
+- **Schema in code:** `src/backend/db/schema/`, one file per area.
+
+| Area | Tables |
+| --- | --- |
+| Accounts and teams | `accounts`, `refresh_tokens`, `businesses`, `memberships`, `invites` |
+| Catalogue | `items`, `item_components`, `categories`, `locations`, `suppliers`, `customers` |
+| Orders and deliveries | `orders`, `order_lines`, `deliveries`, `delivery_lines` |
+| History (append-only) | `movements` (stock ledger), `activity` |
+| Billing | `subscriptions`, `razorpay_plans`, `billing_events`, `invoices` |
+| System | `rate_limits` |
+
+## Transactions and concurrent orders
+
+Every change to an order runs in one database transaction (`mutate` in `src/backend/modules/orders/orders.service.ts`). The order, its lines, the stock, the stock ledger and the activity entry are saved together, or, if anything fails, not at all. Other users are told about the change only after it is committed.
+
+**When stock is reserved.** Creating an order does not touch stock. Stock is checked and reserved when the order enters a reserving stage (Picking for a warehouse), and leaves the shelf as lines are picked. Reserved stock is worked out from the open orders in that stage, so cancelling an order releases it at once.
+
+**Two orders for the last unit**, both moved to Picking at the same moment:
+
+1. Each transaction locks its own order row (`SELECT … FOR UPDATE`).
+2. Each then locks the stock rows it needs. The first gets the lock; the second waits.
+3. The first sees 1 available, reserves it and commits.
+4. The second gets the lock, reads the stock again, sees 0 available and is rolled back. The API answers `409` and names what is short.
+
+**Other cases**
+
+| Risk | What prevents it |
+| --- | --- |
+| Two orders that share several items block each other (deadlock) | Stock rows are always locked in id order |
+| A double click, or two people, move one order twice | The order row is locked, and the request names the stage it expects (`to`); the second gets `409` |
+| Two new orders get the same number | The business row is locked while the next number is chosen |
+| A delivery is received twice | The delivery row is locked; the second request gets `409` |
+| A stock count overwrites a newer change | The count sends the quantity it started from (`expectedOnHand`); a mismatch gets `409` |
+| A bug takes stock below zero | `CHECK (on_hand >= 0)` in the database refuses it |
+
+`src/backend/tests/security.test.ts` sends these requests at the same time and checks that one succeeds and the other is refused. The embedded Postgres runs one transaction at a time, so set `TEST_DATABASE_URL` to test the row locks on a real PostgreSQL server.
 
 ## Security and data integrity
 
