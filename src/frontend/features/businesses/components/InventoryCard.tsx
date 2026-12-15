@@ -8,7 +8,7 @@ import { Cn } from '@/frontend/lib/utils';
 import { FormatDate } from '@/frontend/utils/format';
 import { BusinessInitials } from '../lib/business-initials';
 import { businessesService } from '../services';
-import { BaseRoleTypeEnum, IsManagementRole, type BusinessResponseType, type TemplateResponseType } from '../types';
+import { BaseRoleTypeEnum, type BusinessResponseType, type TemplateResponseType } from '../types';
 
 type Props = {
   business: BusinessResponseType;
@@ -31,7 +31,6 @@ export const InventoryCard = ({ business, template, current, onOpen }: Props) =>
   const [confirming, setConfirming] = useState(false);
   const [name, setName] = useState(business.name);
   const trimmed = name.trim();
-  const manager = IsManagementRole(business.role);
   const owner = business.role === BaseRoleTypeEnum.OWNER;
   const role = template?.roles.find((r) => r.code === business.role)?.label ?? business.role;
 
@@ -87,7 +86,7 @@ export const InventoryCard = ({ business, template, current, onOpen }: Props) =>
               <h3 className="m-0 truncate text-[16px] font-bold text-ink" title={business.name}>
                 {business.name}
               </h3>
-              {manager && (
+              {owner && (
                 <Button
                   variant="ghost"
                   size="icon"
@@ -113,7 +112,7 @@ export const InventoryCard = ({ business, template, current, onOpen }: Props) =>
 
       <div className="mt-5 flex items-center gap-2 pt-1">
         <Button className="h-9 flex-1 rounded-lg font-semibold" variant={current ? 'outline' : 'default'} onClick={onOpen}>
-          {current ? 'Go to dashboard' : 'Open this inventory'}
+          {current ? owner ? 'Go to dashboard' : 'Back to work' : 'Open this inventory'}
         </Button>
         {owner && (
           <Button

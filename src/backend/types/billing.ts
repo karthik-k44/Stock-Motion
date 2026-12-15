@@ -89,6 +89,8 @@ export type BillingResponseType = {
   usage: { businesses: number; maxBusinesses: number | null };
   /** During the trial: whether the owner has chosen what to pay for afterwards */
   planChosen: boolean;
+  /** False for employees, who only work in other people's inventories */
+  canAddInventories: boolean;
   nextBill: NextBillType | null;
   checkout: CheckoutModeTypeEnum;
   /** No real money moves: Razorpay test keys, or development without keys */

@@ -1,9 +1,9 @@
 import { Router } from 'express';
-import { RequireRole } from '@/backend/modules/businesses/rest-api/businesses.middleware';
-import { MANAGEMENT_ROLES } from '@/backend/types/business';
+import { RequireTab } from '@/backend/modules/businesses/rest-api/businesses.middleware';
+import { AppTabEnum } from '@/backend/types/template';
 import { locationsController } from './locations.controller';
 
 export const locationsRoutes = Router();
 
-locationsRoutes.get('/', locationsController.List);
-locationsRoutes.post('/', RequireRole(...MANAGEMENT_ROLES), locationsController.Create);
+locationsRoutes.get('/', RequireTab(AppTabEnum.LOCATIONS, AppTabEnum.INVENTORY), locationsController.List);
+locationsRoutes.post('/', RequireTab(AppTabEnum.SETTINGS), locationsController.Create);

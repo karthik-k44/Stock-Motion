@@ -8,9 +8,11 @@ import { deliveriesRepository } from '@/backend/modules/deliveries/deliveries.re
 import { ToItemResponse } from '@/backend/modules/items/items.mapper';
 import { itemsRepository } from '@/backend/modules/items/items.repository';
 import { locationsRepository } from '@/backend/modules/locations/locations.repository';
+import { templatesService } from '@/backend/modules/templates/templates.service';
 import type { ScopeType } from '@/backend/types/business';
-import type { DailyPointType, DashboardResponseType, ZoneSummaryType } from '@/backend/types/dashboard';
+import type { DailyPointType, DashboardResponseType, SummaryResponseType, ZoneSummaryType } from '@/backend/types/dashboard';
 import { ItemKindTypeEnum, StockStatusTypeEnum, type ItemResponseType } from '@/backend/types/item';
+import { AppTabEnum } from '@/backend/types/template';
 import { dashboardRepository, type DailyValueRow } from './dashboard.repository';
 
 const TREND_DAYS = 14;
@@ -116,4 +118,17 @@ const Get = async (scope: ScopeType): Promise<DashboardResponseType> => {
   };
 };
 
-export const dashboardService = { Get };
+const GetSummary = async (scope: ScopeType): Promise<SummaryResponseType> => {
+  const { generatedAt, kpis, trends, ordersByStatus, zones, topSellers } = await Get(scope);
+  const seesSales = templatesService.CanOpen(scope.template, scope.actor.role, AppTabEnum.DASHBOARD);
+  return {
+    generatedAt,
+    kpis: seesSales ? kpis : { ...kpis, revenueToday: null, revenueMonth: null, averageOrder: null },
+    trends: { stockValue: trends.stockValue },
+    ordersByStatus,
+    zones,
+    topSellers: topSellers.map(({ sku, name, qty }) => ({ sku, name, qty })),
+  };
+};
+
+export const dashboardService = { Get, GetSummary };

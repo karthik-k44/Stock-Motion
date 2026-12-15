@@ -29,14 +29,14 @@ export const LongDate = (iso: string) => new Date(iso).toLocaleDateString(undefi
 
 export const PlanStanding = (b: BillingResponseType): string => {
   const end = b.currentPeriodEnd;
-  if (!b.hasAccess) return end ? `Ended on ${LongDate(end)} — your inventories are read-only until you choose a plan.` : 'Ended — choose a plan to keep going.';
+  if (!b.hasAccess) return end ? `Ended on ${LongDate(end)}. Your inventories are read-only until you choose a plan.` : 'Ended. Choose a plan to keep going.';
   if (b.status === SubscriptionStatusTypeEnum.TRIALING && end) {
     const days = DaysLeft(end) ?? 0;
-    return `Free trial for ${Inventories(b.quantity)} — ${days === 0 ? 'ends today' : `${days} day${days === 1 ? '' : 's'} left`}, until ${LongDate(end)}.`;
+    return `Free trial for ${Inventories(b.quantity)}: ${days === 0 ? 'ends today' : `${days} day${days === 1 ? '' : 's'} left`}, until ${LongDate(end)}.`;
   }
   if (b.status === SubscriptionStatusTypeEnum.PAST_DUE) return 'The last payment didn’t go through. Razorpay will try again; update your card if it keeps failing.';
   if (!end) return 'No end date.';
-  if (b.cancelAtPeriodEnd) return `Cancelled — works until ${LongDate(end)}, then won’t renew.`;
+  if (b.cancelAtPeriodEnd) return `Cancelled. Works until ${LongDate(end)}, then won’t renew.`;
   return b.autoRenews ? `Renews on ${LongDate(end)}.` : `Paid until ${LongDate(end)}.`;
 };
 

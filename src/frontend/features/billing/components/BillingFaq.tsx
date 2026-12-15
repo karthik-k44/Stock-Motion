@@ -7,7 +7,7 @@ export const BillingFaq = ({ billing }: { billing: BillingResponseType }) => {
   const answers = [
     {
       q: 'How is the price worked out?',
-      a: 'Per inventory — each shop, café, warehouse or van you run. Starter is ₹299 and Pro ₹699 per inventory a month; paying yearly costs ten months, so two are free.',
+      a: 'Per inventory. Each shop, café, warehouse or van you run counts as one. Starter is ₹299 and Pro ₹699 per inventory a month; paying yearly costs ten months, so two are free.',
     },
     {
       q: 'How do payments work?',
@@ -17,11 +17,11 @@ export const BillingFaq = ({ billing }: { billing: BillingResponseType }) => {
     },
     {
       q: 'What about the free trial?',
-      a: 'It lasts 14 days, with all of Pro’s features, for as many inventories as you chose. Paying during the trial doesn’t cut it short — the paid period starts when it ends.',
+      a: 'It lasts 14 days, with all of Pro’s features, for as many inventories as you chose. Paying during the trial doesn’t cut it short. The paid period starts when it ends.',
     },
     {
       q: 'What happens if a plan ends?',
-      a: 'Your inventories become read-only for the whole team. Everything stays visible and nothing is deleted — choose a plan and they unlock straight away.',
+      a: 'Your inventories become read-only for the whole team. Everything stays visible and nothing is deleted. Choose a plan and they unlock straight away.',
     },
     { q: 'Can I add inventories or change plans?', a: 'Yes, any time, from “Change plan or inventories”. A different plan or number of inventories starts from the day you pay for it.' },
     { q: 'How do I pay?', a: 'Through Razorpay: UPI, debit and credit cards, net banking and wallets. Your payment details never reach StockMotion.' },

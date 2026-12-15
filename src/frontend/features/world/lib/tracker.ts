@@ -29,7 +29,7 @@ const OrderRows = (ctx: WorldContextType): WorldRowType[] => {
     where: o.assigneeName ?? (o.dueAt ? `Due ${when(o.dueAt)}` : 'Unassigned'),
     text: `${o.customerName} · ${FormatMoney(o.total, ctx.currency)}`,
     status: { label: StatusLabel(orderFlow, o.status), tone: StatusLook(orderFlow, o.status).tone },
-    note: o.totalUnits ? `${o.doneUnits} / ${o.totalUnits} ${labels.consumed.toLowerCase()}` : '—',
+    note: o.totalUnits ? `${o.doneUnits} / ${o.totalUnits} ${labels.consumed.toLowerCase()}` : 'No units',
     progress: o.totalUnits ? { value: o.doneUnits, max: o.totalUnits } : null,
   }));
 };
@@ -44,7 +44,7 @@ const ItemRow = (i: ItemResponseType): WorldRowType => {
     where: i.location ?? 'No location',
     text: `${i.name}${i.incoming ? ` · ${i.incoming} incoming` : ''}`,
     status: service ? { label: 'Service', tone: 'info' } : { label: HumanizeStockStatus(i.status), tone: STOCK_TONE[i.status] },
-    note: stocked ? `${i.available} / ${i.reorderLevel} ${i.unit}` : service ? '—' : `${i.available} can be made`,
+    note: stocked ? `${i.available} / ${i.reorderLevel} ${i.unit}` : service ? 'Not stocked' : `${i.available} can be made`,
     progress: stocked ? { value: i.available, max: Math.max(i.reorderLevel * 2, i.available, 1) } : null,
   };
 };

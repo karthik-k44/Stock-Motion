@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { Forbidden, NotFound, Unauthorized } from '@/backend/common/errors';
 import { templatesService } from '@/backend/modules/templates/templates.service';
 import type { ScopeType } from '@/backend/types/business';
+import type { AppTabEnum } from '@/backend/types/template';
 import { businessesService } from '../businesses.service';
 
 /**
@@ -31,6 +32,15 @@ export const RequireRole = (...roles: string[]) => {
   return (req: Request, _res: Response, next: NextFunction) => {
     if (!req.scope) return next(Unauthorized());
     if (!roles.includes(req.scope.actor.role)) return next(Forbidden(roleMessage(roles)));
+    next();
+  };
+};
+
+/** Any one of `tabs` is enough: a screen can need another tab's data. */
+export const RequireTab = (...tabs: AppTabEnum[]) => {
+  return (req: Request, _res: Response, next: NextFunction) => {
+    if (!req.scope) return next(Unauthorized());
+    if (!templatesService.CanOpen(req.scope.template, req.scope.actor.role, ...tabs)) return next(Forbidden('Your role does not have access to this'));
     next();
   };
 };

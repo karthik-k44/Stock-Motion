@@ -13,7 +13,7 @@ const METHODS: { value: PaymentMethodEnum; label: string; detail: string; icon: 
 
 const NEXT_STEP: Record<PaymentMethodEnum, string> = {
   upi: 'Razorpay opens with UPI: enter your UPI ID or scan the QR code, then approve the payment in your app.',
-  card: 'Razorpay opens its secure card form: type your card number, expiry and CVV there — they never reach StockMotion.',
+  card: 'Razorpay opens its secure card form: type your card number, expiry and CVV there. They never reach StockMotion.',
   netbanking: 'Razorpay opens with your bank list: pick your bank and sign in on its page to approve.',
   wallet: 'Razorpay opens with the wallets: pick yours and approve the payment.',
 };

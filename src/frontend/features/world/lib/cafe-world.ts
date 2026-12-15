@@ -2,7 +2,7 @@ import { paths } from '@/frontend/config/paths';
 import { FormatMoney } from '@/frontend/utils/format';
 import type { WorldLayoutType, WorldObjectSpecType } from '../types';
 import { CafeScene } from './scenes/cafe-scene';
-import { Deliveries, NextDeliveryMinutes, NextDeliveryTag, OpenCount, OpenIn, OrdersTag, ZoneAlert, ZoneStats, ZoneTag } from './world-stats';
+import { Deliveries, NextDeliveryMinutes, NextDeliveryTag, OpenCount, OpenIn, OrdersTag, SalesStats, ZoneAlert, ZoneStats, ZoneTag } from './world-stats';
 
 const storage = (zone: string, label: string, short: string): WorldObjectSpecType => ({
   id: `zone-${zone}`,
@@ -53,7 +53,7 @@ export const CAFE_WORLD: WorldLayoutType = {
       },
       stats: (ctx) => [
         { label: 'Menu items', value: ctx.dashboard.kpis.madeItems },
-        { label: `Top seller: ${ctx.dashboard.topSellers[0]?.name ?? '—'}`, value: ctx.dashboard.topSellers[0]?.qty ?? 0, suffix: 'sold' },
+        { label: `Top seller: ${ctx.dashboard.topSellers[0]?.name ?? 'none yet'}`, value: ctx.dashboard.topSellers[0]?.qty ?? 0, suffix: 'sold' },
         { label: 'Preparing now', value: OpenCount(ctx, 'PREPARING') },
       ],
       link: { label: 'Open menu', to: paths.inventory },
@@ -64,11 +64,13 @@ export const CAFE_WORLD: WorldLayoutType = {
       short: 'Till',
       kind: 'Sales',
       icon: 'money',
-      tag: (ctx) => ({ text: `${FormatMoney(ctx.dashboard.kpis.revenueToday, ctx.currency)} today`, tone: 'good' }),
+      tag: (ctx) => {
+        const { revenueToday, closedToday } = ctx.dashboard.kpis;
+        return { text: revenueToday === null ? `${closedToday} served today` : `${FormatMoney(revenueToday, ctx.currency)} today`, tone: 'good' };
+      },
       stats: (ctx) => [
-        { label: 'Revenue today', value: ctx.dashboard.kpis.revenueToday, format: 'money' },
-        { label: 'Average ticket', value: ctx.dashboard.kpis.averageOrder, format: 'money' },
-        { label: 'Revenue this month', value: ctx.dashboard.kpis.revenueMonth, format: 'money' },
+        { label: 'Served today', value: ctx.dashboard.kpis.closedToday, tone: 'good' },
+        ...SalesStats(['Revenue today', ctx.dashboard.kpis.revenueToday], ['Average ticket', ctx.dashboard.kpis.averageOrder], ['Revenue this month', ctx.dashboard.kpis.revenueMonth]),
       ],
       link: { label: 'Open dashboard', to: paths.dashboard },
     },

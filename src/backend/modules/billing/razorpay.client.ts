@@ -43,7 +43,7 @@ const call = async <T>(schema: z.ZodType<T>, method: 'GET' | 'POST', path: strin
     });
   } catch (err) {
     logger.warn(`Razorpay ${method} ${path} failed`, err);
-    throw PaymentProviderError('Couldn’t reach Razorpay — please try again in a moment');
+    throw PaymentProviderError('Couldn’t reach Razorpay. Please try again in a moment');
   }
   const json: unknown = await res.json().catch(() => null);
   if (!res.ok) {

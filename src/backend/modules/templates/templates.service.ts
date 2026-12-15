@@ -1,5 +1,5 @@
 import { BadRequest } from '@/backend/common/errors';
-import type { BusinessTypeEnum, OrderStageType, TemplateResponseType } from '@/backend/types/template';
+import type { AppTabEnum, BusinessTypeEnum, OrderStageType, TemplateResponseType } from '@/backend/types/template';
 import { CAFE } from './definitions/cafe';
 import type { TemplateDefinitionType } from './definitions/definition-type';
 import { RETAIL } from './definitions/retail';
@@ -43,4 +43,9 @@ const RoleLabel = (template: TemplateResponseType, role: string): string => {
   return template.roles.find((r) => r.code === role)?.label ?? role;
 };
 
-export const templatesService = { Definition, Get, List, Locations, Stage, RoleLabel };
+const CanOpen = (template: TemplateResponseType, role: string, ...tabs: AppTabEnum[]): boolean => {
+  const own = template.roles.find((r) => r.code === role)?.tabs ?? [];
+  return tabs.some((t) => own.includes(t));
+};
+
+export const templatesService = { CanOpen, Definition, Get, List, Locations, Stage, RoleLabel };

@@ -189,7 +189,8 @@ const Checkout = async (account: AccountResponseType, choice: PlanChoiceInput): 
   const plan = PLANS[choice.plan];
   const amountMinor = TotalMinor(plan, choice.interval, choice.quantity);
   const mode = billingService.CheckoutMode();
-  if (mode === CheckoutModeTypeEnum.NONE) throw Unavailable('Payments aren’t set up on this server yet — add the Razorpay keys');
+  if (mode === CheckoutModeTypeEnum.NONE) throw Unavailable('Payments aren’t set up on this server yet. Add the Razorpay keys');
+  await billingService.AssertCanAddInventories(db, account.id);
   await billingService.AssertCoversOwned(db, account.id, choice.quantity);
   if (mode === CheckoutModeTypeEnum.MANUAL) {
     await db.transaction(async (tx) => {
@@ -236,7 +237,7 @@ const Checkout = async (account: AccountResponseType, choice: PlanChoiceInput): 
   return { ...common, mode: RazorpayModeTypeEnum.SUBSCRIPTIONS, subscriptionId: rz.id };
 };
 
-const NOT_VERIFIED = 'That payment couldn’t be verified — nothing was changed';
+const NOT_VERIFIED = 'That payment couldn’t be verified. Nothing was changed';
 
 /** Checkout finished in the browser: check Razorpay's signature and the payment itself, then apply it. */
 const VerifyCheckout = async (account: AccountResponseType, input: VerifyCheckoutInput): Promise<BillingResponseType> => {
@@ -271,7 +272,7 @@ const Cancel = async (account: AccountResponseType): Promise<BillingResponseType
   const s = await billingService.Ensure(db, account.id);
   if (s.provider === BillingProviderTypeEnum.TRIAL) throw BadRequest('There’s nothing to cancel during the free trial');
   if (s.provider === BillingProviderTypeEnum.RAZORPAY && !s.provider_subscription_id) {
-    throw BadRequest('This plan doesn’t renew by itself, so there’s nothing to cancel — it simply ends when the paid period does');
+    throw BadRequest('This plan doesn’t renew by itself, so there’s nothing to cancel. It simply ends when the paid period does');
   }
   if (s.provider_subscription_id) await razorpayClient.CancelSubscription(s.provider_subscription_id, true);
   await billingRepository.Update(db, s.id, {

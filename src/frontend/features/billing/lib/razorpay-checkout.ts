@@ -32,7 +32,7 @@ const loadScript = (): Promise<void> =>
     script.onerror = () => {
       loading = null;
       script.remove();
-      reject(new Error('Couldn’t load Razorpay Checkout — check your connection and try again'));
+      reject(new Error('Couldn’t load Razorpay Checkout. Check your connection and try again'));
     };
     document.head.appendChild(script);
   }));
@@ -56,7 +56,7 @@ const onlyMethod = (method: PaymentMethodEnum) => ({
  */
 export const OpenRazorpayCheckout = async (checkout: RazorpayCheckoutResponseType, payer: PayerType): Promise<RazorpayPaymentResponseType | null> => {
   await loadScript();
-  if (!window.Razorpay) throw new Error('Razorpay Checkout didn’t start — try again');
+  if (!window.Razorpay) throw new Error('Razorpay Checkout didn’t start. Try again');
   const Razorpay = window.Razorpay;
   return new Promise((resolve, reject) => {
     const checkoutForm = new Razorpay({

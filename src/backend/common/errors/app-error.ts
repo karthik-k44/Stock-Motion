@@ -18,7 +18,7 @@ export const Unauthorized = (message = 'Please sign in') => new AppError(401, 'U
 export const Forbidden = (message = 'You do not have access to this') => new AppError(403, 'FORBIDDEN', message);
 export const NotFound = (what: string, id: string) => new AppError(404, 'NOT_FOUND', `${what} ${id} was not found`);
 export const Conflict = (message: string, details?: unknown) => new AppError(409, 'CONFLICT', message, details);
-export const TooManyRequests = () => new AppError(429, 'RATE_LIMITED', 'Too many requests — slow down a little');
+export const TooManyRequests = () => new AppError(429, 'RATE_LIMITED', 'Too many requests. Slow down a little');
 /** The business's plan has ended (trial over, payment failed): it is read-only until someone subscribes. */
 export const SubscriptionRequired = (message: string) => new AppError(402, 'SUBSCRIPTION_REQUIRED', message);
 /** The plan doesn't include this, or this would go over one of its limits. */

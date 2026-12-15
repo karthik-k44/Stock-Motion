@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { Button } from '@/frontend/components/button';
 import { ErrorState, SkeletonRows } from '@/frontend/components/feedback';
 import { SegmentedControl } from '@/frontend/components/form';
@@ -106,7 +106,7 @@ const Chooser = ({ billing }: { billing: BillingResponseType }) => {
         {canTrial && (
           <p className="m-0 mt-3 text-[13px] leading-relaxed text-muted-foreground">
             Free trial: no payment now, all of Pro’s features for {Inventories(choice.quantity)}. When it ends, your plan is {plan.name} at{' '}
-            {FormatMoney(total, plan.currency)} / {PER[choice.interval]} — you pay only when you choose to.
+            {FormatMoney(total, plan.currency)} / {PER[choice.interval]}. You pay only when you choose to.
           </p>
         )}
       </section>
@@ -124,19 +124,24 @@ const Chooser = ({ billing }: { billing: BillingResponseType }) => {
 
 const PlansPage = () => {
   const billing = billingService.useGetBilling();
+  if (billing.data && !billing.data.canAddInventories) return <Navigate to={paths.home} replace />;
   const inApp = Boolean(billing.data?.usage.businesses);
   return (
     <FlowLayout
       step={0}
       title="Choose your plan"
-      lead="Priced per inventory, so you pay for exactly what you run. Pay monthly or yearly — or start with a free trial and decide later."
+      lead="Priced per inventory, so you pay for exactly what you run. Pay monthly or yearly, or start with a free trial and decide later."
       aside={
-        inApp && (
+        inApp ? (
           <UiButton asChild variant="ghost" size="sm" className="text-ink-2 hover:text-ink">
             <Link to={paths.billing}>
               <ArrowLeft aria-hidden />
               Back to billing
             </Link>
+          </UiButton>
+        ) : (
+          <UiButton asChild variant="ghost" size="sm" className="text-ink-2 hover:text-ink">
+            <Link to={paths.join}>Joining a team instead?</Link>
           </UiButton>
         )
       }

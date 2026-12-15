@@ -93,7 +93,7 @@ export const USE_CASES: UseCaseType[] = [
     alt: 'Photo: a lead showing new staff something on a tablet in front of stocked warehouse shelves.',
     points: [
       { title: 'Invites that come with a role', text: 'Send a one-time link with a role from your business type, such as picker, barista or technician.' },
-      { title: 'The right access for the job', text: 'Managers run the catalogue and settings, and everyone can work orders and stock.' },
+      { title: 'The right access for the job', text: 'Each role sees only the tabs its job needs. The dashboard, billing, team and settings stay with the owner.' },
       { title: 'Every change has a name on it', text: 'Counts, moves and adjustments are all written to the history with who made them and when.' },
     ],
     chips: { label: 'Roles you can give', items: ['Manager', 'Picker', 'Barista', 'Chef', 'Technician'] },
@@ -150,9 +150,9 @@ export const FAQS: FaqType[] = [
     a: 'Retail and e-commerce warehouses, cafés and restaurants, and trades or field-service teams. Each gets its own vocabulary, order flow, storage layout and live world.',
   },
   { q: 'Can I run more than one business?', a: 'Yes. One account can own or join several businesses and switch between them in a click. Each business keeps its own stock, team and settings.' },
-  { q: 'How do I bring my existing stock in?', a: 'Upload a CSV. You see a preview of every row — what will be created, updated or rejected and why — before anything is saved.' },
+  { q: 'How do I bring my existing stock in?', a: 'Upload a CSV. You see a preview of every row (what will be created, updated or rejected, and why) before anything is saved.' },
   { q: 'Does my team see changes live?', a: 'Yes. When someone picks an order, receives a delivery or adjusts stock, every open screen of that business updates straight away.' },
-  { q: 'What do my staff get access to?', a: 'Owners invite staff with a one-time link and a role from your business type — picker, barista, technician and so on. Managers run the catalogue and settings; everyone works orders and stock.' },
+  { q: 'What do my staff get access to?', a: 'Owners invite staff with a one-time link and a role from your business type, such as picker, barista, technician and so on. Each role sees only the tabs its job needs: a picker gets orders, products and locations. The dashboard, team, billing, invoices and settings are for owners only.' },
   { q: 'Do I need to install anything?', a: 'No. StockMotion runs in the browser on desktops, tablets and phones.' },
 ];
 
@@ -176,11 +176,11 @@ export type ScenarioType = { image: string; area: string; title: string; text: s
 
 export const SCENARIOS: ScenarioType[] = [
   { image: 'shortages', area: 'Stock alerts', title: 'Shortages caught before a sale is lost', text: 'Items that drop below their reorder point are flagged the moment it happens, and everything running low can be reordered in one go, grouped by supplier.', alt: 'Illustration: a warehouse aisle with an empty bin pinned in red and a notice that a reorder has been booked.' },
-  { image: 'dock', area: 'Deliveries', title: 'Every truck tracked to its dock door', text: 'Incoming deliveries line up at the dock doors in the order they are due — scheduled, in transit or arrived — so the team knows what is next.', alt: 'Illustration: a truck backed into door 1 while the next delivery is on the road, each labelled with its status.' },
+  { image: 'dock', area: 'Deliveries', title: 'Every truck tracked to its dock door', text: 'Incoming deliveries line up at the dock doors in the order they are due (scheduled, in transit or arrived), so the team knows what is next.', alt: 'Illustration: a truck backed into door 1 while the next delivery is on the road, each labelled with its status.' },
   { image: 'cafe', area: 'Cafés', title: 'Tickets and ingredients kept in step', text: 'Tickets move from the counter to served, and the ingredients their recipes use come off the fridge and pantry counts as they go.', alt: 'Illustration: a café counter preparing a ticket, a fridge flagged low on oat milk, and a served-ticket notice.' },
   { image: 'trades', area: 'Trades', title: 'Materials on the van, jobs on the map', text: 'The depot, every van and every job site sit on one map, and the materials used are logged against the job they went to.', alt: 'Illustration: a van parked at a job site under scaffolding, a second van on the road, and materials logged to the job.' },
   { image: 'picking', area: 'Orders', title: 'Pick, pack and ship without paper', text: 'Orders step through your own flow, from new to shipped, with stock reserved when it is picked and used when it leaves.', alt: 'Illustration: a packer at the bench with one order being picked and another packed and ready to ship.' },
-  { image: 'history', area: 'History', title: 'Every stock change — who and why', text: 'Every count, move and adjustment is written to the history with who made it and when — nothing changes without a trace.', alt: 'Illustration: a shelf count being updated beside a history panel listing each change, who made it and when.' },
+  { image: 'history', area: 'History', title: 'Every stock change, who and why', text: 'Every count, move and adjustment is written to the history with who made it and when. Nothing changes without a trace.', alt: 'Illustration: a shelf count being updated beside a history panel listing each change, who made it and when.' },
   { image: 'receiving', area: 'Receiving', title: 'Deliveries counted in, line by line', text: 'Deliveries are counted in line by line. Anything short or over is noted, and what arrived goes straight onto the shelf.', alt: 'Illustration: pallets counted in at the dock door from a delivery truck, with a delivery-received notice.' },
   { image: 'today', area: 'Dashboard', title: 'Today’s numbers at a glance', text: 'The dashboard sums up the day: orders and revenue, what is low or out, and the deliveries on their way.', alt: 'Illustration: a warehouse with an order shipping, beside a panel of today’s revenue, orders, low stock and arrivals.' },
 ];

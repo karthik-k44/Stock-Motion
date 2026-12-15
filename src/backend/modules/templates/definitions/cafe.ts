@@ -1,7 +1,8 @@
 import { DeliveryStatusTypeEnum } from '@/backend/types/delivery';
 import { OrderStatusTypeEnum } from '@/backend/types/order';
-import { BusinessTypeEnum } from '@/backend/types/template';
+import { AppTabEnum, BusinessTypeEnum } from '@/backend/types/template';
 import type { TemplateDefinitionType } from './definition-type';
+import { MANAGER_TABS, OWNER_TABS, StaffTabs } from './role-tabs';
 
 const SUPPLIER = {
   roaster: 'Ridgeline Roasters',
@@ -46,11 +47,11 @@ export const CAFE: TemplateDefinitionType = {
       { status: OrderStatusTypeEnum.SERVED, label: 'Served', action: 'Mark served', reserves: false, consumeLines: false, consumeOnEnter: true, requiresAllDone: false, closed: true },
     ],
     roles: [
-      { code: 'OWNER', label: 'Owner' },
-      { code: 'MANAGER', label: 'Manager' },
-      { code: 'BARISTA', label: 'Barista' },
-      { code: 'CHEF', label: 'Chef' },
-      { code: 'SERVER', label: 'Server' },
+      { code: 'OWNER', label: 'Owner', tabs: OWNER_TABS },
+      { code: 'MANAGER', label: 'Manager', tabs: MANAGER_TABS },
+      { code: 'BARISTA', label: 'Barista', tabs: StaffTabs(AppTabEnum.ORDERS, AppTabEnum.INVENTORY) },
+      { code: 'CHEF', label: 'Chef', tabs: StaffTabs(AppTabEnum.ORDERS, AppTabEnum.INVENTORY, AppTabEnum.LOCATIONS, AppTabEnum.DELIVERIES) },
+      { code: 'SERVER', label: 'Server', tabs: StaffTabs(AppTabEnum.ORDERS, AppTabEnum.CUSTOMERS) },
     ],
     categories: [
       { code: 'COFFEE', name: 'Coffee & tea' },

@@ -67,7 +67,7 @@ const Row = ({ useCase, flipped }: { useCase: UseCaseType; flipped: boolean }) =
 export const UseCaseSection = () => (
   <section id="use-cases" className="scroll-mt-28 py-20">
     <div className="mx-auto max-w-300 px-4 sm:px-6">
-      <SectionHeading eyebrow="Use cases" title="Built around the way your business already works." lead="Pick your kind of business and StockMotion speaks your language — from aisles and pick lists to recipes and job kits." />
+      <SectionHeading eyebrow="Use cases" title="Built around the way your business already works." lead="Pick your kind of business and StockMotion speaks your language, from aisles and pick lists to recipes and job kits." />
       <nav aria-label="Jump to a use case" className="mt-8 flex flex-wrap gap-2">
         {USE_CASES.map((u) => (
           <Link key={u.id} to={`/#${u.id}`} className={Cn(CHIP, 'h-9 px-4 text-sm no-underline transition-colors hover:border-primary-200 hover:bg-primary-50')}>

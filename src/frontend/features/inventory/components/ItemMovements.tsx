@@ -16,7 +16,7 @@ export const ItemMovements = ({ movements, unit }: { movements: MovementResponse
           <div className="movement-text">
             <p>
               <strong>{HumanizeMovement(m.type)}</strong>
-              {m.ref && <span className="mono"> · {m.ref}</span>} — {m.note}
+              {m.ref && <span className="mono"> · {m.ref}</span>} · {m.note}
             </p>
             <p className="muted small">
               {FormatDateTime(m.at)} · {m.actorName ?? 'Someone who left'} · balance {m.balance} {unit}

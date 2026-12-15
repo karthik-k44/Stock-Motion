@@ -4,8 +4,10 @@ import { VerifyAccessTokenClaims } from '@/backend/common/utils/jwt';
 import { logger } from '@/backend/config/logger';
 import { db } from '@/backend/db/client';
 import { businessesRepository } from '@/backend/modules/businesses/businesses.repository';
+import { templatesService } from '@/backend/modules/templates/templates.service';
 import type { ActivityResponseType } from '@/backend/types/activity';
 import type { DataChangedPayloadType, ResourceTypeEnum } from '@/backend/types/dashboard';
+import { AppTabEnum } from '@/backend/types/template';
 
 let io: Server | null = null;
 
@@ -16,6 +18,8 @@ export const SOCKET_PATH = '/api/socket.io';
 export const SESSION_EXPIRED_EVENT = 'session:expired';
 
 const room = (businessId: string) => `business:${businessId}`;
+/** Only roles with the activity tab are sent log entries. */
+const activityRoom = (businessId: string) => `${room(businessId)}:activity`;
 /** Every socket of one account, so access can be taken away from all of its tabs at once. */
 const accountRoom = (accountId: string) => `account:${accountId}`;
 
@@ -58,9 +62,11 @@ export const AttachRealtime = (server: HttpServer): Server => {
       if (Date.now() > joins.resetAt) joins = { count: 0, resetAt: Date.now() + JOIN_LIMIT.windowMs };
       if (++joins.count > JOIN_LIMIT.max) return reply(false);
       if (typeof businessId !== 'string') return reply(false);
-      if (!(await businessesRepository.FindMembership(db, businessId, socket.data.accountId))) return reply(false);
+      const membership = await businessesRepository.FindMembership(db, businessId, socket.data.accountId);
+      if (!membership) return reply(false);
       for (const joined of socket.rooms) if (joined.startsWith('business:')) await socket.leave(joined);
       await socket.join(room(businessId));
+      if (templatesService.CanOpen(templatesService.Get(membership.type), membership.role, AppTabEnum.ACTIVITY)) await socket.join(activityRoom(businessId));
       reply(true);
     });
   });
@@ -69,13 +75,18 @@ export const AttachRealtime = (server: HttpServer): Server => {
 
 export const BroadcastChange = (businessId: string, resources: ResourceTypeEnum[], activity: ActivityResponseType[] = []): void => {
   if (!io) return;
-  const payload: DataChangedPayloadType = { businessId, resources, activity };
-  io.to(room(businessId)).emit('data:changed', payload);
+  const send = (entries: ActivityResponseType[]): DataChangedPayloadType => ({ businessId, resources, activity: entries });
+  io.to(activityRoom(businessId)).emit('data:changed', send(activity));
+  io.to(room(businessId)).except(activityRoom(businessId)).emit('data:changed', send([]));
 };
 
 /** Stop an account's open tabs receiving a business's changes (they were removed, or left the team). */
 export const RevokeRealtimeAccess = (businessId: string, accountId: string): void => {
-  io?.in(accountRoom(accountId)).socketsLeave(room(businessId));
+  io?.in(accountRoom(accountId)).socketsLeave([room(businessId), activityRoom(businessId)]);
+};
+
+export const RevokeRealtimeActivity = (businessId: string, accountId: string): void => {
+  io?.in(accountRoom(accountId)).socketsLeave(activityRoom(businessId));
 };
 
 export const CloseRealtime = async (): Promise<void> => {

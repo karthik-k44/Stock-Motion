@@ -140,7 +140,7 @@
   to { background-position: -200% 0; }
 }
 
-.empty { display: grid; justify-items: center; gap: 6px; padding: 36px 16px; text-align: center; }
+.empty { display: grid; align-content: start; justify-items: center; gap: 6px; padding: 36px 16px; text-align: center; }
 .empty-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--surface-2); color: var(--ink-2); }
 .empty-title { font-weight: 650; }
 .empty-text { color: var(--muted); max-width: 46ch; }

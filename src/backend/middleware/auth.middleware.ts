@@ -11,7 +11,7 @@ export const RequireAuth = async (req: Request, _res: Response, next: NextFuncti
   try {
     accountId = VerifyAccessToken(header.slice('Bearer '.length));
   } catch {
-    return next(Unauthorized('Your session has expired — please sign in again'));
+    return next(Unauthorized('Your session has expired. Please sign in again'));
   }
   const account = await authService.FindAccount(accountId);
   if (!account) return next(Unauthorized('This account no longer exists'));

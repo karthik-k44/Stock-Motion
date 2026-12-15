@@ -45,10 +45,10 @@ export const OrderLines = ({ order, stock }: Props) => {
                     <span className="cell-sub mono">{l.sku}{l.kind === 'MADE' ? ` · ${labels.made.toLowerCase()}` : ''}</span>
                   </button>
                 </th>
-                <td className="mono">{l.location ?? '—'}</td>
+                <td className="mono">{l.location ?? 'Not set'}</td>
                 <td className="num">{FormatQty(l.qty, l.unit)}</td>
                 <td className={short ? 'num text-critical' : 'num'}>
-                  {before ? (l.kind === 'SERVICE' ? '—' : (item?.available ?? '—')) : done ? `✓ ${l.done}` : `${l.done} / ${l.qty}`}
+                  {before ? (l.kind === 'SERVICE' ? 'n/a' : (item?.available ?? 'n/a')) : done ? `✓ ${l.done}` : `${l.done} / ${l.qty}`}
                 </td>
                 <td className="num">{FormatMoney(l.qty * l.unitPrice, business.currency)}</td>
                 {working && (

@@ -108,7 +108,7 @@ const Reorder = async (scope: ScopeType, input: ReorderInput): Promise<DeliveryR
       .filter((i) => !input.supplierId || i.supplier_id === input.supplierId)
       .map((i) => ({ item: i, qty: Math.max(i.reorder_level * 2 - i.available - i.incoming, 0) }))
       .filter((x) => x.qty > 0);
-    if (!items.length) throw Conflict('Nothing needs reordering — every low item already has enough incoming');
+    if (!items.length) throw Conflict('Nothing needs reordering. Every low item already has enough incoming');
     const bySupplier = new Map<string, typeof items>();
     for (const x of items) bySupplier.set(x.item.supplier_id!, [...(bySupplier.get(x.item.supplier_id!) ?? []), x]);
 
@@ -165,7 +165,7 @@ const Receive = async (scope: ScopeType, number: string, input: ReceiveDeliveryI
     // Receiving more than was ordered creates stock out of nothing, so it takes a manager.
     const over = lineRows.filter((l) => (counted.get(l.sku) ?? l.expected) > l.expected);
     if (over.length && !IsManagementRole(scope.actor.role)) {
-      throw Forbidden(`Only a manager can receive more than expected — ${over.map((l) => l.sku).join(', ')} ${over.length === 1 ? 'was' : 'were'} counted over`);
+      throw Forbidden(`Only a manager can receive more than expected: ${over.map((l) => l.sku).join(', ')} ${over.length === 1 ? 'was' : 'were'} counted over`);
     }
     await itemsRepository.LockItemsByIds(tx, lineRows.map((l) => l.item_id));
     let total = 0;

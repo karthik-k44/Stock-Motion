@@ -1,4 +1,4 @@
-import { BillingIntervalTypeEnum, PlanCodeEnum, type BillingResponseType, type PlanChoiceType, type PurchasablePlanType } from '../types';
+import { BillingIntervalTypeEnum, BillingProviderTypeEnum, PlanCodeEnum, type BillingResponseType, type PlanChoiceType, type PurchasablePlanType } from '../types';
 
 const PLANS: readonly string[] = [PlanCodeEnum.STARTER, PlanCodeEnum.PRO];
 const INTERVALS: readonly string[] = Object.values(BillingIntervalTypeEnum);
@@ -26,6 +26,9 @@ export const InitialPlanChoice = (b: BillingResponseType): PlanChoiceType => {
     quantity: Math.min(b.maxInventories, Math.max(1, b.quantity, b.usage.businesses)),
   };
 };
+
+/** A new account that hasn't chosen a plan: the plan decides how many inventories it can set up, so it comes first. */
+export const NeedsPlan = (b: BillingResponseType): boolean => b.provider === BillingProviderTypeEnum.TRIAL && !b.planChosen && b.usage.businesses === 0;
 
 /** After choosing or paying: set up the inventories still to make, else straight into the app. */
 export const NextAfterPlan = (b: BillingResponseType, setUp: string, app: string): string =>

@@ -12,7 +12,7 @@ export const Billing = () => {
 
   return (
     <div className="page">
-      <PageHeader title="Billing" description="Priced per inventory: one plan covers every inventory you own. Change or stop it any time — your data always stays." />
+      <PageHeader title="Billing" description="Priced per inventory: one plan covers every inventory you own. Change or stop it any time. Your data always stays." />
       {billing.isPending ? (
         <SkeletonRows rows={3} height={140} label="Loading your plan" />
       ) : billing.isError ? (

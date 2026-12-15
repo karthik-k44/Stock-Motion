@@ -50,7 +50,7 @@ Services read those flags; they never hard-code a status such as `'PICKING'`. Th
 - Every operational table has `business_id`. Business routes are mounted at `/api/businesses/:businessId/…` behind `RequireAuth` + `RequireBusinessRole()`.
 - That middleware resolves `req.scope = { businessId, template, actor }`. Every service takes the `ScopeType` and every repository query filters by `business_id`.
 - Non-members get **404**, not 403, so business ids can't be probed.
-- Narrow a route further with `RequireRole(...MANAGEMENT_ROLES)` (owner / manager).
+- Narrow a route further with `RequireTab(AppTabEnum.ORDERS)` (roles that have that tab, set per role in `templates/definitions`) or `RequireRole(...MANAGEMENT_ROLES)` (owner / manager).
 - `BroadcastChange(businessId, resources, activity)` emits only to that business's socket room. Joining the room checks membership; every socket also sits in an `account:<id>` room, so `RevokeRealtimeAccess` cuts a removed member's open tabs off at once.
 - On the frontend, `session-state.ts` holds the current business id and `Biz.Get/Post/…` prefix it.
 - Switching business (`businessesService.SelectBusiness`) drops every business-scoped query.

@@ -132,7 +132,7 @@ const resolveComponents = async (tx: Queryable, scope: ScopeType, parentSku: str
     const row = rows.find((r) => r.sku === c.sku);
     if (!row) throw BadRequest(`Unknown component ${c.sku}`);
     if (row.sku === parentSku) throw BadRequest('An item cannot be made from itself');
-    if (row.kind !== ItemKindTypeEnum.STOCK) throw BadRequest(`${row.name} is not a stock item — components must be counted stock`);
+    if (row.kind !== ItemKindTypeEnum.STOCK) throw BadRequest(`${row.name} is not a stock item. Components must be counted stock`);
     return { componentId: row.id, qty: c.qty };
   });
 };
@@ -212,21 +212,21 @@ const Adjust = (scope: ScopeType, sku: string, input: AdjustStockInput): Promise
     const current = await view(tx, scope, sku);
     const onHand = item.on_hand;
     if (input.expectedOnHand !== undefined && input.expectedOnHand !== onHand) {
-      throw Conflict(`${item.name} changed to ${onHand} on hand since you started — check the count and try again`);
+      throw Conflict(`${item.name} changed to ${onHand} on hand since you started. Check the count and try again`);
     }
     const next =
       input.mode === AdjustModeTypeEnum.ADD ? onHand + input.qty : input.mode === AdjustModeTypeEnum.REMOVE ? onHand - input.qty : input.qty;
     if (next === onHand) throw BadRequest('That adjustment would not change the quantity');
-    if (next < 0) throw Conflict(`Only ${onHand} ${item.name} on hand — you can't remove ${input.qty}`);
+    if (next < 0) throw Conflict(`Only ${onHand} ${item.name} on hand, so you can't remove ${input.qty}`);
     if (next < current.reserved) {
-      throw Conflict(`${current.reserved} are reserved for open ${scope.template.labels.orders.toLowerCase()} — on hand can't go below that`);
+      throw Conflict(`${current.reserved} are reserved for open ${scope.template.labels.orders.toLowerCase()}, so on hand can't go below that`);
     }
     await itemsRepository.SetOnHand(tx, item.id, next);
     const reason = REASON_LABEL[input.reason];
     const delta = next - onHand;
     await RecordMovement(tx, scope, {
       itemId: item.id, type: MovementTypeEnum.ADJUSTMENT, delta, balance: next,
-      note: input.note ? `${reason} — ${input.note}` : reason,
+      note: input.note ? `${reason}: ${input.note}` : reason,
     });
     const message =
       input.mode === AdjustModeTypeEnum.SET

@@ -66,7 +66,7 @@ export const DeliveryDetail = ({ number }: { number: string }) => {
                     <span className="cell-strong">{l.name}</span>
                     <span className="cell-sub mono">{l.sku}</span>
                   </th>
-                  <td className="mono">{l.location ?? '—'}</td>
+                  <td className="mono">{l.location ?? 'Not set'}</td>
                   <td className="num">{FormatNumber(l.expected)} {l.unit}</td>
                   <td className={l.received !== l.expected ? 'num text-critical' : 'num'}>{FormatNumber(l.received ?? 0)} {l.unit}</td>
                 </tr>

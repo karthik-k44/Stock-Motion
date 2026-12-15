@@ -1,4 +1,4 @@
-import { LogOut, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { Avatar } from '@/frontend/components/avatar';
 import { Badge } from '@/frontend/components/badge';
 import { Select } from '@/frontend/components/form';
@@ -43,11 +43,11 @@ export const MemberRow = ({ member, you, canEditRole, canRemove, roles, onRole, 
             variant="ghost"
             size="icon"
             className="size-8 rounded-lg text-muted-foreground hover:bg-danger-bg hover:text-danger"
-            aria-label={you ? 'Leave this business' : `Remove ${member.name}`}
-            title={you ? 'Leave' : 'Remove'}
+            aria-label={`Remove ${member.name}`}
+            title="Remove"
             onClick={onRemove}
           >
-            {you ? <LogOut className="size-4" /> : <Trash2 className="size-4" />}
+            <Trash2 className="size-4" />
           </Button>
         )}
       </div>

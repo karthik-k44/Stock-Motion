@@ -3,6 +3,10 @@ import { StockStatusTypeEnum, type ItemResponseType } from '@/frontend/features/
 import { FormatTime, IsPast, RelativeTime } from '@/frontend/utils/format';
 import type { WorldContextType, WorldStatType, WorldTagType } from '../types';
 
+/** Sales figures, left out for roles that aren't sent them. */
+export const SalesStats = (...stats: [label: string, value: number | null][]): WorldStatType[] =>
+  stats.flatMap(([label, value]) => (value === null ? [] : [{ label, value, format: 'money' as const }]));
+
 export const ZoneItems = (ctx: WorldContextType, zone: string): ItemResponseType[] =>
   ctx.locations.filter((l) => l.zone === zone).flatMap((l) => l.items);
 

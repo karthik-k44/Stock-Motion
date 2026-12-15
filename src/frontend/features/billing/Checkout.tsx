@@ -10,6 +10,7 @@ import { authService } from '@/frontend/features/auth/services';
 import type { AccountResponseType } from '@/frontend/features/auth/types';
 import { SessionGate } from '@/frontend/features/shell/components/SessionGate';
 import { useDocumentTitle } from '@/frontend/hooks/use-document-title';
+import { Cn } from '@/frontend/lib/utils';
 import { FlowLayout } from './components/FlowLayout';
 import { OrderSummary } from './components/OrderSummary';
 import { IsPayableMethod, PaymentMethodPicker } from './components/PaymentMethodPicker';
@@ -28,18 +29,27 @@ const MobileDigits = (raw: string): string | null => {
 const Paid = ({ billing }: { billing: BillingResponseType }) => {
   const next = NextAfterPlan(billing, paths.onboarding, paths.dashboard);
   return (
-    <div className="mx-auto grid max-w-120 justify-items-center gap-3 rounded-2xl border border-line p-8 text-center">
+    <div className="mx-auto grid max-w-130 justify-items-center gap-3 rounded-2xl border border-line p-8 text-center">
       <CircleCheck className="size-14 text-success" strokeWidth={1.75} aria-hidden />
       <h2 className="m-0 text-2xl font-bold text-ink">Payment received</h2>
       <p className="m-0 text-[15px] leading-relaxed text-ink-2">
         You’re on {billing.plan.name} for {Inventories(billing.quantity)}
         {billing.currentPeriodEnd ? `, paid until ${LongDate(billing.currentPeriodEnd)}` : ''}. A receipt is on its way to your email from Razorpay.
       </p>
-      <UiButton asChild className="cta-gradient mt-3 h-11 px-6 text-[15px] font-semibold">
-        <Link to={next} replace>
-          {next === paths.onboarding ? 'Set up your inventories' : 'Go to your dashboard'}
-        </Link>
-      </UiButton>
+      <div className="mt-3 flex flex-wrap justify-center gap-3">
+        {next === paths.onboarding && (
+          <UiButton asChild className="cta-gradient h-11 px-6 text-[15px] font-semibold">
+            <Link to={paths.onboarding} replace>
+              Set up your inventories
+            </Link>
+          </UiButton>
+        )}
+        <UiButton asChild variant={next === paths.onboarding ? 'outline' : 'default'} className={Cn('h-11 px-6 text-[15px] font-semibold', next !== paths.onboarding && 'cta-gradient')}>
+          <Link to={paths.dashboard} replace>
+            Go to dashboard
+          </Link>
+        </UiButton>
+      </div>
     </div>
   );
 };
@@ -97,7 +107,7 @@ const PaymentForm = ({ billing, account, choice }: { billing: BillingResponseTyp
             <p className="note">
               {manual
                 ? 'Development mode: no Razorpay keys are set, so paying switches the plan at once, with no charge.'
-                : 'Test platform — no real money moves. Pay by Card with the test card 4100 2800 0000 1007, any future expiry and any CVV. If Razorpay asks to verify your mobile number for saved cards, skip it; on the test bank page, any 4–10 digit OTP succeeds.'}
+                : 'Test platform: no real money moves. Pay by Card with the test card 4100 2800 0000 1007, any future expiry and any CVV. If Razorpay asks to verify your mobile number for saved cards, skip it; on the test bank page, any 4 to 10 digit OTP succeeds.'}
             </p>
           )}
 
@@ -200,6 +210,7 @@ const CheckoutPage = () => {
   const body = () => {
     if (billing.isPending || !account) return <SkeletonRows rows={2} height={200} label="Loading your order" />;
     if (billing.isError) return <ErrorState message={billing.error.message} onRetry={() => billing.refetch()} />;
+    if (!billing.data.canAddInventories) return <Navigate to={paths.home} replace />;
     const choice = ParsePlanChoice(params, billing.data.maxInventories);
     if (!choice) return <Navigate to={paths.plans} replace />;
     return <PaymentForm billing={billing.data} account={account} choice={choice} />;

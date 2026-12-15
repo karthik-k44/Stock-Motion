@@ -1,7 +1,7 @@
 import { paths } from '@/frontend/config/paths';
 import type { WorldContextType, WorldLayoutType, WorldTagType } from '../types';
 import { TradesScene } from './scenes/trades-scene';
-import { Deliveries, NextDeliveryMinutes, NextDeliveryTag, OpenCount, ZoneAlert, ZoneStats, ZoneTag } from './world-stats';
+import { Deliveries, NextDeliveryMinutes, NextDeliveryTag, OpenCount, SalesStats, ZoneAlert, ZoneStats, ZoneTag } from './world-stats';
 
 /** A van carries its own stock (a storage zone) and is out on a job while jobs of `status` are open. */
 const vanTag = (ctx: WorldContextType, zone: string, status: string, doing: string): WorldTagType => {
@@ -51,8 +51,7 @@ export const TRADES_WORLD: WorldLayoutType = {
       },
       stats: (ctx) => [
         { label: 'Quotes waiting', value: OpenCount(ctx, 'QUOTED') },
-        { label: 'Revenue this month', value: ctx.dashboard.kpis.revenueMonth, format: 'money' },
-        { label: 'Average job', value: ctx.dashboard.kpis.averageOrder, format: 'money' },
+        ...SalesStats(['Revenue this month', ctx.dashboard.kpis.revenueMonth], ['Average job', ctx.dashboard.kpis.averageOrder]),
         { label: 'Clients', value: ctx.dashboard.kpis.customers },
       ],
       link: { label: 'Open jobs', to: paths.orders },
@@ -101,7 +100,7 @@ export const TRADES_WORLD: WorldLayoutType = {
         { label: 'Booked', value: OpenCount(ctx, 'SCHEDULED') },
         { label: 'In progress', value: OpenCount(ctx, 'IN_PROGRESS') },
         { label: 'Done today', value: ctx.dashboard.kpis.closedToday, tone: 'good' },
-        { label: 'Revenue today', value: ctx.dashboard.kpis.revenueToday, format: 'money' },
+        ...SalesStats(['Revenue today', ctx.dashboard.kpis.revenueToday]),
       ],
       link: { label: 'Open jobs', to: paths.orders },
     },

@@ -1,6 +1,7 @@
 export const paths = {
   login: '/login',
   signup: '/signup',
+  join: '/join',
   invite: (token: string) => `/invite/${token}`,
   onboarding: '/onboarding',
   /** Choosing a plan and how many inventories: right after signing up, or to change plan later */

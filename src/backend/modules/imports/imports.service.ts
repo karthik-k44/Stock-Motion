@@ -109,7 +109,7 @@ const Preview = async (scope: ScopeType, input: ImportItemsInput): Promise<Impor
 const Commit = async (scope: ScopeType, input: ImportItemsInput): Promise<ImportResultResponseType> => {
   const { result, activity } = await db.transaction(async (tx) => {
     const { rows, preview } = await analyse(tx, scope, input.csv);
-    if (preview.errorCount) throw BadRequest(`${preview.errorCount} row${preview.errorCount === 1 ? ' has' : 's have'} errors — fix them and try again`, preview);
+    if (preview.errorCount) throw BadRequest(`${preview.errorCount} row${preview.errorCount === 1 ? ' has' : 's have'} errors. Fix them and try again`, preview);
 
     for (const name of preview.newCategories) {
       await categoriesRepository.Insert(tx, scope.businessId, { code: categoryCode(name) || 'OTHER', name });
@@ -153,7 +153,7 @@ const Commit = async (scope: ScopeType, input: ImportItemsInput): Promise<Import
       if (d.location && d.location !== r.existing.location) await itemsRepository.SetLocation(tx, r.existing.id, d.location);
       if (d.onHand !== undefined && d.onHand !== r.existing.on_hand) {
         if (d.onHand < r.existing.reserved) {
-          throw BadRequest(`Line ${r.line}: ${d.sku} has ${r.existing.reserved} reserved — on hand can't be set to ${d.onHand}`);
+          throw BadRequest(`Line ${r.line}: ${d.sku} has ${r.existing.reserved} reserved, so on hand can't be set to ${d.onHand}`);
         }
         await itemsRepository.SetOnHand(tx, r.existing.id, d.onHand);
         await RecordMovement(tx, scope, {

@@ -69,7 +69,7 @@ const Update = async (scope: ScopeType, id: string, input: SupplierInput): Promi
 
 const Delete = async (scope: ScopeType, id: string): Promise<void> => {
   const current = await Get(scope, id);
-  if (current.openDeliveries) throw Conflict(`${current.name} has ${current.openDeliveries} open deliveries — receive them first`);
+  if (current.openDeliveries) throw Conflict(`${current.name} has ${current.openDeliveries} open deliveries. Receive them first`);
   await suppliersRepository.Delete(db, id);
   BroadcastChange(scope.businessId, [ResourceTypeEnum.SUPPLIERS, ResourceTypeEnum.ITEMS]);
 };

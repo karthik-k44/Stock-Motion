@@ -14,7 +14,7 @@ export const Features = () => {
         eyebrow="Features"
         title="Everything moving, nothing out of sight."
         accent={['moving', 'sight']}
-        lead="One place for what you stock, what you sell and what is on its way — kept current for everyone, all the time."
+        lead="One place for what you stock, what you sell and what is on its way, kept current for everyone, all the time."
         art={FEATURES_ART}
       />
       <FeatureGrid />

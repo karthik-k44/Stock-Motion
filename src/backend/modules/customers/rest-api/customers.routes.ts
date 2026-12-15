@@ -1,13 +1,16 @@
 import { Router } from 'express';
-import { RequireRole } from '@/backend/modules/businesses/rest-api/businesses.middleware';
+import { RequireRole, RequireTab } from '@/backend/modules/businesses/rest-api/businesses.middleware';
 import { MANAGEMENT_ROLES } from '@/backend/types/business';
+import { AppTabEnum } from '@/backend/types/template';
 import { customersController } from './customers.controller';
 
 export const customersRoutes = Router();
 
-customersRoutes.get('/', customersController.List);
-customersRoutes.get('/:id', customersController.Get);
-// Any team member can add a customer at the counter; managers maintain the list.
-customersRoutes.post('/', customersController.Create);
-customersRoutes.put('/:id', customersController.Update);
+const customersTab = RequireTab(AppTabEnum.CUSTOMERS);
+
+// New orders choose from this list.
+customersRoutes.get('/', RequireTab(AppTabEnum.CUSTOMERS, AppTabEnum.ORDERS), customersController.List);
+customersRoutes.get('/:id', customersTab, customersController.Get);
+customersRoutes.post('/', customersTab, customersController.Create);
+customersRoutes.put('/:id', customersTab, customersController.Update);
 customersRoutes.delete('/:id', RequireRole(...MANAGEMENT_ROLES), customersController.Delete);

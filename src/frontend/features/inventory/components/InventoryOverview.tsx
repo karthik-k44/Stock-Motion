@@ -3,7 +3,9 @@ import { Badge } from '@/frontend/components/badge';
 import { HeroCard, StatCard } from '@/frontend/components/card';
 import { Skeleton } from '@/frontend/components/feedback';
 import { paths } from '@/frontend/config/paths';
+import { useCanOpen } from '@/frontend/features/businesses/lib/role-tabs';
 import { businessesService } from '@/frontend/features/businesses/services';
+import { AppTabEnum } from '@/frontend/features/businesses/types';
 import { dashboardService } from '@/frontend/features/dashboard/services';
 import { PercentChange } from '@/frontend/utils/chart';
 import { FormatMoney, FormatNumber } from '@/frontend/utils/format';
@@ -20,9 +22,10 @@ const WEEK = 7;
 /** The whole stockroom at a glance. It always counts everything stocked, whatever the table below is filtered to. */
 export const InventoryOverview = ({ onReview }: Props) => {
   const navigate = useNavigate();
+  const canOpen = useCanOpen();
   const business = businessesService.useBusiness();
   const { labels } = business.template;
-  const { data: dashboard } = dashboardService.useGetDashboard();
+  const { data: dashboard } = dashboardService.useGetSummary();
   const { data: items } = inventoryService.useGetItems({ kind: ItemKindTypeEnum.STOCK });
   const { data: categories } = categoriesService.useGetCategories();
 
@@ -71,7 +74,7 @@ export const InventoryOverview = ({ onReview }: Props) => {
         value={kpis.incomingDeliveries}
         hint={`${FormatNumber(kpis.incomingUnits)} units on the way`}
         icon="truck"
-        onClick={() => navigate(paths.deliveries)}
+        onClick={canOpen(AppTabEnum.DELIVERIES) ? () => navigate(paths.deliveries) : undefined}
       />
       <StockValueChart rows={byCategory} className="overview-wide" />
       <RestockCard items={items} onReview={onReview} className="overview-side" />

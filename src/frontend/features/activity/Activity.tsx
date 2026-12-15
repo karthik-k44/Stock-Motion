@@ -31,7 +31,7 @@ export const Activity = () => {
 
   return (
     <div className="page">
-      <PageHeader title="Activity history" description="Everything that happened in this business, who did it and when — deliveries, counts, reservations, stock used and team changes." />
+      <PageHeader title="Activity history" description="Everything that happened in this business, who did it and when: deliveries, counts, reservations, stock used and team changes." />
       <Card flush>
         <div className="filters">
           <SearchInput label="Search activity" placeholder="Search messages, SKUs, numbers…" value={search} onChange={setSearch} busy={page.isFetching && !page.isPending} />

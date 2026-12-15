@@ -141,7 +141,7 @@ const consume = async (tx: Queryable, scope: ScopeType, order: LoadedOrderType, 
   const locked = await itemsRepository.LockItemsByIds(tx, [...needs.keys()]);
   for (const item of locked) {
     const { needed } = needs.get(item.id)!;
-    if (item.on_hand < needed) throw Conflict(`Only ${item.on_hand} × ${item.name} on hand — ${order.row.number} needs ${needed}`);
+    if (item.on_hand < needed) throw Conflict(`Only ${item.on_hand} × ${item.name} on hand, but ${order.row.number} needs ${needed}`);
   }
   for (const item of locked) {
     const { needed } = needs.get(item.id)!;
@@ -247,7 +247,7 @@ const SetLines = (scope: ScopeType, number: string, input: SetLinesInput): Promi
     const order = await find(tx, scope, number, true);
     assertOpen(scope, order);
     if (order.row.reserves || order.lines.some((l) => l.done > 0)) {
-      throw Conflict(`${number} is already ${statusLabel(scope, order.row.status).toLowerCase()} — its lines are locked`);
+      throw Conflict(`${number} is already ${statusLabel(scope, order.row.status).toLowerCase()}, so its lines are locked`);
     }
     await ordersRepository.DeleteLines(tx, order.row.id);
     await insertLines(tx, scope, order.row.id, input.lines);
@@ -267,11 +267,11 @@ const Advance = (scope: ScopeType, number: string, input: AdvanceOrderInput): Pr
     const flow = scope.template.orderFlow;
     const next = flow[flow.findIndex((s) => s.status === order.row.status) + 1];
     if (!next || next.status !== input.to) {
-      throw Conflict(`${number} is ${statusLabel(scope, order.row.status)} — it can't move to ${statusLabel(scope, input.to)}`);
+      throw Conflict(`${number} is ${statusLabel(scope, order.row.status)}, so it can't move to ${statusLabel(scope, input.to)}`);
     }
     const open = order.lines.filter((l) => l.kind !== ItemKindTypeEnum.SERVICE && l.done < l.qty);
     if (next.requiresAllDone && open.length) {
-      throw Conflict(`${scope.template.labels.consume} every line before ${next.action?.toLowerCase() ?? next.label} — ${open.length} still open`);
+      throw Conflict(`${scope.template.labels.consume} every line before ${next.action?.toLowerCase() ?? next.label} (${open.length} still open)`);
     }
     let skus = order.lines.map((l) => l.sku);
     if (next.reserves && !order.row.reserves) await assertAvailable(tx, order);
@@ -302,7 +302,7 @@ const Consume = (scope: ScopeType, number: string, input: ConsumeInput): Promise
     const stage = stageOf(scope, order.row.status);
     if (!stage?.consumeLines) {
       const allowed = scope.template.orderFlow.filter((s) => s.consumeLines).map((s) => s.label.toLowerCase()).join(' or ');
-      throw Conflict(`${number} is ${statusLabel(scope, order.row.status).toLowerCase()} — lines can only be ${scope.template.labels.consumed.toLowerCase()} while ${allowed}`);
+      throw Conflict(`${number} is ${statusLabel(scope, order.row.status).toLowerCase()}. Lines can only be ${scope.template.labels.consumed.toLowerCase()} while ${allowed}`);
     }
     const targets = input.sku ? order.lines.filter((l) => l.sku === input.sku) : order.lines.filter((l) => l.done < l.qty);
     if (input.sku && !targets.length) throw NotFound(`Line on ${number} for`, input.sku);

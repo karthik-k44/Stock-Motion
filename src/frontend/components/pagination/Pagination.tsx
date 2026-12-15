@@ -45,7 +45,7 @@ export const Pagination = ({ pagination, total, noun = 'rows', compact, classNam
     >
       <p className="m-0 tabular-nums" role="status" aria-live="polite">
         <span className="font-semibold text-ink">
-          {FormatNumber(from)}–{FormatNumber(to)}
+          {FormatNumber(from)} to {FormatNumber(to)}
         </span>{' '}
         of {FormatNumber(total)} {noun}
       </p>

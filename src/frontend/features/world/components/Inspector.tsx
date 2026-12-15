@@ -2,6 +2,8 @@ import { Link } from 'react-router';
 import { Icon } from '@/frontend/components/icon';
 import { ProgressBar } from '@/frontend/components/progress';
 import { Text } from '@/frontend/components/text';
+import { TabOfPath } from '@/frontend/config/navigation';
+import { useCanOpen } from '@/frontend/features/businesses/lib/role-tabs';
 import { useItemDrawer } from '@/frontend/hooks/use-item-drawer';
 import { Cn } from '@/frontend/lib/utils';
 import { TONE_CLASSES } from '../lib/tones';
@@ -20,6 +22,7 @@ const ACTION = 'inline-flex min-h-10 flex-1 items-center justify-center gap-2 ro
 
 const Action = ({ action }: { action: WorldActionType }) => {
   const drawer = useItemDrawer();
+  const canOpen = useCanOpen();
   const look = action.primary
     ? Cn(ACTION, 'border border-primary bg-primary text-primary-foreground hover:bg-primary-600')
     : Cn(ACTION, 'border border-line-strong bg-surface text-ink hover:bg-sunken');
@@ -30,6 +33,8 @@ const Action = ({ action }: { action: WorldActionType }) => {
       </button>
     );
   }
+  const tab = TabOfPath(action.to);
+  if (tab && !canOpen(tab)) return null;
   return (
     <Link className={look} to={action.to}>
       {action.label}

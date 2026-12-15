@@ -54,6 +54,15 @@ export type DashboardResponseType = {
   recentActivity: ActivityResponseType[];
 };
 
+type SalesKpiType = 'revenueToday' | 'revenueMonth' | 'averageOrder';
+
+/** Live counts for every role; sales figures are null for roles without the dashboard. */
+export type SummaryResponseType = Pick<DashboardResponseType, 'generatedAt' | 'ordersByStatus' | 'zones'> & {
+  kpis: Omit<DashboardResponseType['kpis'], SalesKpiType> & Record<SalesKpiType, number | null>;
+  trends: Pick<DashboardResponseType['trends'], 'stockValue'>;
+  topSellers: { sku: string; name: string; qty: number }[];
+};
+
 export const ResourceTypeEnum = {
   ITEMS: 'items',
   ORDERS: 'orders',

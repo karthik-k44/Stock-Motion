@@ -2,7 +2,7 @@ import { paths } from '@/frontend/config/paths';
 import type { WorldLayoutType, WorldObjectSpecType } from '../types';
 import { DockDoors, INBOUND_DOORS, PackedOrders } from './scenes/scene-data';
 import { RetailScene } from './scenes/retail-scene';
-import { DeliveryTag, Deliveries, NextDeliveryMinutes, OpenCount, OpenIn, OrdersTag, ZoneAlert, ZoneStats, ZoneTag } from './world-stats';
+import { DeliveryTag, Deliveries, NextDeliveryMinutes, OpenCount, OpenIn, OrdersTag, SalesStats, ZoneAlert, ZoneStats, ZoneTag } from './world-stats';
 
 const rack = (zone: string): WorldObjectSpecType => ({
   id: `rack-${zone}`,
@@ -62,8 +62,7 @@ export const RETAIL_WORLD: WorldLayoutType = {
       stats: (ctx) => [
         { label: 'Packed, ready to ship', value: OpenCount(ctx, 'PACKED') },
         { label: 'Shipped today', value: ctx.dashboard.kpis.closedToday, tone: 'good' },
-        { label: 'Revenue today', value: ctx.dashboard.kpis.revenueToday, format: 'money' },
-        { label: 'Average order', value: ctx.dashboard.kpis.averageOrder, format: 'money' },
+        ...SalesStats(['Revenue today', ctx.dashboard.kpis.revenueToday], ['Average order', ctx.dashboard.kpis.averageOrder]),
       ],
       link: { label: 'Open sales orders', to: paths.orders },
     },

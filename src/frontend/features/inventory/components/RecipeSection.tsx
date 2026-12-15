@@ -34,7 +34,7 @@ export const RecipeSection = ({ item, canEdit, onOpen }: { item: ItemDetailRespo
           ))}
         </ul>
       ) : (
-        <p className="muted small">No components yet — it can’t be made until it has some.</p>
+        <p className="muted small">No components yet. It can’t be made until it has some.</p>
       )}
       {canEdit && (
         <Button size="sm" icon="edit" onClick={() => setDraft(item.components.map((c) => ({ sku: c.sku, qty: c.qty })))}>

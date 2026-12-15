@@ -23,7 +23,7 @@ export const Locations = () => {
     <div className="page">
       <PageHeader
         title={template.labels.locations}
-        description={`Where everything is kept — the same ${template.labels.locations.toLowerCase()} as the live 3D world. Select an item to see it.`}
+        description={`Where everything is kept: the same ${template.labels.locations.toLowerCase()} as the live 3D world. Select an item to see it.`}
         actions={
           <label className="check">
             <input type="checkbox" checked={issuesOnly} onChange={(e) => setIssuesOnly(e.target.checked)} />

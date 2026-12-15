@@ -28,9 +28,9 @@ export const ToApiError = (err: unknown): ApiError => {
     const body = err.response?.data;
     if (body?.error) return new ApiError(err.response?.status ?? 0, body.error.code, body.error.message, body.error.details);
     if (err.code === 'ECONNABORTED' || err.code === 'ETIMEDOUT') {
-      return new ApiError(0, 'TIMEOUT', 'The server is taking too long to answer — please try again in a moment');
+      return new ApiError(0, 'TIMEOUT', 'The server is taking too long to answer. Please try again in a moment');
     }
-    if (!err.response) return new ApiError(0, 'NETWORK', 'Can’t reach the server — check your connection and try again');
+    if (!err.response) return new ApiError(0, 'NETWORK', 'Can’t reach the server. Check your connection and try again');
     return new ApiError(err.response.status, 'HTTP_ERROR', `Request failed (${err.response.status})`);
   }
   return new ApiError(0, 'UNKNOWN', err instanceof Error ? err.message : 'Something went wrong');

@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router';
 import { Button } from '@/frontend/components/button';
 import { paths } from '@/frontend/config/paths';
-import type { StorageZoneType } from '@/frontend/features/businesses/types';
+import { useCanOpen } from '@/frontend/features/businesses/lib/role-tabs';
+import { AppTabEnum, type StorageZoneType } from '@/frontend/features/businesses/types';
 import { useItemDrawer } from '@/frontend/hooks/use-item-drawer';
 import type { LocationResponseType } from '../types';
 import { LocationCell } from './LocationCell';
@@ -11,6 +12,7 @@ type Props = { zone: StorageZoneType; locations: LocationResponseType[]; issuesO
 /** A zone as it looks from the front: top level first, bins left to right. Extra locations follow. */
 export const ZoneGrid = ({ zone, locations, issuesOnly }: Props) => {
   const navigate = useNavigate();
+  const canOpen = useCanOpen();
   const drawer = useItemDrawer();
   const filled = locations.filter((l) => l.items.length).length;
   const items = locations.reduce((s, l) => s + l.items.length, 0);
@@ -29,7 +31,7 @@ export const ZoneGrid = ({ zone, locations, issuesOnly }: Props) => {
           <h2 id={`zone-${zone.code}`} className="card-title">{zone.name}</h2>
           <p className="card-subtitle">{filled} of {locations.length} used · {items} item{items === 1 ? '' : 's'}</p>
         </div>
-        {first && <Button size="sm" icon="locate" onClick={() => navigate(paths.locateItem(first.sku))}>View in world</Button>}
+        {first && canOpen(AppTabEnum.WORLD) && <Button size="sm" icon="locate" onClick={() => navigate(paths.locateItem(first.sku))}>View in world</Button>}
       </header>
       <div className="aisle-grid" role="grid" aria-label={`${zone.name} layout`}>
         {rows.map((level) => (

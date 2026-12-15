@@ -22,16 +22,27 @@ export const BuildKpis = (ctx: WorldContextType): WorldKpiType[] => {
   const short = kpis.lowStock + kpis.outOfStock;
 
   return [
-    {
-      key: 'revenue',
-      label: 'Revenue today',
-      value: kpis.revenueToday,
-      format: 'money',
-      icon: 'money',
-      tone: 'good',
-      chip: kpis.closedToday ? { text: `${kpis.closedToday} ${(closedStage?.label ?? 'closed').toLowerCase()}`, tone: 'good' } : null,
-      sub: `${FormatMoney(kpis.revenueMonth, ctx.currency)} this month`,
-    },
+    kpis.revenueToday === null
+      ? {
+          key: 'closed',
+          label: `${closedStage?.label ?? 'Closed'} today`,
+          value: kpis.closedToday,
+          format: 'number',
+          icon: 'package',
+          tone: 'good',
+          chip: null,
+          sub: `${kpis.ordersToday} new today`,
+        }
+      : {
+          key: 'revenue',
+          label: 'Revenue today',
+          value: kpis.revenueToday,
+          format: 'money',
+          icon: 'money',
+          tone: 'good',
+          chip: kpis.closedToday ? { text: `${kpis.closedToday} ${(closedStage?.label ?? 'closed').toLowerCase()}`, tone: 'good' } : null,
+          sub: `${FormatMoney(kpis.revenueMonth ?? 0, ctx.currency)} this month`,
+        },
     {
       key: 'orders',
       label: `Open ${labels.orders.toLowerCase()}`,
