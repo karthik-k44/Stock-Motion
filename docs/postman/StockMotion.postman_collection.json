@@ -2092,6 +2092,56 @@
             "description": "Owners and managers only."
           },
           "response": []
+        },
+        {
+          "name": "Create supplier for items",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "if (pm.response.code < 300) {",
+                  "  const body = pm.response.json();",
+                  "  pm.collectionVariables.set('supplierId', body.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Box Works\",\n  \"contact\": \"Asha Rao\",\n  \"email\": \"orders@example.com\",\n  \"phone\": \"+91 98765 43210\",\n  \"leadDays\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/businesses/{{businessId}}/suppliers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "businesses",
+                "{{businessId}}",
+                "suppliers"
+              ]
+            },
+            "description": "Owners and managers only. Stays in place, so the sample items have a supplier to reorder from."
+          },
+          "response": []
         }
       ]
     },
@@ -2397,7 +2447,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"sku\": \"BOX-001\",\n  \"name\": \"Gift box\",\n  \"category\": \"HOME_KITCHEN\",\n  \"unit\": \"pcs\",\n  \"kind\": \"STOCK\",\n  \"onHand\": 2,\n  \"reorderLevel\": 20,\n  \"cost\": 15,\n  \"price\": 49,\n  \"location\": null,\n  \"supplierId\": null\n}",
+                  "raw": "{\n  \"sku\": \"BOX-001\",\n  \"name\": \"Gift box\",\n  \"category\": \"HOME_KITCHEN\",\n  \"unit\": \"pcs\",\n  \"kind\": \"STOCK\",\n  \"onHand\": 2,\n  \"reorderLevel\": 20,\n  \"cost\": 15,\n  \"price\": 49,\n  \"location\": null,\n  \"supplierId\": \"{{supplierId}}\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -2873,7 +2923,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                  "pm.test('Status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));"
                 ]
               }
             }
@@ -3788,7 +3838,7 @@
                 "reorder"
               ]
             },
-            "description": "Owners and managers only. Books deliveries for items at or below their reorder level, optionally from one supplier."
+            "description": "Owners and managers only. Books deliveries for items at or below their reorder level, optionally from one supplier. Only items that have a supplier are ordered. Answers 409 when nothing needs reordering."
           },
           "response": []
         }

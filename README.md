@@ -89,7 +89,7 @@ Sessions use a short-lived access token held in memory, plus a rotating, httpOnl
 
 ## Roles and tabs
 
-**Postman:** import `docs/postman/StockMotion.postman_collection.json` for every API request, in folders by area. Start with Auth > Register; the token and ids are saved for the requests after it. `npm test` runs the whole collection and fails if a route is missing from it.
+**API documentation:** [docs/API.md](docs/API.md) lists every request. To try them, import the [Postman collection](docs/postman/StockMotion.postman_collection.json) and start with Auth > Register.
 
 Each role opens only its own tabs, listed most important first. Staff start on the first one; an address outside their tabs sends them back to it.
 
