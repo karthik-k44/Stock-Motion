@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { Button } from '@/frontend/components/button';
 import { EmptyState, ErrorState, SkeletonRows } from '@/frontend/components/feedback';
 import { SegmentedControl } from '@/frontend/components/form';
 import { PageHeader } from '@/frontend/components/layout';
-import { Pagination } from '@/frontend/components/pagination';
-import { ScrollBox } from '@/frontend/components/scroll';
+import { TablePagination } from '@/frontend/components/pagination';
+import { Button } from '@/frontend/components/ui/button';
+import { Card } from '@/frontend/components/ui/card';
+import { ScrollArea } from '@/frontend/components/ui/scroll-area';
 import { businessesService } from '@/frontend/features/businesses/services';
 import { IsManagementRole } from '@/frontend/features/businesses/types';
 import { useDebouncedValue } from '@/frontend/hooks/use-debounced-value';
@@ -96,8 +97,8 @@ export const Inventory = () => {
         actions={
           manager && (
             <>
-              <Button icon="upload" onClick={() => setDialog('import')}>Import CSV</Button>
-              <Button variant="primary" icon="plus" onClick={() => setDialog('new')}>Add {KindLabel(labels, kind).toLowerCase()}</Button>
+              <Button variant="outline" icon="upload" onClick={() => setDialog('import')}>Import CSV</Button>
+              <Button icon="plus" onClick={() => setDialog('new')}>Add {KindLabel(labels, kind).toLowerCase()}</Button>
             </>
           )
         }
@@ -115,7 +116,7 @@ export const Inventory = () => {
       {view === PageViewEnum.DASHBOARD ? (
         <InventoryOverview onReview={(status) => review({ status })} />
       ) : (
-        <section className="card card-flush page-fit-body flex flex-col" aria-label={`${labels.item} table`}>
+        <Card role="region" className="gap-0 overflow-hidden p-0 page-fit-body" aria-label={`${labels.item} table`}>
           <div className="table-head flex-none pt-3">
             <SegmentedControl label="What to show" tabs value={kind} options={KindOptions(labels)} onChange={(k) => (setKind(k), setFilters(EMPTY))} />
             <InventoryFilters
@@ -130,10 +131,10 @@ export const Inventory = () => {
           {data && data.total > 0 ? (
             <>
               <InventoryTable kind={kind} items={data.rows} selectedSku={drawer.sku} onSelect={drawer.open} />
-              <Pagination pagination={pagination} total={data.total} noun={noun} className="flex-none" />
+              <TablePagination pagination={pagination} total={data.total} noun={noun} className="flex-none" />
             </>
           ) : (
-            <ScrollBox className="flex-1">
+            <ScrollArea className="flex-1">
               {isPending ? (
                 <SkeletonRows rows={8} label="Loading items" />
               ) : isError ? (
@@ -144,18 +145,18 @@ export const Inventory = () => {
                   title={filtered ? 'Nothing matches these filters' : `No ${noun} yet`}
                   action={
                     filtered ? (
-                      <Button size="sm" onClick={() => setFilters(EMPTY)}>Clear filters</Button>
+                      <Button variant="outline" size="sm" onClick={() => setFilters(EMPTY)}>Clear filters</Button>
                     ) : (
-                      manager && <Button size="sm" variant="primary" icon="plus" onClick={() => setDialog('new')}>Add the first one</Button>
+                      manager && <Button size="sm" icon="plus" onClick={() => setDialog('new')}>Add the first one</Button>
                     )
                   }
                 >
                   {filtered ? 'Try a different name or SKU, or widen the filters.' : kind === ItemKindTypeEnum.STOCK ? 'Add items one by one, or import your spreadsheet as CSV.' : undefined}
                 </EmptyState>
               )}
-            </ScrollBox>
+            </ScrollArea>
           )}
-        </section>
+        </Card>
       )}
       {dialog === 'new' && <ItemFormModal kind={kind} onClose={() => setDialog(null)} onSaved={(sku) => (setDialog(null), drawer.open(sku))} />}
       {dialog === 'import' && <ImportModal onClose={() => setDialog(null)} />}

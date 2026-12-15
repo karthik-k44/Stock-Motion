@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { Icon } from '@/frontend/components/icon';
+import { Button } from '@/frontend/components/ui/button';
 import { paths } from '@/frontend/config/paths';
 import { useItemDrawer } from '@/frontend/hooks/use-item-drawer';
 import { FormatDateTime, RelativeTime } from '@/frontend/utils/format';
@@ -15,7 +16,7 @@ export const ActivityItem = ({ entry, compact }: { entry: ActivityResponseType; 
     ) : ref && entry.refType === 'DELIVERY' ? (
       <Link className="link mono" to={paths.delivery(ref)}>{ref}</Link>
     ) : ref && entry.refType === 'ITEM' ? (
-      <button type="button" className="link mono" onClick={() => drawer.open(ref)}>{ref}</button>
+      <Button variant="link" size="inline" className="mono" onClick={() => drawer.open(ref)}>{ref}</Button>
     ) : ref && entry.refType === 'CUSTOMER' ? (
       <Link className="link" to={paths.customer(ref)}>view</Link>
     ) : null;

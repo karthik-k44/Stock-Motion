@@ -1,4 +1,6 @@
 import { Icon } from '@/frontend/components/icon';
+import { Button } from '@/frontend/components/ui/button';
+import { Spinner } from '@/frontend/components/ui/spinner';
 import { paths } from '@/frontend/config/paths';
 import { authService } from '@/frontend/features/auth/services';
 
@@ -11,9 +13,9 @@ export const SignOutButton = () => {
   };
 
   return (
-    <button type="button" className="nav-link nav-signout" disabled={logout.isPending} aria-busy={logout.isPending} onClick={handleLogout}>
-      {logout.isPending ? <span className="spinner" aria-hidden /> : <Icon name="logout" size={18} />}
+    <Button variant="unstyled" className="nav-link nav-signout" disabled={logout.isPending} aria-busy={logout.isPending} onClick={handleLogout}>
+      {logout.isPending ? <Spinner aria-hidden /> : <Icon name="logout" size={18} />}
       <span className="nav-label">Log out</span>
-    </button>
+    </Button>
   );
 };

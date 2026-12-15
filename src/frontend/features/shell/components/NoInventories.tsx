@@ -1,8 +1,9 @@
 import { Link, Navigate } from 'react-router';
 import { EmptyState, ErrorState } from '@/frontend/components/feedback';
 import { Logo } from '@/frontend/components/logo';
-import { Toaster } from '@/frontend/components/toast';
+import { Toaster } from '@/frontend/components/ui/sonner';
 import { Button } from '@/frontend/components/ui/button';
+import { Card } from '@/frontend/components/ui/card';
 import { paths } from '@/frontend/config/paths';
 import { Inventories } from '@/frontend/features/billing/lib/billing-format';
 import { NeedsPlan } from '@/frontend/features/billing/lib/plan-choice';
@@ -31,7 +32,7 @@ export const NoInventories = () => {
       </header>
       <main className="mx-auto w-full max-w-300 px-4 pt-4 pb-16 sm:px-6 sm:pt-8">
         <h1 className="m-0 mb-6 text-[28px] leading-tight font-bold tracking-tight text-ink">Dashboard</h1>
-        <div className="rounded-2xl border border-line py-12">
+        <Card className="block border-line py-12 shadow-none">
           <EmptyState
             title="No inventories yet"
             action={
@@ -48,7 +49,7 @@ export const NoInventories = () => {
             {maxBusinesses !== null && `Your plan covers ${Inventories(maxBusinesses)}. `}
             Set one up to see your stock, orders and sales here.{maxBusinesses !== 1 && ' You can add the others whenever you’re ready.'}
           </EmptyState>
-        </div>
+        </Card>
       </main>
       <Toaster />
     </div>

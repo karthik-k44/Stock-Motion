@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router';
-import { Button } from '@/frontend/components/button';
+import { Button } from '@/frontend/components/ui/button';
+import { Card, CardAction, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card';
 import { paths } from '@/frontend/config/paths';
 import { useCanOpen } from '@/frontend/features/businesses/lib/role-tabs';
 import { AppTabEnum, type StorageZoneType } from '@/frontend/features/businesses/types';
@@ -25,14 +26,14 @@ export const ZoneGrid = ({ zone, locations, issuesOnly }: Props) => {
   const first = locations.find((l) => l.items.length)?.items[0];
 
   return (
-    <section className="card aisle" aria-labelledby={`zone-${zone.code}`}>
-      <header className="card-head">
-        <div>
-          <h2 id={`zone-${zone.code}`} className="card-title">{zone.name}</h2>
-          <p className="card-subtitle">{filled} of {locations.length} used · {items} item{items === 1 ? '' : 's'}</p>
-        </div>
-        {first && canOpen(AppTabEnum.WORLD) && <Button size="sm" icon="locate" onClick={() => navigate(paths.locateItem(first.sku))}>View in world</Button>}
-      </header>
+    <Card role="region" className="gap-3 p-4" aria-labelledby={`zone-${zone.code}`}>
+      <CardHeader className="gap-0.5 px-0">
+        <CardTitle>
+          <h2 id={`zone-${zone.code}`} className="text-[15px]">{zone.name}</h2>
+        </CardTitle>
+        <CardDescription>{filled} of {locations.length} used Â· {items} item{items === 1 ? '' : 's'}</CardDescription>
+        {first && canOpen(AppTabEnum.WORLD) && <CardAction><Button variant="outline" size="sm" icon="locate" onClick={() => navigate(paths.locateItem(first.sku))}>View in world</Button></CardAction>}
+      </CardHeader>
       <div className="aisle-grid" role="grid" aria-label={`${zone.name} layout`}>
         {rows.map((level) => (
           <div key={level} role="row" className="aisle-row" style={{ '--bins': zone.bins } as React.CSSProperties}>
@@ -50,6 +51,6 @@ export const ZoneGrid = ({ zone, locations, issuesOnly }: Props) => {
           </div>
         )}
       </div>
-    </section>
+    </Card>
   );
 };

@@ -1,5 +1,6 @@
 import { Icon } from '@/frontend/components/icon';
 import { Text } from '@/frontend/components/text';
+import { Button } from '@/frontend/components/ui/button';
 import { Cn } from '@/frontend/lib/utils';
 import { TONE_CLASSES } from '../lib/tones';
 import type { WorldContextType, WorldObjectSpecType } from '../types';
@@ -40,8 +41,8 @@ export const InspectorOverview = ({ businessName, objects, ctx, onSelect }: Prop
           const alert = Boolean(o.alert?.(ctx));
           return (
             <li key={o.id}>
-              <button
-                type="button"
+              <Button
+                variant="unstyled"
                 onClick={() => onSelect(o.id)}
                 className="flex w-full items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2.5 text-left transition-colors hover:border-primary-300 hover:bg-primary-50"
               >
@@ -58,7 +59,7 @@ export const InspectorOverview = ({ businessName, objects, ctx, onSelect }: Prop
                 </span>
                 {alert && <Icon name="alert" size={15} label="Needs attention" className="flex-none text-danger" />}
                 <Icon name="chevronRight" size={15} className="flex-none text-muted-foreground" />
-              </button>
+              </Button>
             </li>
           );
         })}

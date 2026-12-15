@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient, type QueryKey } from '@tanstack/react-query';
-import { ToastManager } from '@/frontend/components/toast/toast-manager';
+import { toast } from '@/frontend/components/ui/sonner';
 import type { ApiError } from './api-error';
 
 /** A predicted change to every cached query under `queryKey` (lists and details alike). */
@@ -41,12 +41,12 @@ export const useOptimisticMutation = <TData, TVars>(opts: OptimisticOptionsType<
     },
     onError: (err, vars, snapshot) => {
       snapshot?.forEach(([key, data]) => qc.setQueryData(key, data));
-      if (!opts.quietError) ToastManager.Error(opts.errorTitle, err.message);
+      if (!opts.quietError) toast.error(opts.errorTitle, { description: err.message });
       opts.onError?.(err, vars);
     },
     onSuccess: (data, vars) => {
-      const toast = opts.successToast?.(data, vars);
-      if (toast) ToastManager.Success(toast.title, toast.message);
+      const done = opts.successToast?.(data, vars);
+      if (done) toast.success(done.title, { description: done.message });
       opts.onSuccess?.(data, vars);
     },
     onSettled: () => Promise.all(opts.invalidate.map((queryKey) => qc.invalidateQueries({ queryKey }))),

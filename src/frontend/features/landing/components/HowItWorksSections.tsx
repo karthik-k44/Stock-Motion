@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import { ArrowRight } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Text } from '@/frontend/components/text';
+import { Card } from '@/frontend/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/frontend/components/ui/tabs';
 import { useMotion } from '@/frontend/hooks/use-motion';
 import { BUSINESS_FLOWS, JOURNEY, SAFEGUARDS, SETUP_STEPS, type BusinessFlowType } from '../lib/how-it-works-content';
@@ -20,22 +21,24 @@ export const SetupSteps = () => (
     <SectionHeading eyebrow="Getting started" title={<span id="setup-title">Up and running in an afternoon.</span>} lead="Three steps, once. Each one leaves StockMotion knowing a little more about how you work." />
     <ol data-reveal-group className="m-0 mt-12 grid list-none gap-4 p-0 lg:grid-cols-3">
       {SETUP_STEPS.map((step, i) => (
-        <li key={step.title} className="landing-card flex flex-col rounded-2xl border border-line bg-white p-7">
-          <div className="flex items-start justify-between gap-4">
-            <span className="grid size-9 place-items-center rounded-full bg-primary text-sm font-semibold text-ink tabular-nums" aria-hidden>
-              {i + 1}
-            </span>
-            <img src={`/landing/icons/${step.icon}.webp`} alt="" width={400} height={400} loading="lazy" decoding="async" className="size-16 object-contain" />
-          </div>
-          <Text as="h3" variant="feature" className="mt-5">
-            <span className="sr-only">Step {i + 1}: </span>
-            {step.title}
-          </Text>
-          <dl className="m-0 mt-4 grid gap-3">
-            <Row who="You" text={step.you} />
-            <Row who="StockMotion" text={step.app} accent />
-          </dl>
-        </li>
+        <Card asChild key={step.title} className="landing-card border-line bg-white p-7 gap-0 shadow-none">
+          <li>
+            <div className="flex items-start justify-between gap-4">
+              <span className="grid size-9 place-items-center rounded-full bg-primary text-sm font-semibold text-ink tabular-nums" aria-hidden>
+                {i + 1}
+              </span>
+              <img src={`/landing/icons/${step.icon}.webp`} alt="" width={400} height={400} loading="lazy" decoding="async" className="size-16 object-contain" />
+            </div>
+            <Text as="h3" variant="feature" className="mt-5">
+              <span className="sr-only">Step {i + 1}: </span>
+              {step.title}
+            </Text>
+            <dl className="m-0 mt-4 grid gap-3">
+              <Row who="You" text={step.you} />
+              <Row who="StockMotion" text={step.app} accent />
+            </dl>
+          </li>
+        </Card>
       ))}
     </ol>
   </section>
@@ -105,7 +108,7 @@ const Flow = ({ business }: { business: BusinessFlowType }) => {
 
   return (
     <div ref={root} className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-      <div className="rounded-2xl border border-line bg-white p-6 sm:p-8">
+      <Card className="block border-line bg-white p-6 sm:p-8 shadow-none">
         <Text as="h3" variant="feature">
           {business.order}, from start to finish
         </Text>
@@ -123,8 +126,8 @@ const Flow = ({ business }: { business: BusinessFlowType }) => {
             </li>
           ))}
         </ol>
-      </div>
-      <div className="rounded-2xl border border-line bg-white p-6 sm:p-8">
+      </Card>
+      <Card className="block border-line bg-white p-6 sm:p-8 shadow-none">
         <Text as="h3" variant="feature">
           In your words
         </Text>
@@ -136,7 +139,7 @@ const Flow = ({ business }: { business: BusinessFlowType }) => {
             </div>
           ))}
         </dl>
-      </div>
+      </Card>
     </div>
   );
 };
@@ -176,17 +179,19 @@ export const Safeguards = () => (
         {SAFEGUARDS.map((item) => {
           const SafeguardIcon = item.icon;
           return (
-            <li key={item.title} className="landing-card rounded-2xl border border-line bg-white p-7">
-              <span className="grid size-10 place-items-center rounded-full bg-primary-50 text-primary-700">
-                <SafeguardIcon className="size-5" strokeWidth={1.8} aria-hidden />
-              </span>
-              <Text as="h3" variant="feature" className="mt-5">
-                {item.title}
-              </Text>
-              <Text variant="body" tone="secondary" className="mt-2">
-                {item.text}
-              </Text>
-            </li>
+            <Card asChild key={item.title} className="block landing-card border-line bg-white p-7 shadow-none">
+              <li>
+                <span className="grid size-10 place-items-center rounded-full bg-primary-50 text-primary-700">
+                  <SafeguardIcon className="size-5" strokeWidth={1.8} aria-hidden />
+                </span>
+                <Text as="h3" variant="feature" className="mt-5">
+                  {item.title}
+                </Text>
+                <Text variant="body" tone="secondary" className="mt-2">
+                  {item.text}
+                </Text>
+              </li>
+            </Card>
           );
         })}
       </ul>

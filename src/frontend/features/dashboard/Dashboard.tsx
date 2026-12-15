@@ -1,6 +1,7 @@
-import { Card } from '@/frontend/components/card';
-import { EmptyState, ErrorState, Skeleton, SkeletonRows } from '@/frontend/components/feedback';
+import { EmptyState, ErrorState, SkeletonRows } from '@/frontend/components/feedback';
 import { PageHeader } from '@/frontend/components/layout';
+import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';
+import { Skeleton } from '@/frontend/components/ui/skeleton';
 import { ActivityFeed } from '@/frontend/features/activity/components/ActivityFeed';
 import { activityService } from '@/frontend/features/activity/services';
 import { businessesService } from '@/frontend/features/businesses/services';
@@ -34,54 +35,74 @@ export const Dashboard = () => {
       <PageHeader title={business.name} description={`${business.template.name} · money, stock and ${labels.orders.toLowerCase()} at a glance. Updates live as your team works.`} />
       {isPending ? (
         <div className="overview overview-dense" role="status" aria-label="Loading dashboard">
-          <Skeleton className="overview-lead" height={216} />
-          {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} height={100} />)}
+          <Skeleton className="overview-lead" style={{ height: 216 }} />
+          {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} style={{ height: 100 }} />)}
         </div>
       ) : (
         <KpiGrid kpis={data.kpis} trends={data.trends} />
       )}
       <div className="grid-3">
         {isPending ? <SkeletonRows rows={3} height={60} /> : <StockHealthChart health={data.stockHealth} className={ROW_TOP} />}
-        <Card title={`Open ${labels.orders.toLowerCase()} by stage`} className={ROW_TOP} scroll>
-          {isPending ? (
-            <SkeletonRows rows={4} height={24} />
-          ) : (
-            <BarList label="Open by stage" rows={orderFlow.filter((s) => !s.closed).map((s) => ({ key: s.status, label: s.label, value: data.ordersByStatus[s.status] ?? 0 }))} />
-          )}
+        <Card className={ROW_TOP}>
+          <CardHeader>
+            <CardTitle>{`Open ${labels.orders.toLowerCase()} by stage`}</CardTitle>
+          </CardHeader>
+          <CardContent className="min-h-0 flex-1 overflow-y-auto">
+            {isPending ? (
+              <SkeletonRows rows={4} height={24} />
+            ) : (
+              <BarList label="Open by stage" rows={orderFlow.filter((s) => !s.closed).map((s) => ({ key: s.status, label: s.label, value: data.ordersByStatus[s.status] ?? 0 }))} />
+            )}
+          </CardContent>
         </Card>
-        <Card title="Best sellers this month" className={ROW_TOP} scroll>
-          {isPending ? (
-            <SkeletonRows rows={5} height={20} />
-          ) : !data.topSellers.length ? (
-            <EmptyState icon="orders" title={`No closed ${labels.orders.toLowerCase()} this month yet`} />
-          ) : (
-            <BarList label="Best sellers by quantity" rows={data.topSellers.map((t) => ({ key: t.sku, label: t.name, value: t.qty, display: `${t.qty} · ${FormatMoney(t.revenue, business.currency)}` }))} />
-          )}
+        <Card className={ROW_TOP}>
+          <CardHeader>
+            <CardTitle>Best sellers this month</CardTitle>
+          </CardHeader>
+          <CardContent className="min-h-0 flex-1 overflow-y-auto">
+            {isPending ? (
+              <SkeletonRows rows={5} height={20} />
+            ) : !data.topSellers.length ? (
+              <EmptyState icon="orders" title={`No closed ${labels.orders.toLowerCase()} this month yet`} />
+            ) : (
+              <BarList label="Best sellers by quantity" rows={data.topSellers.map((t) => ({ key: t.sku, label: t.name, value: t.qty, display: `${t.qty} · ${FormatMoney(t.revenue, business.currency)}` }))} />
+            )}
+          </CardContent>
         </Card>
       </div>
       <div className="grid-3">
         {isPending ? <SkeletonRows rows={4} /> : <LowStockList items={data.lowStockItems} className={ROW_LISTS} />}
         {isPending ? <SkeletonRows rows={4} /> : <UpcomingDeliveries deliveries={data.upcomingDeliveries} className={ROW_LISTS} />}
-        <Card title="Recent activity" className={ROW_LISTS} scroll>
-          <ActivityFeed query={activity} compact />
+        <Card className={ROW_LISTS}>
+          <CardHeader>
+            <CardTitle>Recent activity</CardTitle>
+          </CardHeader>
+          <CardContent className="min-h-0 flex-1 overflow-y-auto">
+            <ActivityFeed query={activity} compact />
+          </CardContent>
         </Card>
       </div>
       {!isPending && data.unitsByCategory.length > 0 && (
-        <Card title="Units on hand by category">
-          <BarList
-            label="Units on hand by category"
-            rows={data.unitsByCategory.map((c) => ({
-              key: c.category,
-              label: (
-                <>
-                  <span className="cat-swatch" style={{ background: CategoryColor(categories, c.category) }} aria-hidden />
-                  {c.name}
-                </>
-              ),
-              value: c.units,
-              display: FormatNumber(c.units),
-            }))}
-          />
+        <Card>
+          <CardHeader>
+            <CardTitle>Units on hand by category</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <BarList
+              label="Units on hand by category"
+              rows={data.unitsByCategory.map((c) => ({
+                key: c.category,
+                label: (
+                  <>
+                    <span className="cat-swatch" style={{ background: CategoryColor(categories, c.category) }} aria-hidden />
+                    {c.name}
+                  </>
+                ),
+                value: c.units,
+                display: FormatNumber(c.units),
+              }))}
+            />
+          </CardContent>
         </Card>
       )}
     </div>

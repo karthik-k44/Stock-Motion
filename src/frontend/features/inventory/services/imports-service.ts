@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ToastManager } from '@/frontend/components/toast/toast-manager';
+import { toast } from '@/frontend/components/ui/sonner';
 import type { ApiError } from '@/frontend/services/api-error';
 import { Biz } from '@/frontend/services/request';
 import type { ImportPreviewResponseType } from '../types';
@@ -17,7 +17,7 @@ const useCommitImport = () => {
       await Promise.all(
         ['items', 'locations', 'dashboard', 'activity', 'categories', 'suppliers'].map((k) => qc.invalidateQueries({ queryKey: [k] })),
       );
-      ToastManager.Success('Import finished', `${result.created} added · ${result.updated} updated`);
+      toast.success('Import finished', { description: `${result.created} added · ${result.updated} updated` });
     },
   });
 };

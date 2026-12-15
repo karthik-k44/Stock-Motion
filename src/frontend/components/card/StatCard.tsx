@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { Icon, type IconName } from '@/frontend/components/icon';
+import { Button } from '@/frontend/components/ui/button';
+import { Card } from '@/frontend/components/ui/card';
 import { Cn } from '@/frontend/lib/utils';
 
 type StatCardProps = {
@@ -25,11 +27,14 @@ export const StatCard = ({ label, value, icon, hint, badge, tone = 'neutral', on
       {hint && <span className="stat-hint">{hint}</span>}
     </>
   );
+  const look = Cn('stat grid gap-x-2.5 gap-y-0 px-4 py-3.5 text-left', `stat-${tone}`);
   return onClick ? (
-    <button type="button" className={Cn('stat', `stat-${tone}`, 'stat-link')} onClick={onClick}>
-      {body}
-    </button>
+    <Card asChild className={Cn(look, 'stat-link')}>
+      <Button variant="unstyled" onClick={onClick}>
+        {body}
+      </Button>
+    </Card>
   ) : (
-    <div className={Cn('stat', `stat-${tone}`)}>{body}</div>
+    <Card className={look}>{body}</Card>
   );
 };

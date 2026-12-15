@@ -1,9 +1,9 @@
 import { useNavigate } from 'react-router';
-import { Badge } from '@/frontend/components/badge';
-import { Button } from '@/frontend/components/button';
-import { Card } from '@/frontend/components/card';
 import { ConfirmManager } from '@/frontend/components/modal';
-import { ProgressBar } from '@/frontend/components/progress';
+import { Badge } from '@/frontend/components/ui/badge';
+import { Button } from '@/frontend/components/ui/button';
+import { Card, CardContent } from '@/frontend/components/ui/card';
+import { Progress } from '@/frontend/components/ui/progress';
 import { paths } from '@/frontend/config/paths';
 import { FormatMoney, Inventories, INTERVAL_LABEL, LongDate, PER, PeriodProgress, PlanStanding, STATUS_BADGE } from '../lib/billing-format';
 import { InitialPlanChoice, PlanChoiceQuery } from '../lib/plan-choice';
@@ -18,7 +18,7 @@ const Meter = ({ label, value, max, detail }: { label: string; value: number; ma
       <span className="font-semibold text-ink">{label}</span>
       <span className="text-muted-foreground">{detail}</span>
     </div>
-    {max !== null && <ProgressBar value={value} max={max} label={label} />}
+    {max !== null && <Progress value={value} max={max} aria-label={label} />}
   </div>
 );
 
@@ -62,67 +62,69 @@ export const PlanStatusPanel = ({ billing }: Props) => {
 
   return (
     <Card>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center">
-        <div>
-          <p className="m-0 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Current plan</p>
-          <div className="mt-1.5 flex flex-wrap items-center gap-3">
-            <p className="m-0 text-3xl font-bold tracking-tight text-ink">{billing.plan.name}</p>
-            <Badge tone={status.tone}>{status.label}</Badge>
-            {!onTrial && sellable && <Badge tone="neutral">{INTERVAL_LABEL[billing.interval]}</Badge>}
-          </div>
-          <p className="m-0 mt-2 max-w-[56ch] text-sm leading-relaxed text-ink-2">{PlanStanding(billing)}</p>
-          <NextBill billing={billing} />
-          <div className="form-actions mt-4">
-            {!billing.hasAccess || (onTrial && !billing.nextBill) ? (
-              <Button variant="primary" onClick={() => navigate(paths.plans)}>
-                Choose a plan
-              </Button>
-            ) : (
-              canPayNext && (
-                <Button variant="primary" onClick={payNext}>
-                  {onTrial ? 'Pay now' : `Pay for next ${PER[billing.interval]}`}
+      <CardContent>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center">
+          <div>
+            <p className="m-0 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Current plan</p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-3">
+              <p className="m-0 text-3xl font-bold tracking-tight text-ink">{billing.plan.name}</p>
+              <Badge variant={status.tone} dot>{status.label}</Badge>
+              {!onTrial && sellable && <Badge variant="neutral" dot>{INTERVAL_LABEL[billing.interval]}</Badge>}
+            </div>
+            <p className="m-0 mt-2 max-w-[56ch] text-sm leading-relaxed text-ink-2">{PlanStanding(billing)}</p>
+            <NextBill billing={billing} />
+            <div className="form-actions mt-4">
+              {!billing.hasAccess || (onTrial && !billing.nextBill) ? (
+                <Button onClick={() => navigate(paths.plans)}>
+                  Choose a plan
                 </Button>
-              )
+              ) : (
+                canPayNext && (
+                  <Button onClick={payNext}>
+                    {onTrial ? 'Pay now' : `Pay for next ${PER[billing.interval]}`}
+                  </Button>
+                )
+              )}
+              {billing.hasAccess && billing.plan.code !== PlanCodeEnum.SCALE && (
+                <Button variant="outline" onClick={() => navigate(paths.plans)}>Change plan or inventories</Button>
+              )}
+              {!onTrial && <Button variant="outline" onClick={() => navigate(paths.invoices)}>Invoices</Button>}
+              {billing.provider === BillingProviderTypeEnum.RAZORPAY && (
+                <Button icon="refresh" variant="ghost" loading={sync.isPending} onClick={() => sync.mutate()}>
+                  Refresh from Razorpay
+                </Button>
+              )}
+              {canCancel && (
+                <Button variant="ghost" loading={cancel.isPending} onClick={() => void askCancel()}>
+                  Cancel plan
+                </Button>
+              )}
+            </div>
+          </div>
+          <div className="grid gap-4 rounded-xl bg-sunken p-4">
+            {period && (
+              <Meter
+                label={onTrial ? 'Trial' : billing.interval === 'YEARLY' ? 'This year' : 'This month'}
+                value={period.totalDays - period.daysLeft}
+                max={period.totalDays}
+                detail={`${period.daysLeft} of ${period.totalDays} days left`}
+              />
             )}
-            {billing.hasAccess && billing.plan.code !== PlanCodeEnum.SCALE && (
-              <Button onClick={() => navigate(paths.plans)}>Change plan or inventories</Button>
-            )}
-            {!onTrial && <Button onClick={() => navigate(paths.invoices)}>Invoices</Button>}
-            {billing.provider === BillingProviderTypeEnum.RAZORPAY && (
-              <Button icon="refresh" variant="ghost" loading={sync.isPending} onClick={() => sync.mutate()}>
-                Refresh from Razorpay
-              </Button>
-            )}
-            {canCancel && (
-              <Button variant="ghost" loading={cancel.isPending} onClick={() => void askCancel()}>
-                Cancel plan
-              </Button>
-            )}
+            <Meter
+              label="Inventories"
+              value={billing.usage.businesses}
+              max={limit}
+              detail={limit === null ? `${billing.usage.businesses} · unlimited` : `${billing.usage.businesses} of ${limit} set up`}
+            />
+            <Meter
+              label="Team"
+              value={0}
+              max={null}
+              detail={billing.plan.limits.maxMembers === null ? 'Unlimited people' : billing.plan.limits.maxMembers === 1 ? 'Just you' : `Up to ${billing.plan.limits.maxMembers} per inventory`}
+            />
           </div>
         </div>
-        <div className="grid gap-4 rounded-xl bg-sunken p-4">
-          {period && (
-            <Meter
-              label={onTrial ? 'Trial' : billing.interval === 'YEARLY' ? 'This year' : 'This month'}
-              value={period.totalDays - period.daysLeft}
-              max={period.totalDays}
-              detail={`${period.daysLeft} of ${period.totalDays} days left`}
-            />
-          )}
-          <Meter
-            label="Inventories"
-            value={billing.usage.businesses}
-            max={limit}
-            detail={limit === null ? `${billing.usage.businesses} · unlimited` : `${billing.usage.businesses} of ${limit} set up`}
-          />
-          <Meter
-            label="Team"
-            value={0}
-            max={null}
-            detail={billing.plan.limits.maxMembers === null ? 'Unlimited people' : billing.plan.limits.maxMembers === 1 ? 'Just you' : `Up to ${billing.plan.limits.maxMembers} per inventory`}
-          />
-        </div>
-      </div>
+      </CardContent>
     </Card>
   );
 };

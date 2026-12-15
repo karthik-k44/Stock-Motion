@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { ErrorState, SkeletonRows } from '@/frontend/components/feedback';
-import { Field, Select } from '@/frontend/components/form';
-import { ProgressBar } from '@/frontend/components/progress';
+import { FormField, OptionSelect } from '@/frontend/components/form';
+import { Alert, AlertDescription } from '@/frontend/components/ui/alert';
+import { Progress } from '@/frontend/components/ui/progress';
 import { paths } from '@/frontend/config/paths';
 import { useCanOpen } from '@/frontend/features/businesses/lib/role-tabs';
 import { businessesService } from '@/frontend/features/businesses/services';
@@ -48,23 +49,23 @@ export const OrderDetail = ({ number }: { number: string }) => {
       </header>
       <OrderStepper status={order.status} />
       <div className="order-meta">
-        <Field id="assignee" label="Assigned to">
-          <Select
+        <FormField id="assignee" label="Assigned to">
+          <OptionSelect
             id="assignee"
             value={order.assigneeId ?? ''}
             disabled={order.closed}
             options={[{ value: '', label: 'Nobody' }, ...members.map((m) => ({ value: m.accountId, label: m.name }))]}
             onChange={(v) => update.mutate({ number: order.number, input: { assigneeId: v || null } })}
           />
-        </Field>
+        </FormField>
         {template.orderFlow.some((s) => s.consumeLines) && (
           <div className="order-progress">
             <p className="small muted">{template.labels.consumed} {order.doneUnits} of {order.totalUnits} units</p>
-            <ProgressBar value={order.doneUnits} max={order.totalUnits} label="Progress" />
+            <Progress value={order.doneUnits} max={order.totalUnits} aria-label="Progress" />
           </div>
         )}
       </div>
-      {order.notes && <p className="note">{order.notes}</p>}
+      {order.notes && <Alert variant="warning"><AlertDescription>{order.notes}</AlertDescription></Alert>}
       <OrderLines order={order} stock={stock} />
       <OrderActions order={order} onEditLines={() => setEditing(true)} />
       {editing && <NewOrderModal order={order} onClose={() => setEditing(false)} onSaved={() => setEditing(false)} />}

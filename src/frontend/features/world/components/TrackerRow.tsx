@@ -1,7 +1,10 @@
 import type { CSSProperties } from 'react';
 import { Icon } from '@/frontend/components/icon';
 import { Text } from '@/frontend/components/text';
-import { Clamp, Cn } from '@/frontend/lib/utils';
+import { Badge } from '@/frontend/components/ui/badge';
+import { Button } from '@/frontend/components/ui/button';
+import { Progress } from '@/frontend/components/ui/progress';
+import { Cn } from '@/frontend/lib/utils';
 import { TONE_CLASSES } from '../lib/tones';
 import type { WorldRowType } from '../types';
 
@@ -9,8 +12,8 @@ type Props = { row: WorldRowType; index: number; selected: boolean; onSelect: ()
 
 export const TrackerRow = ({ row, index, selected, onSelect }: Props) => (
   <li className="world-row-in" style={{ '--i': Math.min(index, 12) } as CSSProperties}>
-    <button
-      type="button"
+    <Button
+      variant="unstyled"
       onClick={onSelect}
       aria-current={selected || undefined}
       aria-label={`${row.id}, ${row.text}, ${row.status.label}, ${row.note}`}
@@ -31,24 +34,17 @@ export const TrackerRow = ({ row, index, selected, onSelect }: Props) => (
         {row.text}
       </Text>
       <span className="col-start-2 row-start-1 justify-self-end @2xl:col-auto @2xl:row-auto @2xl:justify-self-auto">
-        <Text as="span" variant="caption" weight="semibold" tone="inherit" className={Cn('inline-block whitespace-nowrap rounded-full px-2.5 py-1', TONE_CLASSES[row.status.tone].soft)}>
-          {row.status.label}
-        </Text>
+        <Badge variant={row.status.tone}>{row.status.label}</Badge>
       </span>
       <span className="col-span-2 row-start-3 grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 @2xl:col-span-1 @2xl:row-auto @2xl:grid-cols-1">
         {row.progress && (
-          <span className="block h-1.5 min-w-12 overflow-hidden rounded-full bg-sunken" aria-hidden>
-            <span
-              className={Cn('block h-full rounded-full', TONE_CLASSES[row.status.tone].bar)}
-              style={{ width: `${row.progress.max ? Clamp((row.progress.value / row.progress.max) * 100, 0, 100) : 0}%` }}
-            />
-          </span>
+          <Progress aria-hidden value={row.progress.value} max={row.progress.max} className="min-w-12" indicatorClassName={TONE_CLASSES[row.status.tone].bar} />
         )}
         <Text as="span" variant="caption" className={Cn(!row.progress && 'col-span-2 @2xl:col-span-1')} truncate>
           {row.note}
         </Text>
       </span>
       <Icon name="chevronRight" size={15} className="hidden text-muted-foreground @2xl:block" />
-    </button>
+    </Button>
   </li>
 );

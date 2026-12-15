@@ -1,7 +1,10 @@
 import { useState } from 'react';
-import { Button } from '@/frontend/components/button';
-import { describedBy, Field, SegmentedControl, Select } from '@/frontend/components/form';
-import { Modal } from '@/frontend/components/modal';
+import { describedBy, FormField, OptionSelect, SegmentedControl } from '@/frontend/components/form';
+import { Alert, AlertDescription } from '@/frontend/components/ui/alert';
+import { Button } from '@/frontend/components/ui/button';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/frontend/components/ui/dialog';
+import { Input } from '@/frontend/components/ui/input';
+import { Textarea } from '@/frontend/components/ui/textarea';
 import { FieldErrors, ToNumber } from '@/frontend/lib/form';
 import { FormatQty } from '@/frontend/utils/format';
 import { HumanizeReason } from '@/frontend/utils/humanize';
@@ -50,45 +53,53 @@ export const AdjustStockModal = ({ item, onClose }: Props) => {
 
   const footer = reviewing ? (
     <>
-      <Button onClick={() => setReviewing(false)}>Back</Button>
-      <Button variant="primary" data-autofocus onClick={submit}>Confirm adjustment</Button>
+      <Button variant="outline" onClick={() => setReviewing(false)}>Back</Button>
+      <Button data-autofocus onClick={submit}>Confirm adjustment</Button>
     </>
   ) : (
     <>
-      <Button onClick={onClose}>Cancel</Button>
-      <Button variant="primary" onClick={() => validate() && setReviewing(true)}>Review change</Button>
+      <Button variant="outline" onClick={onClose}>Cancel</Button>
+      <Button onClick={() => validate() && setReviewing(true)}>Review change</Button>
     </>
   );
 
   return (
-    <Modal open onClose={onClose} title={reviewing ? 'Confirm stock adjustment' : `Adjust stock · ${item.name}`} footer={footer}>
-      {reviewing ? (
-        <div className="review">
-          <p>
-            <strong>{item.name}</strong> <span className="mono muted">{item.sku}</span>
-            {item.location && <> in <span className="mono">{item.location}</span></>}
-          </p>
-          <p className="review-change" aria-live="polite">
-            On hand <strong>{u(item.onHand)}</strong> → <strong>{u(next)}</strong> · Available {u(item.available)} → {u(Math.max(next - item.reserved, 0))}
-          </p>
-          <p className="muted">Reason: {HumanizeReason(reason)}{note && `: ${note}`}</p>
-        </div>
-      ) : (
-        <form className="form" onSubmit={(e) => (e.preventDefault(), validate() && setReviewing(true))} noValidate>
-          {errors.form && <p className="form-error" role="alert">{errors.form}</p>}
-          <SegmentedControl label="Adjustment type" value={mode} options={ADJUST_MODES} onChange={setMode} />
-          <Field id="adj-qty" label={mode === AdjustModeTypeEnum.SET ? `Counted quantity (${item.unit})` : `Quantity (${item.unit})`} error={errors.qty} hint={`Currently ${u(item.onHand)} on hand, ${u(item.reserved)} reserved`}>
-            <input id="adj-qty" data-autofocus className="input" type="number" inputMode="numeric" min={0} value={qty} aria-invalid={Boolean(errors.qty)} aria-describedby={describedBy('adj-qty', errors.qty, true)} onChange={(e) => setQty(e.target.value)} />
-          </Field>
-          <Field id="adj-reason" label="Reason">
-            <Select id="adj-reason" value={reason} options={REASON_OPTIONS} onChange={(v) => setReason(v as AdjustReasonTypeEnum)} />
-          </Field>
-          <Field id="adj-note" label={reason === AdjustReasonTypeEnum.OTHER ? 'Note (required)' : 'Note (optional)'} error={errors.note}>
-            <textarea id="adj-note" className="input" rows={2} maxLength={200} value={note} aria-invalid={Boolean(errors.note)} onChange={(e) => setNote(e.target.value)} />
-          </Field>
-          <button type="submit" hidden />
-        </form>
-      )}
-    </Modal>
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
+      <DialogContent aria-describedby={undefined}>
+        <DialogHeader>
+          <DialogTitle>{reviewing ? 'Confirm stock adjustment' : `Adjust stock · ${item.name}`}</DialogTitle>
+        </DialogHeader>
+        {reviewing ? (
+          <div className="review">
+            <p>
+              <strong>{item.name}</strong> <span className="mono muted">{item.sku}</span>
+              {item.location && <> in <span className="mono">{item.location}</span></>}
+            </p>
+            <p className="review-change" aria-live="polite">
+              On hand <strong>{u(item.onHand)}</strong> → <strong>{u(next)}</strong> · Available {u(item.available)} → {u(Math.max(next - item.reserved, 0))}
+            </p>
+            <p className="muted">Reason: {HumanizeReason(reason)}{note && `: ${note}`}</p>
+          </div>
+        ) : (
+          <form className="form" onSubmit={(e) => (e.preventDefault(), validate() && setReviewing(true))} noValidate>
+            {errors.form && <Alert variant="destructive"><AlertDescription>{errors.form}</AlertDescription></Alert>}
+            <SegmentedControl label="Adjustment type" value={mode} options={ADJUST_MODES} onChange={setMode} />
+            <FormField id="adj-qty" label={mode === AdjustModeTypeEnum.SET ? `Counted quantity (${item.unit})` : `Quantity (${item.unit})`} error={errors.qty} hint={`Currently ${u(item.onHand)} on hand, ${u(item.reserved)} reserved`}>
+              <Input id="adj-qty" data-autofocus type="number" inputMode="numeric" min={0} value={qty} aria-invalid={Boolean(errors.qty)} aria-describedby={describedBy('adj-qty', errors.qty, true)} onChange={(e) => setQty(e.target.value)} />
+            </FormField>
+            <FormField id="adj-reason" label="Reason">
+              <OptionSelect id="adj-reason" value={reason} options={REASON_OPTIONS} onChange={(v) => setReason(v as AdjustReasonTypeEnum)} />
+            </FormField>
+            <FormField id="adj-note" label={reason === AdjustReasonTypeEnum.OTHER ? 'Note (required)' : 'Note (optional)'} error={errors.note}>
+              <Textarea id="adj-note" rows={2} maxLength={200} value={note} aria-invalid={Boolean(errors.note)} onChange={(e) => setNote(e.target.value)} />
+            </FormField>
+            <Button type="submit" className="hidden" tabIndex={-1} aria-hidden />
+          </form>
+        )}
+        <DialogFooter>
+          {footer}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };

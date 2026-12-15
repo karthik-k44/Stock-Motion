@@ -4,6 +4,8 @@ import { Link } from 'react-router';
 import { SegmentedControl } from '@/frontend/components/form';
 import { Text } from '@/frontend/components/text';
 import { Button } from '@/frontend/components/ui/button';
+import { Card } from '@/frontend/components/ui/card';
+import { Label } from '@/frontend/components/ui/label';
 import { paths } from '@/frontend/config/paths';
 import { InventoryStepper } from '@/frontend/features/billing/components/InventoryStepper';
 import { Cn } from '@/frontend/lib/utils';
@@ -64,87 +66,86 @@ const PlanCard = ({ plan, calc, featured = false }: { plan: PlanType; calc: Calc
   const choice = `${paths.plans}?${new URLSearchParams({ plan: plan.id.toUpperCase(), interval: calc.interval, quantity: String(calc.quantity) })}`;
   const each = PricePerInventory(plan, calc.interval);
   return (
-    <article
-      aria-label={each === null ? `${plan.name}, priced in person` : `${plan.name}, ${Rupees(each)} per inventory a ${PER[calc.interval]}`}
-      className={Cn(
-        'pricing-card relative isolate flex flex-col overflow-hidden rounded-2xl border bg-white',
-        `pricing-card-${plan.id}`,
-        featured ? 'border-primary-300 p-7 shadow-[0_32px_70px_-32px_rgb(179_85_0/0.5)] sm:p-8' : 'border-line p-6',
-      )}
-    >
-      <Art />
-      {featured && (
-        <>
-          <Sparkle className="absolute top-20 right-16 size-3 fill-white text-white" aria-hidden />
-          <Sparkle className="absolute top-32 right-9 size-2 fill-white text-white" aria-hidden />
-          <span className="absolute top-6 right-6 rounded-full border border-white/70 bg-white/75 px-3 py-1 text-xs font-medium text-ink backdrop-blur-sm">
-            Most popular
-          </span>
-        </>
-      )}
-      <span className={Cn('grid place-items-center rounded-full', LOGOS[plan.id], featured ? 'size-12' : 'size-10')}>
-        <LogoIcon className={featured ? 'size-6' : 'size-5'} aria-hidden />
-      </span>
-      <Text as="h3" variant={featured ? 'title' : 'feature'} weight="semibold" className="mt-5 tracking-[-0.02em]">
-        {plan.name}
-      </Text>
-      <Text variant={featured ? 'body' : 'small'} tone="secondary" className="mt-1.5 min-h-[2.8em] max-w-[34ch]">
-        {plan.pitch}
-      </Text>
-      <div className={featured ? 'mt-6' : 'mt-5'}>
-        <Price plan={plan} big={featured} calc={calc} />
-      </div>
-
-      <Button
-        asChild
-        variant={featured ? 'default' : 'secondary'}
-        className={Cn('mt-5 w-full rounded-lg font-semibold', featured ? 'pricing-cta h-12 text-[15px]' : 'h-11 border border-line bg-sunken hover:bg-line')}
-      >
-        {contact ? (
-          <Link to={paths.contact}>
-            <Mail aria-hidden />
-            {plan.cta}
-          </Link>
-        ) : (
-          <Link to={signedIn ? choice : `${paths.signup}?next=${encodeURIComponent(choice)}`}>{plan.cta}</Link>
+    <Card asChild className={Cn(
+      'pricing-card relative isolate overflow-hidden bg-white gap-0',
+      `pricing-card-${plan.id}`,
+      featured ? 'border-primary-300 p-7 shadow-[0_32px_70px_-32px_rgb(179_85_0/0.5)] sm:p-8' : 'border-line p-6',
+    )}>
+      <article aria-label={each === null ? `${plan.name}, priced in person` : `${plan.name}, ${Rupees(each)} per inventory a ${PER[calc.interval]}`}>
+        <Art />
+        {featured && (
+          <>
+            <Sparkle className="absolute top-20 right-16 size-3 fill-white text-white" aria-hidden />
+            <Sparkle className="absolute top-32 right-9 size-2 fill-white text-white" aria-hidden />
+            <span className="absolute top-6 right-6 rounded-full border border-white/70 bg-white/75 px-3 py-1 text-xs font-medium text-ink backdrop-blur-sm">
+              Most popular
+            </span>
+          </>
         )}
-      </Button>
+        <span className={Cn('grid place-items-center rounded-full', LOGOS[plan.id], featured ? 'size-12' : 'size-10')}>
+          <LogoIcon className={featured ? 'size-6' : 'size-5'} aria-hidden />
+        </span>
+        <Text as="h3" variant={featured ? 'title' : 'feature'} weight="semibold" className="mt-5 tracking-[-0.02em]">
+          {plan.name}
+        </Text>
+        <Text variant={featured ? 'body' : 'small'} tone="secondary" className="mt-1.5 min-h-[2.8em] max-w-[34ch]">
+          {plan.pitch}
+        </Text>
+        <div className={featured ? 'mt-6' : 'mt-5'}>
+          <Price plan={plan} big={featured} calc={calc} />
+        </div>
 
-      <ul className={Cn('m-0 grid list-none gap-3 p-0', featured ? 'mt-7' : 'mt-6')}>
-        {plan.highlights.map((h) => {
-          const HighlightIcon = h.icon;
-          return (
-            <li key={h.lead + h.rest} className="flex items-center gap-2.5 text-[13px] text-ink-2 sm:text-sm">
-              <HighlightIcon className="size-4 flex-none text-steel" aria-hidden />
-              <span>
-                <span className="font-semibold text-ink">{h.lead}</span> {h.rest}
-              </span>
+        <Button
+          asChild
+          variant={featured ? 'default' : 'secondary'}
+          className={Cn('mt-5 w-full rounded-lg font-semibold', featured ? 'pricing-cta h-12 text-[15px]' : 'h-11 border border-line bg-sunken hover:bg-line')}
+        >
+          {contact ? (
+            <Link to={paths.contact}>
+              <Mail aria-hidden />
+              {plan.cta}
+            </Link>
+          ) : (
+            <Link to={signedIn ? choice : `${paths.signup}?next=${encodeURIComponent(choice)}`}>{plan.cta}</Link>
+          )}
+        </Button>
+
+        <ul className={Cn('m-0 grid list-none gap-3 p-0', featured ? 'mt-7' : 'mt-6')}>
+          {plan.highlights.map((h) => {
+            const HighlightIcon = h.icon;
+            return (
+              <li key={h.lead + h.rest} className="flex items-center gap-2.5 text-[13px] text-ink-2 sm:text-sm">
+                <HighlightIcon className="size-4 flex-none text-steel" aria-hidden />
+                <span>
+                  <span className="font-semibold text-ink">{h.lead}</span> {h.rest}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+
+        <p className="m-0 mt-5 flex items-center gap-3 text-[11px] font-medium tracking-[0.06em] text-muted-foreground uppercase">
+          <span className="h-px flex-1 bg-line" aria-hidden />
+          {plan.builds}
+          <span className="h-px flex-1 bg-line" aria-hidden />
+        </p>
+
+        <ul className="m-0 mt-5 grid list-none gap-3 p-0">
+          {plan.features.map((f) => (
+            <li key={f.text} className="flex items-start gap-2.5 text-[13px] text-ink-2 sm:text-sm">
+              <CircleCheck className="mt-0.5 size-4 flex-none text-primary-700" aria-hidden />
+              {f.text}
+              {f.tag && (
+                <span className="inline-flex flex-none items-center gap-1 rounded-md border border-line bg-white px-1.5 py-0.5 text-[11px] font-medium text-ink-2">
+                  <Sparkles className="size-3 text-primary-700" aria-hidden />
+                  {f.tag}
+                </span>
+              )}
             </li>
-          );
-        })}
-      </ul>
-
-      <p className="m-0 mt-5 flex items-center gap-3 text-[11px] font-medium tracking-[0.06em] text-muted-foreground uppercase">
-        <span className="h-px flex-1 bg-line" aria-hidden />
-        {plan.builds}
-        <span className="h-px flex-1 bg-line" aria-hidden />
-      </p>
-
-      <ul className="m-0 mt-5 grid list-none gap-3 p-0">
-        {plan.features.map((f) => (
-          <li key={f.text} className="flex items-start gap-2.5 text-[13px] text-ink-2 sm:text-sm">
-            <CircleCheck className="mt-0.5 size-4 flex-none text-primary-700" aria-hidden />
-            {f.text}
-            {f.tag && (
-              <span className="inline-flex flex-none items-center gap-1 rounded-md border border-line bg-white px-1.5 py-0.5 text-[11px] font-medium text-ink-2">
-                <Sparkles className="size-3 text-primary-700" aria-hidden />
-                {f.tag}
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
-    </article>
+          ))}
+        </ul>
+      </article>
+    </Card>
   );
 };
 
@@ -157,9 +158,9 @@ export const PricingPlans = () => {
       </h2>
       <div className="relative mx-auto mb-10 flex flex-wrap items-end justify-center gap-x-8 gap-y-4" aria-label="Work out your price" role="group">
         <div className="grid justify-items-center gap-2">
-          <label htmlFor="pricing-quantity" className="text-sm font-semibold text-ink">
+          <Label htmlFor="pricing-quantity" className="text-sm font-semibold text-ink">
             How many inventories?
-          </label>
+          </Label>
           <InventoryStepper
             id="pricing-quantity"
             label="inventories"

@@ -1,4 +1,4 @@
-import { Badge } from '@/frontend/components/badge';
+import { Badge } from '@/frontend/components/ui/badge';
 import { HumanizeDeliveryStatus } from '@/frontend/utils/humanize';
 import type { DeliveryStatusTypeEnum } from '../types';
 
@@ -7,7 +7,7 @@ const ICON = { SCHEDULED: 'clock', IN_TRANSIT: 'truck', ARRIVED: 'box', RECEIVED
 
 export const DeliveryStatusBadge = ({ status }: { status: DeliveryStatusTypeEnum }) => {
   return (
-    <Badge tone={TONE[status]} icon={ICON[status]}>
+    <Badge variant={TONE[status]} icon={ICON[status]}>
       {HumanizeDeliveryStatus(status)}
     </Badge>
   );

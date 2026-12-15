@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { Button } from '@/frontend/components/button';
 import { EmptyState, ErrorState, SkeletonRows } from '@/frontend/components/feedback';
 import { ClearFilters, SearchInput } from '@/frontend/components/form';
 import { PageHeader } from '@/frontend/components/layout';
-import { Pagination } from '@/frontend/components/pagination';
+import { TablePagination } from '@/frontend/components/pagination';
+import { Button } from '@/frontend/components/ui/button';
+import { Card } from '@/frontend/components/ui/card';
 import { paths } from '@/frontend/config/paths';
 import { businessesService } from '@/frontend/features/businesses/services';
 import { useDebouncedValue } from '@/frontend/hooks/use-debounced-value';
@@ -33,10 +34,10 @@ export const Customers = () => {
       <PageHeader
         title={labels.customers}
         description={`Who buys from you, what they spend and their ${labels.orders.toLowerCase()}.`}
-        actions={<Button variant="primary" icon="plus" onClick={() => setCreating(true)}>Add {labels.customer.toLowerCase()}</Button>}
+        actions={<Button icon="plus" onClick={() => setCreating(true)}>Add {labels.customer.toLowerCase()}</Button>}
       />
       <div className={Cn('split', id && 'split-detail-open')}>
-        <section className="card card-flush split-list" aria-label={`${labels.customer} list`}>
+        <Card role="region" className="gap-0 overflow-hidden p-0 split-list" aria-label={`${labels.customer} list`}>
           <div className="filters filters-stack">
             <div className="flex items-center gap-2">
               <SearchInput label={`Search ${labels.customers.toLowerCase()}`} placeholder="Name, email or phone…" value={search} onChange={setSearch} busy={list.isFetching && !list.isPending} />
@@ -67,11 +68,11 @@ export const Customers = () => {
               ))}
             </ul>
           )}
-          {list.data && <Pagination pagination={pagination} total={list.data.total} noun={labels.customers.toLowerCase()} compact className="split-foot" />}
-        </section>
-        <section className="card split-detail" aria-label="Detail">
+          {list.data && <TablePagination pagination={pagination} total={list.data.total} noun={labels.customers.toLowerCase()} compact className="split-foot" />}
+        </Card>
+        <Card role="region" className="split-detail block p-4" aria-label="Detail">
           {id ? <CustomerDetail key={id} id={id} /> : <EmptyState icon="user" title={`Select a ${labels.customer.toLowerCase()}`}>See their {labels.orders.toLowerCase()} and spend.</EmptyState>}
-        </section>
+        </Card>
       </div>
       {creating && <CustomerModal onClose={() => setCreating(false)} onSaved={(newId) => !newId.startsWith('pending') && navigate(paths.customer(newId))} />}
     </div>

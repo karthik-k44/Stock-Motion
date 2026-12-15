@@ -1,5 +1,7 @@
-import { describedBy, Field } from '@/frontend/components/form';
+import { describedBy, FormField } from '@/frontend/components/form';
 import { Icon } from '@/frontend/components/icon';
+import { Card } from '@/frontend/components/ui/card';
+import { Input } from '@/frontend/components/ui/input';
 import { BUSINESS_CURRENCY, BUSINESS_CURRENCY_NAME, BUSINESS_CURRENCY_SYMBOL } from '@/frontend/features/businesses/types';
 
 export type DraftInventoryType = { key: string; typeName: string; name: string };
@@ -17,12 +19,12 @@ export const NamesStep = ({ inventories, errors, onName }: Props) => (
         const id = `inv-name-${inv.key}`;
         const error = errors[`inventories.${i}.name`];
         return (
-          <Field key={inv.key} id={id} label={`Inventory ${i + 1} · ${inv.typeName}`} error={error}>
-            <input
+          <FormField key={inv.key} id={id} label={`Inventory ${i + 1} · ${inv.typeName}`} error={error}>
+            <Input
               id={id}
               autoFocus={i === 0}
               autoComplete="organization"
-              className="input h-12 rounded-xl text-[15px]"
+              className="h-12 rounded-xl text-[15px]"
               placeholder="e.g. Harbor Street Supply"
               value={inv.name}
               maxLength={80}
@@ -30,11 +32,11 @@ export const NamesStep = ({ inventories, errors, onName }: Props) => (
               aria-invalid={Boolean(error)}
               aria-describedby={describedBy(id, error)}
             />
-          </Field>
+          </FormField>
         );
       })}
     </div>
-    <div className="flex items-center gap-3 rounded-xl border border-line bg-canvas px-4 py-3" role="group" aria-label="Currency">
+    <Card className="flex-row items-center gap-3 rounded-xl border-line bg-canvas px-4 py-3 shadow-none" role="group" aria-label="Currency">
       <span className="grid size-9 flex-none place-items-center rounded-lg bg-primary-50 text-base font-bold text-primary-700" aria-hidden>
         {BUSINESS_CURRENCY_SYMBOL}
       </span>
@@ -45,6 +47,6 @@ export const NamesStep = ({ inventories, errors, onName }: Props) => (
         <p className="m-0 text-xs text-muted-foreground">Every inventory counts in rupees for now. More currencies are coming.</p>
       </div>
       <Icon name="check" size={16} className="flex-none text-primary-700" />
-    </div>
+    </Card>
   </div>
 );

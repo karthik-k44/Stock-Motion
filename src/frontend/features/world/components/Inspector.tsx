@@ -1,12 +1,13 @@
 import { Link } from 'react-router';
 import { Icon } from '@/frontend/components/icon';
-import { ProgressBar } from '@/frontend/components/progress';
 import { Text } from '@/frontend/components/text';
+import { Alert, AlertDescription } from '@/frontend/components/ui/alert';
+import { Badge } from '@/frontend/components/ui/badge';
+import { Button } from '@/frontend/components/ui/button';
+import { Progress } from '@/frontend/components/ui/progress';
 import { TabOfPath } from '@/frontend/config/navigation';
 import { useCanOpen } from '@/frontend/features/businesses/lib/role-tabs';
 import { useItemDrawer } from '@/frontend/hooks/use-item-drawer';
-import { Cn } from '@/frontend/lib/utils';
-import { TONE_CLASSES } from '../lib/tones';
 import type { WorldActionType, WorldInspectorType, WorldSelectionType } from '../types';
 import { BinMap, FactList, StatTiles } from './InspectorParts';
 
@@ -18,27 +19,23 @@ type Props = {
   onClose: () => void;
 };
 
-const ACTION = 'inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl px-3.5 text-[13px] font-semibold no-underline transition-colors';
-
 const Action = ({ action }: { action: WorldActionType }) => {
   const drawer = useItemDrawer();
   const canOpen = useCanOpen();
-  const look = action.primary
-    ? Cn(ACTION, 'border border-primary bg-primary text-primary-foreground hover:bg-primary-600')
-    : Cn(ACTION, 'border border-line-strong bg-surface text-ink hover:bg-sunken');
+  const variant = action.primary ? 'default' : 'outline';
   if ('item' in action) {
     return (
-      <button type="button" className={look} onClick={() => drawer.open(action.item)}>
+      <Button variant={variant} className="h-10 flex-1 text-[13px]" onClick={() => drawer.open(action.item)}>
         {action.label}
-      </button>
+      </Button>
     );
   }
   const tab = TabOfPath(action.to);
   if (tab && !canOpen(tab)) return null;
   return (
-    <Link className={look} to={action.to}>
-      {action.label}
-    </Link>
+    <Button asChild variant={variant} className="h-10 flex-1 text-[13px]">
+      <Link to={action.to}>{action.label}</Link>
+    </Button>
   );
 };
 
@@ -61,22 +58,13 @@ export const Inspector = ({ model, currency, animate, onSelect, onClose }: Props
           </Text>
         )}
       </div>
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Close details"
-        className="grid size-9 flex-none place-items-center rounded-lg border-0 bg-transparent text-muted-foreground hover:bg-sunken hover:text-ink"
-      >
-        <Icon name="x" size={16} />
-      </button>
+      <Button variant="ghost" icon="x" aria-label="Close details" onClick={onClose} className="text-muted-foreground" />
     </header>
 
     {model.status && (
       <div className="grid gap-2">
         <div className="flex items-center justify-between gap-3">
-          <Text as="span" variant="caption" weight="semibold" tone="inherit" className={Cn('rounded-full px-2.5 py-1', TONE_CLASSES[model.status.tone].soft)}>
-            {model.status.label}
-          </Text>
+          <Badge variant={model.status.tone}>{model.status.label}</Badge>
           {model.status.note && (
             <Text variant="caption" className="text-right">
               {model.status.note}
@@ -85,7 +73,7 @@ export const Inspector = ({ model, currency, animate, onSelect, onClose }: Props
         </div>
         {model.progress && (
           <>
-            <ProgressBar value={model.progress.value} max={model.progress.max} label={model.progress.label} />
+            <Progress value={model.progress.value} max={model.progress.max} aria-label={model.progress.label} />
             <Text variant="caption">{model.progress.label}</Text>
           </>
         )}
@@ -93,10 +81,10 @@ export const Inspector = ({ model, currency, animate, onSelect, onClose }: Props
     )}
 
     {model.alert && (
-      <Text role="alert" variant="small" weight="medium" tone="danger" className="flex items-start gap-2 rounded-xl bg-danger-bg px-3 py-2.5">
-        <Icon name="alert" size={15} className="mt-0.5 flex-none" />
-        {model.alert}
-      </Text>
+      <Alert variant="destructive">
+        <Icon name="alert" />
+        <AlertDescription>{model.alert}</AlertDescription>
+      </Alert>
     )}
 
     {model.bins && <BinMap columns={model.bins.columns} cells={model.bins.cells} label={`${model.title}: shelf map, ${model.bins.cells.length} slots`} />}

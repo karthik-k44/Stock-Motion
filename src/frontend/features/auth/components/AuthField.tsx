@@ -1,5 +1,7 @@
 import { CircleCheck, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { FieldDescription, FieldError } from '@/frontend/components/ui/field';
+import { Label } from '@/frontend/components/ui/label';
 import { Cn } from '@/frontend/lib/utils';
 
 type AuthFieldProps = {
@@ -13,7 +15,7 @@ type AuthFieldProps = {
 };
 
 /** The look of an input inside AuthField: the box around it carries the border and the focus ring. */
-export const AUTH_INPUT = 'block w-full border-0 bg-transparent py-0 pl-0 text-sm font-medium text-ink outline-none';
+export const AUTH_INPUT = 'h-auto rounded-none border-0 bg-transparent p-0 text-sm font-medium text-ink focus-visible:ring-0';
 
 export const AuthField = ({ id, label, icon: FieldIcon, error, hint, valid, children }: AuthFieldProps) => (
   <div>
@@ -26,21 +28,19 @@ export const AuthField = ({ id, label, icon: FieldIcon, error, hint, valid, chil
       <FieldIcon className="ml-3.5 size-[18px] flex-none text-ink-2" strokeWidth={1.8} aria-hidden />
       <span className="mx-3 h-8 w-px flex-none bg-line" aria-hidden />
       <div className="min-w-0 flex-1 py-2 pr-3">
-        <label htmlFor={id} className="block text-[11px] leading-4 text-muted-foreground">
+        <Label htmlFor={id} className="text-[11px] leading-4 font-normal text-muted-foreground">
           {label}
-        </label>
+        </Label>
         {children}
       </div>
       {valid && <CircleCheck className="mr-3 size-[18px] flex-none text-success" strokeWidth={2.2} aria-hidden />}
     </div>
     {error ? (
-      <p id={`${id}-error`} className="field-error mt-1.5" role="alert">
+      <FieldError id={`${id}-error`} className="mt-1.5">
         {error}
-      </p>
+      </FieldError>
     ) : hint ? (
-      <p id={`${id}-hint`} className="field-hint mt-1.5">
-        {hint}
-      </p>
+      <FieldDescription id={`${id}-hint`} className="mt-1.5">{hint}</FieldDescription>
     ) : null}
   </div>
 );

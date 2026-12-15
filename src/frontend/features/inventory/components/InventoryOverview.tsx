@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router';
-import { Badge } from '@/frontend/components/badge';
 import { HeroCard, StatCard } from '@/frontend/components/card';
-import { Skeleton } from '@/frontend/components/feedback';
+import { Badge } from '@/frontend/components/ui/badge';
+import { Skeleton } from '@/frontend/components/ui/skeleton';
 import { paths } from '@/frontend/config/paths';
 import { useCanOpen } from '@/frontend/features/businesses/lib/role-tabs';
 import { businessesService } from '@/frontend/features/businesses/services';
@@ -32,8 +32,8 @@ export const InventoryOverview = ({ onReview }: Props) => {
   if (!dashboard || !items) {
     return (
       <div className="overview" role="status" aria-label="Loading overview">
-        <Skeleton className="overview-lead" height={216} />
-        {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} height={100} />)}
+        <Skeleton className="overview-lead" style={{ height: 216 }} />
+        {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} style={{ height: 100 }} />)}
       </div>
     );
   }
@@ -64,7 +64,7 @@ export const InventoryOverview = ({ onReview }: Props) => {
         label="Need attention"
         value={attention}
         hint={`${kpis.lowStock} low · ${kpis.outOfStock} out`}
-        badge={kpis.outOfStock > 0 && <Badge tone="critical">{kpis.outOfStock} out</Badge>}
+        badge={kpis.outOfStock > 0 && <Badge variant="critical" dot>{kpis.outOfStock} out</Badge>}
         icon="alert"
         tone={kpis.outOfStock ? 'critical' : kpis.lowStock ? 'warning' : 'neutral'}
         onClick={attention ? () => onReview(kpis.outOfStock ? ItemFilterStatusTypeEnum.OUT : ItemFilterStatusTypeEnum.LOW) : undefined}

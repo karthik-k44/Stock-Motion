@@ -1,4 +1,4 @@
-import type { BadgeTone } from '@/frontend/components/badge';
+import type { BadgeTone } from '@/frontend/components/ui/badge';
 import { BuildNavigation } from '@/frontend/config/navigation';
 import { BaseRoleTypeEnum, type TemplateLabelsType, type TemplateRoleType } from '@/frontend/features/businesses/types';
 

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { ErrorState, SkeletonRows } from '@/frontend/components/feedback';
 import { PageHeader } from '@/frontend/components/layout';
+import { Checkbox } from '@/frontend/components/ui/checkbox';
+import { Label } from '@/frontend/components/ui/label';
 import { businessesService } from '@/frontend/features/businesses/services';
 import { useDocumentTitle } from '@/frontend/hooks/use-document-title';
 import { ZoneGrid } from './components/ZoneGrid';
@@ -25,10 +27,10 @@ export const Locations = () => {
         title={template.labels.locations}
         description={`Where everything is kept: the same ${template.labels.locations.toLowerCase()} as the live 3D world. Select an item to see it.`}
         actions={
-          <label className="check">
-            <input type="checkbox" checked={issuesOnly} onChange={(e) => setIssuesOnly(e.target.checked)} />
+          <Label className="cursor-pointer font-normal">
+            <Checkbox checked={issuesOnly} onCheckedChange={(next) => setIssuesOnly(next === true)} />
             Highlight low &amp; out of stock
-          </label>
+          </Label>
         }
       />
       {isPending ? (

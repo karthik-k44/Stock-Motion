@@ -1,10 +1,11 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
-import { Button } from '@/frontend/components/button';
 import { ErrorState, SkeletonRows } from '@/frontend/components/feedback';
 import { SegmentedControl } from '@/frontend/components/form';
-import { Button as UiButton } from '@/frontend/components/ui/button';
+import { Button } from '@/frontend/components/ui/button';
+import { Card } from '@/frontend/components/ui/card';
+import { Label } from '@/frontend/components/ui/label';
 import { paths } from '@/frontend/config/paths';
 import { CONTACT } from '@/frontend/features/landing/lib/landing-content';
 import { MoveRadio } from '@/frontend/features/onboarding/lib/onboarding-options';
@@ -42,9 +43,9 @@ const Chooser = ({ billing }: { billing: BillingResponseType }) => {
     <div className="grid gap-8">
       <div className="flex flex-wrap items-end gap-x-10 gap-y-5">
         <div className="grid gap-2">
-          <label htmlFor="plan-quantity" className="text-sm font-semibold text-ink">
+          <Label htmlFor="plan-quantity" className="text-sm font-semibold text-ink">
             How many inventories?
-          </label>
+          </Label>
           <InventoryStepper id="plan-quantity" label="inventories" value={choice.quantity} min={Math.max(1, owned)} max={billing.maxInventories} onChange={(quantity) => set({ quantity })} />
         </div>
         <div className="grid gap-2">
@@ -79,37 +80,39 @@ const Chooser = ({ billing }: { billing: BillingResponseType }) => {
         ))}
       </div>
 
-      <section aria-label="Your choice" className="rounded-2xl border border-line p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="m-0 text-sm text-ink-2">
-              {plan.name} · {Inventories(choice.quantity)} · {choice.interval === BillingIntervalTypeEnum.YEARLY ? 'yearly' : 'monthly'}
-            </p>
-            <p className="m-0 mt-0.5 flex flex-wrap items-baseline gap-x-2">
-              <span className="text-2xl font-bold tracking-tight text-ink tabular-nums">{FormatMoney(total, plan.currency)}</span>
-              <span className="text-sm text-muted-foreground">/ {PER[choice.interval]}</span>
-              {saving > 0 && <span className="text-sm font-semibold text-success">You save {FormatMoney(saving, plan.currency)} a year</span>}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            {canTrial && (
-              <Button loading={trial.isPending} onClick={startTrial}>
-                Start {billing.trialDays}-day free trial
+      <Card asChild className="block border-line p-5 sm:p-6 shadow-none">
+        <section aria-label="Your choice">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="m-0 text-sm text-ink-2">
+                {plan.name} · {Inventories(choice.quantity)} · {choice.interval === BillingIntervalTypeEnum.YEARLY ? 'yearly' : 'monthly'}
+              </p>
+              <p className="m-0 mt-0.5 flex flex-wrap items-baseline gap-x-2">
+                <span className="text-2xl font-bold tracking-tight text-ink tabular-nums">{FormatMoney(total, plan.currency)}</span>
+                <span className="text-sm text-muted-foreground">/ {PER[choice.interval]}</span>
+                {saving > 0 && <span className="text-sm font-semibold text-success">You save {FormatMoney(saving, plan.currency)} a year</span>}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              {canTrial && (
+                <Button variant="outline" loading={trial.isPending} onClick={startTrial}>
+                  Start {billing.trialDays}-day free trial
+                </Button>
+              )}
+              <Button className="cta-gradient px-5" onClick={() => navigate(paths.checkout(PlanChoiceQuery(choice)))}>
+                Continue to payment
+                <ArrowRight aria-hidden />
               </Button>
-            )}
-            <Button variant="primary" className="cta-gradient px-5" onClick={() => navigate(paths.checkout(PlanChoiceQuery(choice)))}>
-              Continue to payment
-              <ArrowRight aria-hidden />
-            </Button>
+            </div>
           </div>
-        </div>
-        {canTrial && (
-          <p className="m-0 mt-3 text-[13px] leading-relaxed text-muted-foreground">
-            Free trial: no payment now, all of Pro’s features for {Inventories(choice.quantity)}. When it ends, your plan is {plan.name} at{' '}
-            {FormatMoney(total, plan.currency)} / {PER[choice.interval]}. You pay only when you choose to.
-          </p>
-        )}
-      </section>
+          {canTrial && (
+            <p className="m-0 mt-3 text-[13px] leading-relaxed text-muted-foreground">
+              Free trial: no payment now, all of Pro’s features for {Inventories(choice.quantity)}. When it ends, your plan is {plan.name} at{' '}
+              {FormatMoney(total, plan.currency)} / {PER[choice.interval]}. You pay only when you choose to.
+            </p>
+          )}
+        </section>
+      </Card>
 
       <p className="m-0 text-sm text-ink-2">
         Need more than {billing.maxInventories} inventories, or help moving your stock across?{' '}
@@ -133,16 +136,16 @@ const PlansPage = () => {
       lead="Priced per inventory, so you pay for exactly what you run. Pay monthly or yearly, or start with a free trial and decide later."
       aside={
         inApp ? (
-          <UiButton asChild variant="ghost" size="sm" className="text-ink-2 hover:text-ink">
+          <Button asChild variant="ghost" size="sm" className="text-ink-2 hover:text-ink">
             <Link to={paths.billing}>
               <ArrowLeft aria-hidden />
               Back to billing
             </Link>
-          </UiButton>
+          </Button>
         ) : (
-          <UiButton asChild variant="ghost" size="sm" className="text-ink-2 hover:text-ink">
+          <Button asChild variant="ghost" size="sm" className="text-ink-2 hover:text-ink">
             <Link to={paths.join}>Joining a team instead?</Link>
-          </UiButton>
+          </Button>
         )
       }
     >

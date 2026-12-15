@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useContext, useSyncExternalStore } from 'react';
-import { ToastManager } from '@/frontend/components/toast/toast-manager';
 import type { ApiError } from '@/frontend/services/api-error';
 import { PatchWhere, useOptimisticMutation } from '@/frontend/services/optimistic';
 import { CONFIRM_DELETE_WORD } from '@/frontend/components/modal';
+import { toast } from '@/frontend/components/ui/sonner';
 import { Biz, Delete, Get, Patch, Post } from '@/frontend/services/request';
 import { sessionState } from '@/frontend/services/session-state';
 import { tokenStore } from '@/frontend/services/token-store';
@@ -74,7 +74,7 @@ const useCreateBusiness = () => {
       SelectBusiness(qc, business.id);
       qc.setQueryData(businessesKeys.detail(business.id), business);
       await qc.invalidateQueries({ queryKey: businessesKeys.mine() });
-      ToastManager.Success(`${business.name} is ready`, business.template.tagline);
+      toast.success(`${business.name} is ready`, { description: business.template.tagline });
     },
   });
 };
@@ -90,7 +90,7 @@ const useCreateBusinesses = () => {
       qc.setQueryData(businessesKeys.mine(), all);
       if (opened) SelectBusiness(qc, opened.id);
       const n = input.inventories.length;
-      ToastManager.Success(n === 1 ? 'Your inventory is ready' : `Your ${n} inventories are ready`, 'Switch between them from the menu at the top left');
+      toast.success(n === 1 ? 'Your inventory is ready' : `Your ${n} inventories are ready`, { description: 'Switch between them from the menu at the top left' });
     },
   });
 };
@@ -115,9 +115,9 @@ const useRenameBusiness = () => {
     mutationFn: ({ id, name }) => Patch(`/businesses/${id}`, { name }),
     onSuccess: async (business) => {
       await Promise.all([qc.invalidateQueries({ queryKey: businessesKeys.mine() }), qc.invalidateQueries({ queryKey: businessesKeys.detail(business.id) })]);
-      ToastManager.Success('Renamed', `It's now called ${business.name}`);
+      toast.success('Renamed', { description: `It's now called ${business.name}` });
     },
-    onError: (err) => ToastManager.Error('Not renamed', err.message),
+    onError: (err) => toast.error('Not renamed', { description: err.message }),
   });
 };
 
@@ -127,9 +127,9 @@ const useResetData = () => {
     mutationFn: () => Biz.Post('/reset', { confirm: CONFIRM_DELETE_WORD }),
     onSuccess: async () => {
       await qc.invalidateQueries({ predicate: (q) => !GLOBAL_KEYS.has(String(q.queryKey[0])) });
-      ToastManager.Success('All data cleared', 'Hidden from the app and kept in your records. Your team and settings stay.');
+      toast.success('All data cleared', { description: 'Hidden from the app and kept in your records. Your team and settings stay.' });
     },
-    onError: (err) => ToastManager.Error('Could not clear the data', err.message),
+    onError: (err) => toast.error('Could not clear the data', { description: err.message }),
   });
 };
 
@@ -145,9 +145,9 @@ const useDeleteBusiness = () => {
       const left = (await ListMine()).filter((b) => b.id !== id);
       if (sessionState.GetBusinessId() === id) SelectBusiness(qc, left[0]?.id ?? null);
       await qc.invalidateQueries({ queryKey: businessesKeys.mine() });
-      ToastManager.Success(`${name} deleted`, 'It no longer shows for anyone. Its records are kept.');
+      toast.success(`${name} deleted`, { description: 'It no longer shows for anyone. Its records are kept.' });
     },
-    onError: (err) => ToastManager.Error('Inventory not deleted', err.message),
+    onError: (err) => toast.error('Inventory not deleted', { description: err.message }),
   });
 };
 

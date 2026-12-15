@@ -1,4 +1,5 @@
 import { Text } from '@/frontend/components/text';
+import { Button } from '@/frontend/components/ui/button';
 import { Cn } from '@/frontend/lib/utils';
 import { FormatMoney, FormatNumber } from '@/frontend/utils/format';
 import { TONE_CLASSES } from '../lib/tones';
@@ -26,11 +27,11 @@ export const BinMap = ({ columns, cells, label }: { columns: number; cells: Worl
       {/* Cells keep the shelf's real columns but never shrink below a readable code; a wide shelf scrolls sideways. */}
       <div className="overflow-x-auto pb-1">
         <div className="grid gap-1.5" role="img" aria-label={`${label}: ${counts}`} style={{ gridTemplateColumns: `repeat(${columns}, minmax(36px, 1fr))` }}>
-        {cells.map((c) => (
-          <span key={c.code} title={c.label} className={Cn('grid h-7 min-w-0 place-items-center overflow-hidden rounded-lg px-0.5 font-mono text-[10px] font-semibold', BIN[c.status])}>
-            <span className="truncate">{c.code}</span>
-          </span>
-        ))}
+          {cells.map((c) => (
+            <span key={c.code} title={c.label} className={Cn('grid h-7 min-w-0 place-items-center overflow-hidden rounded-lg px-0.5 font-mono text-[10px] font-semibold', BIN[c.status])}>
+              <span className="truncate">{c.code}</span>
+            </span>
+          ))}
         </div>
       </div>
       <div className="flex flex-wrap gap-x-3 gap-y-1" aria-hidden>
@@ -97,14 +98,14 @@ export const FactList = ({ facts, empty, onSelect }: FactsProps) => {
         return (
           <li key={f.key} className="border-b border-line last:border-b-0">
             {f.select ? (
-              <button
-                type="button"
+              <Button
+                variant="unstyled"
                 onClick={() => onSelect(f.select!)}
                 className="flex w-full items-center gap-3 rounded-lg border-0 bg-transparent px-1 py-2.5 hover:bg-primary-50"
               >
                 {label}
                 {value}
-              </button>
+              </Button>
             ) : (
               <div className="flex items-center gap-3 px-1 py-2.5">
                 {label}

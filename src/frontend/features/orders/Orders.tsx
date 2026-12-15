@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { Button } from '@/frontend/components/button';
 import { EmptyState, ErrorState, SkeletonRows } from '@/frontend/components/feedback';
 import { ClearFilters, SearchInput, SegmentedControl } from '@/frontend/components/form';
 import { PageHeader } from '@/frontend/components/layout';
-import { Pagination } from '@/frontend/components/pagination';
+import { TablePagination } from '@/frontend/components/pagination';
+import { Button } from '@/frontend/components/ui/button';
+import { Card } from '@/frontend/components/ui/card';
 import { paths } from '@/frontend/config/paths';
 import { businessesService } from '@/frontend/features/businesses/services';
 import { useDebouncedValue } from '@/frontend/hooks/use-debounced-value';
@@ -51,10 +52,10 @@ export const Orders = () => {
       <PageHeader
         title={labels.orders}
         description={`${orderFlow.map((s) => s.label).join(' → ')}. Stock is reserved and used as each ${labels.order.toLowerCase()} moves along.`}
-        actions={<Button variant="primary" icon="plus" onClick={() => setCreating(true)}>New {labels.order.toLowerCase()}</Button>}
+        actions={<Button icon="plus" onClick={() => setCreating(true)}>New {labels.order.toLowerCase()}</Button>}
       />
       <div className={Cn('split', number && 'split-detail-open')}>
-        <section className="card card-flush split-list" aria-label={`${labels.order} list`}>
+        <Card role="region" className="gap-0 overflow-hidden p-0 split-list" aria-label={`${labels.order} list`}>
           <div className="filters filters-stack">
             <div className="flex items-center gap-2">
               <SearchInput label={`Search ${labels.orders.toLowerCase()}`} placeholder={`Number or ${labels.customer.toLowerCase()}…`} value={search} onChange={setSearch} busy={list.isFetching && !list.isPending} />
@@ -70,16 +71,16 @@ export const Orders = () => {
             <EmptyState
               icon={filtered ? 'search' : 'orders'}
               title={`No ${labels.orders.toLowerCase()} here`}
-              action={filtered ? <Button size="sm" onClick={clear}>Clear filters</Button> : <Button size="sm" onClick={() => setCreating(true)}>New {labels.order.toLowerCase()}</Button>}
+              action={filtered ? <Button variant="outline" size="sm" onClick={clear}>Clear filters</Button> : <Button variant="outline" size="sm" onClick={() => setCreating(true)}>New {labels.order.toLowerCase()}</Button>}
             />
           ) : (
             <OrderList orders={list.data.rows} selected={number} />
           )}
-          {list.data && <Pagination pagination={pagination} total={list.data.total} noun={labels.orders.toLowerCase()} compact className="split-foot" />}
-        </section>
-        <section className="card split-detail" aria-label="Detail">
+          {list.data && <TablePagination pagination={pagination} total={list.data.total} noun={labels.orders.toLowerCase()} compact className="split-foot" />}
+        </Card>
+        <Card role="region" className="split-detail block p-4" aria-label="Detail">
           {number ? <OrderDetail key={number} number={number} /> : <EmptyState icon="orders" title={`Select a ${labels.order.toLowerCase()}`}>See its lines and the next step.</EmptyState>}
-        </section>
+        </Card>
       </div>
       {creating && <NewOrderModal onClose={() => setCreating(false)} onSaved={(n) => (setCreating(false), navigate(paths.order(n)))} />}
     </div>

@@ -1,9 +1,10 @@
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useSearchParams } from 'react-router';
 import { ErrorState } from '@/frontend/components/feedback';
-import { Icon } from '@/frontend/components/icon';
+import { Button } from '@/frontend/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/frontend/components/ui/sheet';
 import { Skeleton } from '@/frontend/components/ui/skeleton';
+import { Spinner } from '@/frontend/components/ui/spinner';
 import { businessesService } from '@/frontend/features/businesses/services';
 import { dashboardService } from '@/frontend/features/dashboard/services';
 import { deliveriesService } from '@/frontend/features/deliveries/services';
@@ -175,13 +176,14 @@ export const World = () => {
                 <LiveBadge updatedAt={dashboard.dataUpdatedAt} connected={connected} />
               </div>
               {!wide && (
-                <button
-                  type="button"
+                <Button
+                  variant="outline"
+                  icon="layers"
                   onClick={() => setOverviewOpen(true)}
-                  className="absolute top-3 right-3 z-20 inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-surface/95 px-3 text-[13px] font-semibold text-ink shadow-card backdrop-blur hover:bg-sunken"
+                  className="absolute top-3 right-3 z-20 rounded-xl text-[13px] shadow-card"
                 >
-                  <Icon name="layers" size={15} /> Details
-                </button>
+                  Details
+                </Button>
               )}
               <CameraToolbar
                 className="absolute right-3 bottom-3 z-20"
@@ -192,7 +194,7 @@ export const World = () => {
             </>
           ) : (
             <div className="world-loading" role="status">
-              <span className="spinner spinner-lg" aria-hidden /> Building your world…
+              <Spinner className="size-7 text-primary" aria-hidden /> Building your world…
             </div>
           )}
         </div>

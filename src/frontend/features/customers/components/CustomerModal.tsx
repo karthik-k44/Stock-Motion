@@ -1,7 +1,10 @@
 import { useState } from 'react';
-import { Button } from '@/frontend/components/button';
-import { Field } from '@/frontend/components/form';
-import { Modal } from '@/frontend/components/modal';
+import { FormField } from '@/frontend/components/form';
+import { Alert, AlertDescription } from '@/frontend/components/ui/alert';
+import { Button } from '@/frontend/components/ui/button';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/frontend/components/ui/dialog';
+import { Input } from '@/frontend/components/ui/input';
+import { Textarea } from '@/frontend/components/ui/textarea';
 import { businessesService } from '@/frontend/features/businesses/services';
 import { FieldErrors } from '@/frontend/lib/form';
 import { customersService } from '../services';
@@ -36,30 +39,29 @@ export const CustomerModal = ({ customer, onClose, onSaved }: Props) => {
   };
 
   return (
-    <Modal
-      open
-      onClose={onClose}
-      title={customer ? `Edit ${customer.name}` : `Add a ${labels.customer.toLowerCase()}`}
-      footer={
-        <>
-          <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" loading={create.isPending || update.isPending} onClick={submit}>{customer ? 'Save' : 'Add'}</Button>
-        </>
-      }
-    >
-      <form className="form" onSubmit={(e) => (e.preventDefault(), submit())} noValidate>
-        {errors.form && <p className="form-error" role="alert">{errors.form}</p>}
-        {FIELDS.map((f) => (
-          <Field key={f.key} id={`cust-${f.key}`} label={f.label} error={errors[f.key]}>
-            {f.area ? (
-              <textarea id={`cust-${f.key}`} className="input" rows={2} maxLength={500} value={values[f.key]} onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))} />
-            ) : (
-              <input id={`cust-${f.key}`} className="input" type={f.type ?? 'text'} value={values[f.key]} aria-invalid={Boolean(errors[f.key])} onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))} />
-            )}
-          </Field>
-        ))}
-        <button type="submit" hidden />
-      </form>
-    </Modal>
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
+      <DialogContent aria-describedby={undefined}>
+        <DialogHeader>
+          <DialogTitle>{customer ? `Edit ${customer.name}` : `Add a ${labels.customer.toLowerCase()}`}</DialogTitle>
+        </DialogHeader>
+        <form className="form" onSubmit={(e) => (e.preventDefault(), submit())} noValidate>
+          {errors.form && <Alert variant="destructive"><AlertDescription>{errors.form}</AlertDescription></Alert>}
+          {FIELDS.map((f) => (
+            <FormField key={f.key} id={`cust-${f.key}`} label={f.label} error={errors[f.key]}>
+              {f.area ? (
+                <Textarea id={`cust-${f.key}`} rows={2} maxLength={500} value={values[f.key]} onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))} />
+              ) : (
+                <Input id={`cust-${f.key}`} type={f.type ?? 'text'} value={values[f.key]} aria-invalid={Boolean(errors[f.key])} onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))} />
+              )}
+            </FormField>
+          ))}
+          <Button type="submit" className="hidden" tabIndex={-1} aria-hidden />
+        </form>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button loading={create.isPending || update.isPending} onClick={submit}>{customer ? 'Save' : 'Add'}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };

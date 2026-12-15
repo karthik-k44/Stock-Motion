@@ -1,4 +1,4 @@
-import { Button } from '@/frontend/components/button';
+import { Button } from '@/frontend/components/ui/button';
 import { DEMO_ACCOUNT } from '../lib/demo-account';
 
 type Props = { busy: boolean; onUse: () => void };
@@ -13,7 +13,7 @@ export const DemoAccountNote = ({ busy, onUse }: Props) => (
         {DEMO_ACCOUNT.email} / {DEMO_ACCOUNT.password}
       </p>
     </div>
-    <Button size="sm" variant="secondary" className="flex-none" loading={busy} onClick={onUse}>
+    <Button size="sm" variant="outline" className="flex-none" loading={busy} onClick={onUse}>
       Try demo
     </Button>
   </aside>

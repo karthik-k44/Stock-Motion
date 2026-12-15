@@ -1,8 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router';
-import { Button } from '@/frontend/components/button';
 import { ErrorState, SkeletonRows } from '@/frontend/components/feedback';
-import { ToastManager } from '@/frontend/components/toast';
+import { Alert, AlertDescription } from '@/frontend/components/ui/alert';
+import { Button } from '@/frontend/components/ui/button';
+import { toast } from '@/frontend/components/ui/sonner';
 import { paths } from '@/frontend/config/paths';
 import { businessesService } from '@/frontend/features/businesses/services';
 import { useDocumentTitle } from '@/frontend/hooks/use-document-title';
@@ -55,15 +56,14 @@ export const AcceptInvite = () => {
           <p>
             Signed in as <strong>{session.data.email}</strong>.
           </p>
-          {accept.error && <p className="form-error" role="alert">{accept.error.message}</p>}
+          {accept.error && <Alert variant="destructive"><AlertDescription>{accept.error.message}</AlertDescription></Alert>}
           <Button
-            variant="primary"
-            className="btn-block"
+            className="w-full"
             loading={accept.isPending}
             onClick={() =>
               accept.mutate(token, {
                 onSuccess: (b) => {
-                  ToastManager.Success(`Welcome to ${invite.businessName}`);
+                  toast.success(`Welcome to ${invite.businessName}`);
                   void enter(b.id);
                 },
               })

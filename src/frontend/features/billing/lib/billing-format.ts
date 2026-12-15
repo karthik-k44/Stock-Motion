@@ -1,4 +1,4 @@
-import type { BadgeTone } from '@/frontend/components/badge';
+import type { BadgeTone } from '@/frontend/components/ui/badge';
 import { BillingIntervalTypeEnum, SubscriptionStatusTypeEnum, type BillingResponseType, type PlanResponseType } from '../types';
 
 /** ₹2,097 — an amount in the currency's smallest unit, shown in whole units (paise only when there are some). */

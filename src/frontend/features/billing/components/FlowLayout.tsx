@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Logo } from '@/frontend/components/logo';
-import { Toaster } from '@/frontend/components/toast';
+import { Toaster } from '@/frontend/components/ui/sonner';
 import { Cn } from '@/frontend/lib/utils';
 
 /** The three steps from signing up to working: choose a plan, pay (or skip with the trial), set up the inventories. */

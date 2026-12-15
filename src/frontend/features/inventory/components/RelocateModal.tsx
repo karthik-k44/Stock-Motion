@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Button } from '@/frontend/components/button';
-import { Field, Select } from '@/frontend/components/form';
-import { Modal } from '@/frontend/components/modal';
+import { FormField, OptionSelect } from '@/frontend/components/form';
+import { Button } from '@/frontend/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/frontend/components/ui/dialog';
 import { businessesService } from '@/frontend/features/businesses/services';
 import { locationsService } from '@/frontend/features/locations/services';
 import { inventoryService } from '../services';
@@ -28,33 +28,31 @@ export const RelocateModal = ({ item, onClose }: Props) => {
   };
 
   return (
-    <Modal
-      open
-      onClose={onClose}
-      size="sm"
-      title={`Move ${item.name}`}
-      description={`Currently ${current ? `in ${current.name}` : 'not stored anywhere'}.`}
-      footer={
-        <>
-          <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" disabled={isPending} onClick={submit}>Confirm move</Button>
-        </>
-      }
-    >
-      <Field id="relocate-to" label={`New ${template.labels.location.toLowerCase()}`} error={error} hint={!isPending && !options.length ? `Every ${template.labels.location.toLowerCase()} is taken` : undefined}>
-        <Select
-          id="relocate-to"
-          data-autofocus
-          value={target}
-          disabled={isPending}
-          options={[
-            { value: '', label: isPending ? 'Loading…' : 'Choose…' },
-            ...options.map((l) => ({ value: l.code, label: `${l.code} · ${l.name}${l.items.length ? ` (${l.items.length} items)` : ''}` })),
-            ...(item.location ? [{ value: OFF_SHELF, label: 'Take it off the shelf' }] : []),
-          ]}
-          onChange={(v) => (setTarget(v), setError(''))}
-        />
-      </Field>
-    </Modal>
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="sm:max-w-105">
+        <DialogHeader>
+          <DialogTitle>{`Move ${item.name}`}</DialogTitle>
+          <DialogDescription>{`Currently ${current ? `in ${current.name}` : 'not stored anywhere'}.`}</DialogDescription>
+        </DialogHeader>
+        <FormField id="relocate-to" label={`New ${template.labels.location.toLowerCase()}`} error={error} hint={!isPending && !options.length ? `Every ${template.labels.location.toLowerCase()} is taken` : undefined}>
+          <OptionSelect
+            id="relocate-to"
+            data-autofocus
+            value={target}
+            disabled={isPending}
+            options={[
+              { value: '', label: isPending ? 'Loading…' : 'Choose…' },
+              ...options.map((l) => ({ value: l.code, label: `${l.code} · ${l.name}${l.items.length ? ` (${l.items.length} items)` : ''}` })),
+              ...(item.location ? [{ value: OFF_SHELF, label: 'Take it off the shelf' }] : []),
+            ]}
+            onChange={(v) => (setTarget(v), setError(''))}
+          />
+        </FormField>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button disabled={isPending} onClick={submit}>Confirm move</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };

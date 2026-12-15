@@ -1,9 +1,10 @@
 import { Eye, EyeOff } from 'lucide-react';
 import { useState, type ComponentProps } from 'react';
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/frontend/components/ui/input-group';
 import { Cn } from '@/frontend/lib/utils';
 
 type PasswordInputProps = Omit<ComponentProps<'input'>, 'type'> & {
-  /** `static` lets the eye button fill a larger positioned box around the field */
+  /** Restyles the box around the field and its eye button */
   wrapperClassName?: string;
 };
 
@@ -14,21 +15,22 @@ type PasswordInputProps = Omit<ComponentProps<'input'>, 'type'> & {
 export const PasswordInput = ({ className, wrapperClassName, ...props }: PasswordInputProps) => {
   const [visible, setVisible] = useState(false);
   return (
-    <div className={Cn('relative', wrapperClassName)}>
-      <input {...props} type={visible ? 'text' : 'password'} className={Cn('input pr-10 [&::-ms-reveal]:hidden', className)} />
-      <button
-        type="button"
-        aria-label="Show password"
-        aria-pressed={visible}
-        aria-controls={props.id}
-        title={visible ? 'Hide password' : 'Show password'}
-        disabled={props.disabled}
-        onMouseDown={(e) => e.preventDefault()}
-        onClick={() => setVisible((v) => !v)}
-        className="absolute inset-y-0 right-0 grid w-10 cursor-pointer place-items-center rounded-r-lg border-0 bg-transparent p-0 text-muted-foreground transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {visible ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
-      </button>
-    </div>
+    <InputGroup className={wrapperClassName}>
+      <InputGroupInput {...props} type={visible ? 'text' : 'password'} className={Cn('[&::-ms-reveal]:hidden', className)} />
+      <InputGroupAddon align="inline-end" className="py-0">
+        <InputGroupButton
+          size="icon-xs"
+          aria-label="Show password"
+          aria-pressed={visible}
+          aria-controls={props.id}
+          title={visible ? 'Hide password' : 'Show password'}
+          disabled={props.disabled}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => setVisible((v) => !v)}
+        >
+          {visible ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
+        </InputGroupButton>
+      </InputGroupAddon>
+    </InputGroup>
   );
 };

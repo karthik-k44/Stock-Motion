@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { Badge } from '@/frontend/components/badge';
-import { Button } from '@/frontend/components/button';
-import { Card } from '@/frontend/components/card';
 import { EmptyState, ErrorState, SkeletonRows } from '@/frontend/components/feedback';
 import { PageHeader } from '@/frontend/components/layout';
-import { Pagination } from '@/frontend/components/pagination';
-import { ToastManager } from '@/frontend/components/toast/toast-manager';
+import { TablePagination } from '@/frontend/components/pagination';
+import { Badge } from '@/frontend/components/ui/badge';
+import { Button } from '@/frontend/components/ui/button';
+import { Card, CardContent } from '@/frontend/components/ui/card';
+import { toast } from '@/frontend/components/ui/sonner';
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/frontend/components/ui/table';
 import { paths } from '@/frontend/config/paths';
 import { useDocumentTitle } from '@/frontend/hooks/use-document-title';
 import { usePagination } from '@/frontend/hooks/use-pagination';
@@ -24,7 +25,7 @@ const useDownload = () => {
     try {
       await DownloadInvoicePdf(invoice);
     } catch (err) {
-      ToastManager.Error('Couldn’t download the invoice', err instanceof Error ? err.message : 'Try again');
+      toast.error('Couldn’t download the invoice', { description: err instanceof Error ? err.message : 'Try again' });
     } finally {
       setBusy(null);
     }
@@ -43,69 +44,71 @@ const InvoiceList = () => {
   if (!invoices.data.total) {
     return (
       <Card>
-        <EmptyState
-          icon="receipt"
-          title="No invoices yet"
-          action={
-            <Button variant="primary" onClick={() => navigate(paths.billing)}>
-              Go to billing
-            </Button>
-          }
-        >
-          An invoice appears here each time you pay for your plan.
-        </EmptyState>
+        <CardContent>
+          <EmptyState
+            icon="receipt"
+            title="No invoices yet"
+            action={
+              <Button onClick={() => navigate(paths.billing)}>
+                Go to billing
+              </Button>
+            }
+          >
+            An invoice appears here each time you pay for your plan.
+          </EmptyState>
+        </CardContent>
       </Card>
     );
   }
 
   return (
-    <Card flush>
-      <div className="table-wrap">
-        <table className="table">
-          <caption className="sr-only">Your invoices, newest first</caption>
-          <thead>
-            <tr>
-              <th scope="col">Invoice</th>
-              <th scope="col">Paid on</th>
-              <th scope="col">Plan</th>
-              <th scope="col">Service period</th>
-              <th scope="col" className="num">
+    <Card className="overflow-hidden">
+      <CardContent className="px-0">
+        <Table>
+          <TableCaption className="sr-only">Your invoices, newest first</TableCaption>
+          <TableHeader>
+            <TableRow>
+              <TableHead scope="col">Invoice</TableHead>
+              <TableHead scope="col">Paid on</TableHead>
+              <TableHead scope="col">Plan</TableHead>
+              <TableHead scope="col">Service period</TableHead>
+              <TableHead scope="col" className="num">
                 Amount
-              </th>
-              <th scope="col">Status</th>
-              <th scope="col">
+              </TableHead>
+              <TableHead scope="col">Status</TableHead>
+              <TableHead scope="col">
                 <span className="sr-only">Download</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {invoices.data.rows.map((inv) => (
-              <tr key={inv.id}>
-                <th scope="row">
+              <TableRow key={inv.id}>
+                <TableHead scope="row">
                   <Link to={paths.invoice(inv.id)} className="font-mono font-semibold text-ink underline-offset-2 hover:underline">
                     {inv.id}
                   </Link>
-                </th>
-                <td>{ShortDate(inv.paidAt)}</td>
-                <td>
+                </TableHead>
+                <TableCell>{ShortDate(inv.paidAt)}</TableCell>
+                <TableCell>
                   {inv.plan.name} · {Inventories(inv.quantity)} · {INTERVAL_LABEL[inv.interval]}
-                </td>
-                <td className="whitespace-nowrap">{PeriodText(inv)}</td>
-                <td className="num font-semibold">{FormatMoney(inv.amountMinor, inv.currency)}</td>
-                <td>
-                  <Badge tone={inv.status === InvoiceStatusTypeEnum.PAID ? 'good' : 'neutral'}>{inv.status === InvoiceStatusTypeEnum.PAID ? 'Paid' : 'Refunded'}</Badge>
-                </td>
-                <td className="text-right">
+                </TableCell>
+                <TableCell className="whitespace-nowrap">{PeriodText(inv)}</TableCell>
+                <TableCell className="num font-semibold">{FormatMoney(inv.amountMinor, inv.currency)}</TableCell>
+                <TableCell>
+                  <Badge variant={inv.status === InvoiceStatusTypeEnum.PAID ? 'good' : 'neutral'} dot>{inv.status === InvoiceStatusTypeEnum.PAID ? 'Paid' : 'Refunded'}</Badge>
+                </TableCell>
+                <TableCell className="text-right">
                   <Button size="sm" variant="ghost" icon="download" loading={busy === inv.id} onClick={() => void download(inv)} aria-label={`Download invoice ${inv.id} as PDF`}>
                     PDF
                   </Button>
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
-      </div>
-      <Pagination pagination={pagination} total={invoices.data.total} noun="invoices" />
+          </TableBody>
+        </Table>
+        <TablePagination pagination={pagination} total={invoices.data.total} noun="invoices" />
+      </CardContent>
     </Card>
   );
 };
@@ -121,7 +124,7 @@ const InvoiceDetail = ({ id }: { id: string }) => {
         <Link to={paths.invoices} className="text-sm font-semibold text-ink-2 hover:text-ink">
           ← All invoices
         </Link>
-        <Button variant="primary" loading={busy === invoice.data.id} onClick={() => void download(invoice.data)}>
+        <Button loading={busy === invoice.data.id} onClick={() => void download(invoice.data)}>
           Download PDF
         </Button>
       </div>

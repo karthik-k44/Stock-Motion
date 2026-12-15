@@ -1,5 +1,6 @@
-import { Button } from '@/frontend/components/button';
 import { ConfirmManager } from '@/frontend/components/modal';
+import { Alert, AlertDescription } from '@/frontend/components/ui/alert';
+import { Button } from '@/frontend/components/ui/button';
 import { businessesService } from '@/frontend/features/businesses/services';
 import { IsManagementRole } from '@/frontend/features/businesses/types';
 import { NextStage, OpenLines, OpenUnits, ShortagesFromError, StageOf } from '../lib/order-flow';
@@ -45,7 +46,7 @@ export const OrderActions = ({ order, onEditLines }: { order: OrderResponseType;
   return (
     <div className="order-actions">
       {advance.error && (
-        <div className="alert alert-critical" role="alert">
+        <Alert variant="destructive"><AlertDescription>
           <p className="strong">{advance.error.message}</p>
           {shortages.length > 0 && (
             <ul>
@@ -54,19 +55,19 @@ export const OrderActions = ({ order, onEditLines }: { order: OrderResponseType;
               ))}
             </ul>
           )}
-        </div>
+        </AlertDescription></Alert>
       )}
       {stage?.consumeLines && open.length > 0 && (
-        <Button icon="box" loading={consume.isPending} onClick={() => consume.mutate({ number: order.number })}>
+        <Button variant="outline" icon="box" loading={consume.isPending} onClick={() => consume.mutate({ number: order.number })}>
           {labels.consume} all remaining
         </Button>
       )}
       {next && (
-        <Button variant="primary" icon="play" disabled={blocked} title={blocked ? `${labels.consume} every line first` : undefined} onClick={move}>
+        <Button icon="play" disabled={blocked} title={blocked ? `${labels.consume} every line first` : undefined} onClick={move}>
           {next.action ?? next.label}
         </Button>
       )}
-      {!order.reserves && order.doneUnits === 0 && <Button icon="edit" onClick={onEditLines}>Edit lines</Button>}
+      {!order.reserves && order.doneUnits === 0 && <Button variant="outline" icon="edit" onClick={onEditLines}>Edit lines</Button>}
       {IsManagementRole(business.role) && (
         <Button
           variant="ghost"

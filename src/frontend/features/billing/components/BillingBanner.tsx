@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { Alert, AlertDescription } from '@/frontend/components/ui/alert';
 import { paths } from '@/frontend/config/paths';
 import { businessesService } from '@/frontend/features/businesses/services';
 import { DaysLeft, PER } from '../lib/billing-format';
@@ -38,13 +39,13 @@ export const BillingBanner = () => {
   if (!message) return null;
 
   return (
-    <div role="status" className="note mx-4 mt-4 flex flex-wrap items-center justify-between gap-3 sm:mx-6 sm:mt-6">
+    <Alert role="status" variant="warning" className="mx-4 mt-4 flex flex-wrap items-center justify-between gap-3 sm:mx-6 sm:mt-6"><AlertDescription>
       <span>{message}</span>
       {business.access.ownerIsYou && (
         <Link to={business.access.writable ? paths.billing : paths.plans} className="font-semibold text-ink underline underline-offset-2">
           Choose a plan
         </Link>
       )}
-    </div>
+    </AlertDescription></Alert>
   );
 };
