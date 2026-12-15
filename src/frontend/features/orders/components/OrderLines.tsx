@@ -1,4 +1,6 @@
-import { Button } from '@/frontend/components/button';
+import { Badge } from '@/frontend/components/ui/badge';
+import { Button } from '@/frontend/components/ui/button';
+import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/frontend/components/ui/table';
 import { businessesService } from '@/frontend/features/businesses/services';
 import type { ItemResponseType } from '@/frontend/features/inventory/types';
 import { useItemDrawer } from '@/frontend/hooks/use-item-drawer';
@@ -19,61 +21,59 @@ export const OrderLines = ({ order, stock }: Props) => {
   const before = !order.reserves && !order.closed;
 
   return (
-    <div className="table-wrap">
-      <table className="table table-compact">
-        <caption className="sr-only">Lines on {order.number}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Item</th>
-            <th scope="col">{labels.location}</th>
-            <th scope="col" className="num">Qty</th>
-            <th scope="col" className="num">{before ? 'Available' : labels.consumed}</th>
-            <th scope="col" className="num">Amount</th>
-            {working && <th scope="col"><span className="sr-only">Action</span></th>}
-          </tr>
-        </thead>
-        <tbody>
-          {order.lines.map((l) => {
-            const item = stock.get(l.sku);
-            const done = l.done >= l.qty;
-            const short = before && l.kind !== 'SERVICE' && (item?.available ?? 0) < l.qty;
-            return (
-              <tr key={l.sku}>
-                <th scope="row">
-                  <button type="button" className="row-title" onClick={() => drawer.open(l.sku)}>
-                    <span className="cell-strong">{l.name}</span>
-                    <span className="cell-sub mono">{l.sku}{l.kind === 'MADE' ? ` · ${labels.made.toLowerCase()}` : ''}</span>
-                  </button>
-                </th>
-                <td className="mono">{l.location ?? 'Not set'}</td>
-                <td className="num">{FormatQty(l.qty, l.unit)}</td>
-                <td className={short ? 'num text-critical' : 'num'}>
-                  {before ? (l.kind === 'SERVICE' ? 'n/a' : (item?.available ?? 'n/a')) : done ? `✓ ${l.done}` : `${l.done} / ${l.qty}`}
-                </td>
-                <td className="num">{FormatMoney(l.qty * l.unitPrice, business.currency)}</td>
-                {working && (
-                  <td className="cell-actions">
-                    {done ? (
-                      <span className="tag tag-good">{labels.consumed}</span>
-                    ) : (
-                      <Button size="sm" icon="box" onClick={() => consume.mutate({ number: order.number, sku: l.sku })}>
-                        {labels.consume}
-                      </Button>
-                    )}
-                  </td>
-                )}
-              </tr>
-            );
-          })}
-        </tbody>
-        <tfoot>
-          <tr>
-            <th scope="row" colSpan={4} className="num">Total</th>
-            <td className="num strong">{FormatMoney(order.total, business.currency)}</td>
-            {working && <td />}
-          </tr>
-        </tfoot>
-      </table>
-    </div>
+    <Table density="compact">
+      <TableCaption className="sr-only">Lines on {order.number}</TableCaption>
+      <TableHeader>
+        <TableRow>
+          <TableHead scope="col">Item</TableHead>
+          <TableHead scope="col">{labels.location}</TableHead>
+          <TableHead scope="col" className="num">Qty</TableHead>
+          <TableHead scope="col" className="num">{before ? 'Available' : labels.consumed}</TableHead>
+          <TableHead scope="col" className="num">Amount</TableHead>
+          {working && <TableHead scope="col"><span className="sr-only">Action</span></TableHead>}
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {order.lines.map((l) => {
+          const item = stock.get(l.sku);
+          const done = l.done >= l.qty;
+          const short = before && l.kind !== 'SERVICE' && (item?.available ?? 0) < l.qty;
+          return (
+            <TableRow key={l.sku}>
+              <TableHead scope="row">
+                <Button variant="unstyled" className="row-title" onClick={() => drawer.open(l.sku)}>
+                  <span className="cell-strong">{l.name}</span>
+                  <span className="cell-sub mono">{l.sku}{l.kind === 'MADE' ? ` · ${labels.made.toLowerCase()}` : ''}</span>
+                </Button>
+              </TableHead>
+              <TableCell className="mono">{l.location ?? 'Not set'}</TableCell>
+              <TableCell className="num">{FormatQty(l.qty, l.unit)}</TableCell>
+              <TableCell className={short ? 'num text-critical' : 'num'}>
+                {before ? (l.kind === 'SERVICE' ? 'n/a' : (item?.available ?? 'n/a')) : done ? `✓ ${l.done}` : `${l.done} / ${l.qty}`}
+              </TableCell>
+              <TableCell className="num">{FormatMoney(l.qty * l.unitPrice, business.currency)}</TableCell>
+              {working && (
+                <TableCell className="cell-actions">
+                  {done ? (
+                    <Badge variant="good" size="sm">{labels.consumed}</Badge>
+                  ) : (
+                    <Button variant="outline" size="sm" icon="box" onClick={() => consume.mutate({ number: order.number, sku: l.sku })}>
+                      {labels.consume}
+                    </Button>
+                  )}
+                </TableCell>
+              )}
+            </TableRow>
+          );
+        })}
+      </TableBody>
+      <TableFooter>
+        <TableRow>
+          <TableHead scope="row" colSpan={4} className="num">Total</TableHead>
+          <TableCell className="num strong">{FormatMoney(order.total, business.currency)}</TableCell>
+          {working && <TableCell />}
+        </TableRow>
+      </TableFooter>
+    </Table>
   );
 };

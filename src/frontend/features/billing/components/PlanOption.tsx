@@ -1,4 +1,6 @@
 import { Check, Minus } from 'lucide-react';
+import { Badge } from '@/frontend/components/ui/badge';
+import { Button } from '@/frontend/components/ui/button';
 import { Cn } from '@/frontend/lib/utils';
 import { FormatMoney, Inventories, PER, PricePerInventory, TotalFor } from '../lib/billing-format';
 import { PlanCodeEnum, type BillingIntervalTypeEnum, type PlanResponseType } from '../types';
@@ -26,8 +28,8 @@ export const PlanOption = ({ plan, interval, quantity, selected, tabbable, onSel
   const each = PricePerInventory(plan, interval) ?? 0;
   const members = plan.limits.maxMembers;
   return (
-    <button
-      type="button"
+    <Button
+      variant="unstyled"
       role="radio"
       aria-checked={selected}
       aria-label={`${plan.name}, ${FormatMoney(each, plan.currency)} per inventory a ${PER[interval]}`}
@@ -39,7 +41,7 @@ export const PlanOption = ({ plan, interval, quantity, selected, tabbable, onSel
       )}
     >
       {plan.code === PlanCodeEnum.PRO && (
-        <span className="absolute -top-3 left-6 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">Most popular</span>
+        <Badge className="absolute -top-3 left-6 px-3 py-1">Most popular</Badge>
       )}
       <span className="flex items-center justify-between gap-3">
         <span className="text-lg font-bold text-ink">{plan.name}</span>
@@ -63,6 +65,6 @@ export const PlanOption = ({ plan, interval, quantity, selected, tabbable, onSel
           {FormatMoney(TotalFor(plan, interval, quantity), plan.currency)} / {PER[interval]}
         </span>
       </span>
-    </button>
+    </Button>
   );
 };

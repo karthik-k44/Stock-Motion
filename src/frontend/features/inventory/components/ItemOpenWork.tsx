@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { Badge } from '@/frontend/components/ui/badge';
 import { paths } from '@/frontend/config/paths';
 import { useCanOpen } from '@/frontend/features/businesses/lib/role-tabs';
 import { businessesService } from '@/frontend/features/businesses/services';
@@ -18,13 +19,13 @@ export const ItemOpenWork = ({ item }: { item: ItemDetailResponseType }) => {
       {item.openOrders.map((o) => (
         <li key={o.number}>
           {canOpen(AppTabEnum.ORDERS) ? <Link to={paths.order(o.number)} className="link mono">{o.number}</Link> : <span className="mono">{o.number}</span>} {o.customerName} · {o.qty - o.done} {item.unit} to {template.labels.consume.toLowerCase()}
-          <span className={reserving.has(o.status) ? 'tag tag-reserved' : 'tag'}>{reserving.has(o.status) ? 'Reserved' : 'Not reserved yet'}</span>
+          <Badge variant={reserving.has(o.status) ? 'reserved' : 'neutral'} size="sm" className="ml-1.5">{reserving.has(o.status) ? 'Reserved' : 'Not reserved yet'}</Badge>
         </li>
       ))}
       {item.incomingDeliveries.map((d) => (
         <li key={d.number}>
           {canOpen(AppTabEnum.DELIVERIES) ? <Link to={paths.delivery(d.number)} className="link mono">{d.number}</Link> : <span className="mono">{d.number}</span>} {d.supplierName} · +{d.expected} {item.unit} expected {FormatDateTime(d.expectedAt)}
-          <span className="tag tag-incoming">Incoming</span>
+          <Badge variant="incoming" size="sm" className="ml-1.5">Incoming</Badge>
         </li>
       ))}
     </ul>

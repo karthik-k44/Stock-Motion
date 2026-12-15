@@ -1,4 +1,4 @@
-import type { BadgeTone } from '@/frontend/components/badge';
+import type { BadgeTone } from '@/frontend/components/ui/badge';
 import type { IconName } from '@/frontend/components/icon';
 import type { TemplateResponseType } from '@/frontend/features/businesses/types';
 import type { SummaryResponseType } from '@/frontend/features/dashboard/types';

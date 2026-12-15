@@ -43,9 +43,7 @@
   --mono: var(--font-mono);
 }
 
-*,
-*::before,
-*::after {
+*, *::before, *::after {
   box-sizing: border-box;
 }
 
@@ -134,32 +132,12 @@ table {
 }
 .skip-link:focus { top: 12px; }
 
-.spinner {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  animation: spin 0.7s linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
 
 /* Reduced motion (OS setting or the in-app "Motion: off") */
-html.reduce-motion *,
-html.reduce-motion *::before,
-html.reduce-motion *::after {
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
   animation-duration: 0.001ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
   transition-delay: 0s !important;
   scroll-behavior: auto !important;
-}
-html.reduce-motion .spinner {
-  animation: none !important;
-  border-right-color: currentColor;
-  opacity: 0.5;
 }

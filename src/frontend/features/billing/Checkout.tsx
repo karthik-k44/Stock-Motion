@@ -1,10 +1,14 @@
 import { ArrowLeft, CircleCheck } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
-import { Button } from '@/frontend/components/button';
 import { ErrorState, SkeletonRows } from '@/frontend/components/feedback';
-import { describedBy, Field } from '@/frontend/components/form';
-import { Button as UiButton } from '@/frontend/components/ui/button';
+import { describedBy, FormField } from '@/frontend/components/form';
+import { Alert, AlertDescription } from '@/frontend/components/ui/alert';
+import { Button } from '@/frontend/components/ui/button';
+import { Card } from '@/frontend/components/ui/card';
+import { Checkbox } from '@/frontend/components/ui/checkbox';
+import { Input } from '@/frontend/components/ui/input';
+import { Label } from '@/frontend/components/ui/label';
 import { paths } from '@/frontend/config/paths';
 import { authService } from '@/frontend/features/auth/services';
 import type { AccountResponseType } from '@/frontend/features/auth/types';
@@ -29,7 +33,7 @@ const MobileDigits = (raw: string): string | null => {
 const Paid = ({ billing }: { billing: BillingResponseType }) => {
   const next = NextAfterPlan(billing, paths.onboarding, paths.dashboard);
   return (
-    <div className="mx-auto grid max-w-130 justify-items-center gap-3 rounded-2xl border border-line p-8 text-center">
+    <Card className="mx-auto grid max-w-130 justify-items-center gap-3 border-line p-8 text-center shadow-none">
       <CircleCheck className="size-14 text-success" strokeWidth={1.75} aria-hidden />
       <h2 className="m-0 text-2xl font-bold text-ink">Payment received</h2>
       <p className="m-0 text-[15px] leading-relaxed text-ink-2">
@@ -38,19 +42,19 @@ const Paid = ({ billing }: { billing: BillingResponseType }) => {
       </p>
       <div className="mt-3 flex flex-wrap justify-center gap-3">
         {next === paths.onboarding && (
-          <UiButton asChild className="cta-gradient h-11 px-6 text-[15px] font-semibold">
+          <Button asChild className="cta-gradient h-11 px-6 text-[15px] font-semibold">
             <Link to={paths.onboarding} replace>
               Set up your inventories
             </Link>
-          </UiButton>
+          </Button>
         )}
-        <UiButton asChild variant={next === paths.onboarding ? 'outline' : 'default'} className={Cn('h-11 px-6 text-[15px] font-semibold', next !== paths.onboarding && 'cta-gradient')}>
+        <Button asChild variant={next === paths.onboarding ? 'outline' : 'default'} className={Cn('h-11 px-6 text-[15px] font-semibold', next !== paths.onboarding && 'cta-gradient')}>
           <Link to={paths.dashboard} replace>
             Go to dashboard
           </Link>
-        </UiButton>
+        </Button>
       </div>
-    </div>
+    </Card>
   );
 };
 
@@ -100,15 +104,15 @@ const PaymentForm = ({ billing, account, choice }: { billing: BillingResponseTyp
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-start">
       {billing.checkout === CheckoutModeTypeEnum.NONE ? (
-        <p className="note">Payments aren’t set up on this server yet, so plans can’t be bought here.</p>
+        <Alert variant="warning"><AlertDescription>Payments aren’t set up on this server yet, so plans can’t be bought here.</AlertDescription></Alert>
       ) : (
         <form onSubmit={submit} noValidate className="grid gap-8">
           {billing.testMode && (
-            <p className="note">
+            <Alert variant="warning"><AlertDescription>
               {manual
                 ? 'Development mode: no Razorpay keys are set, so paying switches the plan at once, with no charge.'
                 : 'Test platform: no real money moves. Pay by Card with the test card 4100 2800 0000 1007, any future expiry and any CVV. If Razorpay asks to verify your mobile number for saved cards, skip it; on the test bank page, any 4 to 10 digit OTP succeeds.'}
-            </p>
+            </AlertDescription></Alert>
           )}
 
           <section aria-labelledby="pay-details" className="grid gap-4">
@@ -116,10 +120,10 @@ const PaymentForm = ({ billing, account, choice }: { billing: BillingResponseTyp
               Billing details
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field id="pay-name" label="Name on the bill" error={errors.name}>
-                <input
+              <FormField id="pay-name" label="Name on the bill" error={errors.name}>
+                <Input
                   id="pay-name"
-                  className="input h-11"
+                  className="h-11"
                   autoComplete="name"
                   maxLength={80}
                   value={name}
@@ -127,15 +131,15 @@ const PaymentForm = ({ billing, account, choice }: { billing: BillingResponseTyp
                   aria-invalid={Boolean(errors.name)}
                   aria-describedby={describedBy('pay-name', errors.name)}
                 />
-              </Field>
-              <Field id="pay-phone" label="Mobile number" error={errors.phone} hint="Razorpay sends payment updates to it">
+              </FormField>
+              <FormField id="pay-phone" label="Mobile number" error={errors.phone} hint="Razorpay sends payment updates to it">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-medium text-ink-2" aria-hidden>
                     +91
                   </span>
-                  <input
+                  <Input
                     id="pay-phone"
-                    className="input h-11"
+                    className="h-11"
                     type="tel"
                     inputMode="tel"
                     autoComplete="tel-national"
@@ -147,10 +151,10 @@ const PaymentForm = ({ billing, account, choice }: { billing: BillingResponseTyp
                     aria-describedby={describedBy('pay-phone', errors.phone, true)}
                   />
                 </div>
-              </Field>
-              <Field id="pay-email" label="Email for the receipt" hint="Your account’s email">
-                <input id="pay-email" className="input h-11" value={account.email} readOnly aria-describedby={describedBy('pay-email', undefined, true)} />
-              </Field>
+              </FormField>
+              <FormField id="pay-email" label="Email for the receipt" hint="Your account’s email">
+                <Input id="pay-email" className="h-11" value={account.email} readOnly aria-describedby={describedBy('pay-email', undefined, true)} />
+              </FormField>
             </div>
           </section>
 
@@ -162,31 +166,30 @@ const PaymentForm = ({ billing, account, choice }: { billing: BillingResponseTyp
           </section>
 
           <div className="grid gap-4">
-            <label className="flex items-start gap-3 text-sm leading-relaxed text-ink">
-              <input
-                type="checkbox"
-                className="mt-1 size-4 flex-none accent-(--color-primary)"
+            <Label className="items-start gap-3 text-sm leading-relaxed font-normal text-ink">
+              <Checkbox
+                className="mt-1"
                 checked={agreed}
-                onChange={(e) => setAgreed(e.target.checked)}
+                onCheckedChange={(next) => setAgreed(next === true)}
                 aria-invalid={Boolean(errors.agreed)}
                 aria-describedby={errors.agreed ? 'pay-agreed-error' : undefined}
               />
               <span>
                 I’m paying {total} for {plan.name}, {Inventories(choice.quantity)}, for one {PER[choice.interval]}.
               </span>
-            </label>
+            </Label>
             {errors.agreed && (
-              <p id="pay-agreed-error" className="form-error m-0" role="alert">
+              <Alert id="pay-agreed-error" variant="destructive"><AlertDescription>
                 {errors.agreed}
-              </p>
+              </AlertDescription></Alert>
             )}
             {pay.error && (
-              <p className="form-error m-0" role="alert">
+              <Alert variant="destructive"><AlertDescription>
                 {pay.error.message}
-              </p>
+              </AlertDescription></Alert>
             )}
             <div className="flex flex-wrap items-center gap-3">
-              <Button type="submit" variant="primary" loading={pay.isPending} disabled={!payable} className="cta-gradient h-12 min-w-48 px-6 text-[15px]">
+              <Button type="submit" loading={pay.isPending} disabled={!payable} className="cta-gradient h-12 min-w-48 px-6 text-[15px]">
                 {manual ? `Activate ${plan.name}` : `Pay ${total}`}
               </Button>
               <Button variant="ghost" onClick={() => navigate(`${paths.plans}?${PlanChoiceQuery(choice)}`)} disabled={pay.isPending}>
@@ -222,12 +225,12 @@ const CheckoutPage = () => {
       title="Confirm and pay"
       lead="Check your order, tell us how you’d like to pay, and Razorpay opens on that method to finish securely."
       aside={
-        <UiButton asChild variant="ghost" size="sm" className="text-ink-2 hover:text-ink">
+        <Button asChild variant="ghost" size="sm" className="text-ink-2 hover:text-ink">
           <Link to={paths.plans}>
             <ArrowLeft aria-hidden />
             Plans
           </Link>
-        </UiButton>
+        </Button>
       }
     >
       {body()}

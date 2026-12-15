@@ -1,5 +1,7 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Button } from '@/frontend/components/button';
+import { useState, type ReactNode } from 'react';
+import { Button } from '@/frontend/components/ui/button';
+import { Sheet, SheetContent, SheetTitle } from '@/frontend/components/ui/sheet';
+import { useMediaQuery } from '@/frontend/hooks/use-media-query';
 import type { NavItemType } from './nav-type';
 import { Sidebar } from './Sidebar';
 
@@ -17,20 +19,24 @@ type AppLayoutProps = {
 export const AppLayout = ({ nav, badges, topbarStart, topbarEnd, sidebarFooter, brand, busy, children }: AppLayoutProps) => {
   const [menuOpen, setMenuOpen] = useState(false);
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false);
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [menuOpen]);
+  const narrow = useMediaQuery('(max-width: 900px)');
+  const sidebar = (className?: string) => <Sidebar nav={nav} badges={badges} className={className} onNavigate={() => setMenuOpen(false)} footer={sidebarFooter} brand={brand} />;
 
   return (
     <div className="shell">
       <a href="#main" className="skip-link">
         Skip to content
       </a>
-      <Sidebar nav={nav} badges={badges} open={menuOpen} onNavigate={() => setMenuOpen(false)} footer={sidebarFooter} brand={brand} />
-      {menuOpen && <div className="scrim" aria-hidden onClick={() => setMenuOpen(false)} />}
+      {narrow ? (
+        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+          <SheetContent side="left" showCloseButton={false} aria-describedby={undefined} className="w-(--sidebar-w) gap-0 sm:max-w-none">
+            <SheetTitle className="sr-only">Navigation</SheetTitle>
+            {sidebar('sidebar-sheet')}
+          </SheetContent>
+        </Sheet>
+      ) : (
+        sidebar()
+      )}
       <div className="shell-main">
         <header className="topbar">
           <Button
@@ -39,8 +45,7 @@ export const AppLayout = ({ nav, badges, topbarStart, topbarEnd, sidebarFooter, 
             className="min-[901px]:hidden"
             aria-label="Open navigation"
             aria-expanded={menuOpen}
-            aria-controls="app-nav"
-            onClick={() => setMenuOpen((v) => !v)}
+            onClick={() => setMenuOpen(true)}
           />
           <div className="topbar-start">{topbarStart}</div>
           <div className="topbar-end">{topbarEnd}</div>

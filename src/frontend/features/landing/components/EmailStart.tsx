@@ -1,6 +1,8 @@
 import { useId, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { Button } from '@/frontend/components/ui/button';
+import { Input } from '@/frontend/components/ui/input';
+import { Label } from '@/frontend/components/ui/label';
 import { paths } from '@/frontend/config/paths';
 import { Cn } from '@/frontend/lib/utils';
 
@@ -18,10 +20,10 @@ export const EmailStart = ({ className }: { className?: string }) => {
   };
   return (
     <form onSubmit={submit} className={Cn('flex w-full max-w-md flex-col gap-2 sm:flex-row', className)}>
-      <label htmlFor={id} className="sr-only">
+      <Label htmlFor={id} className="sr-only">
         Work email
-      </label>
-      <input
+      </Label>
+      <Input
         id={id}
         type="email"
         autoComplete="email"

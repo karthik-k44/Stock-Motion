@@ -1,12 +1,16 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
-import { Button } from '@/frontend/components/button';
-import { describedBy, Field, Select } from '@/frontend/components/form';
+import { describedBy, FormField, OptionSelect } from '@/frontend/components/form';
 import { Text } from '@/frontend/components/text';
+import { Button } from '@/frontend/components/ui/button';
+import { Checkbox } from '@/frontend/components/ui/checkbox';
+import { FieldError } from '@/frontend/components/ui/field';
+import { Input } from '@/frontend/components/ui/input';
+import { InputGroup, InputGroupInput } from '@/frontend/components/ui/input-group';
+import { Label } from '@/frontend/components/ui/label';
+import { Textarea } from '@/frontend/components/ui/textarea';
 import { FieldErrors } from '@/frontend/lib/form';
 import { ContactMailto, ContactSchema, COUNTRY_CODES, DialCode } from '../lib/contact-form';
 import { CONTACT } from '../lib/landing-content';
-
-const INPUT = 'h-10 rounded-lg border-line-strong';
 
 type TextField = 'firstName' | 'email' | 'phone' | 'message';
 
@@ -37,41 +41,40 @@ export const ContactForm = () => {
 
   return (
     <form className="grid gap-4" onSubmit={submit} noValidate>
-      <Field id="contact-firstName" label="First name" error={errors.firstName}>
-        <input className={`input ${INPUT}`} autoComplete="given-name" placeholder="First name" {...input('firstName')} />
-      </Field>
-      <Field id="contact-email" label="Email" error={errors.email}>
-        <input className={`input ${INPUT}`} type="email" autoComplete="email" placeholder="you@company.com" {...input('email')} />
-      </Field>
-      <Field id="contact-phone" label="Phone number (optional)" error={errors.phone}>
-        <div className="input flex h-10 items-center gap-0 rounded-lg border-line-strong p-0 focus-within:border-(--focus) focus-within:outline-2 focus-within:outline-(--focus)">
-          <Select
+      <FormField id="contact-firstName" label="First name" error={errors.firstName}>
+        <Input className="h-10" autoComplete="given-name" placeholder="First name" {...input('firstName')} />
+      </FormField>
+      <FormField id="contact-email" label="Email" error={errors.email}>
+        <Input className="h-10" type="email" autoComplete="email" placeholder="you@company.com" {...input('email')} />
+      </FormField>
+      <FormField id="contact-phone" label="Phone number (optional)" error={errors.phone}>
+        <InputGroup className="h-10">
+          <OptionSelect
             aria-label="Country code"
             className="h-full w-[72px] flex-none rounded-lg border-0 bg-transparent px-2.5 shadow-none focus-visible:ring-0"
             value={values.country}
             options={COUNTRY_CODES.map((c) => ({ value: c.code, label: c.code }))}
             onChange={(country) => setValues((v) => ({ ...v, country }))}
           />
-          <input className="h-full min-w-0 flex-1 border-0 bg-transparent px-1.5 outline-none" type="tel" autoComplete="tel-national" placeholder={`${DialCode(values.country)} (555) 000-0000`} {...input('phone')} />
-        </div>
-      </Field>
-      <Field id="contact-message" label="Message" error={errors.message}>
-        <textarea className="input rounded-lg border-line-strong" rows={4} placeholder="Leave us a message…" {...input('message')} />
-      </Field>
+          <InputGroupInput className="h-full px-1.5" type="tel" autoComplete="tel-national" placeholder={`${DialCode(values.country)} (555) 000-0000`} {...input('phone')} />
+        </InputGroup>
+      </FormField>
+      <FormField id="contact-message" label="Message" error={errors.message}>
+        <Textarea className="rounded-lg border-line-strong" rows={4} placeholder="Leave us a message…" {...input('message')} />
+      </FormField>
       <div>
-        <label className="check text-ink-2">
-          <input
-            type="checkbox"
+        <Label className="font-normal text-ink-2">
+          <Checkbox
             checked={values.consent}
-            onChange={(e) => setValues((v) => ({ ...v, consent: e.target.checked }))}
+            onCheckedChange={(next) => setValues((v) => ({ ...v, consent: next === true }))}
             aria-invalid={Boolean(errors.consent)}
             aria-describedby={errors.consent ? 'contact-consent-error' : undefined}
           />
           I’m happy for the team to reply to me about this message.
-        </label>
-        {errors.consent && <p id="contact-consent-error" className="field-error mt-1" role="alert">{errors.consent}</p>}
+        </Label>
+        {errors.consent && <FieldError id="contact-consent-error" className="mt-1">{errors.consent}</FieldError>}
       </div>
-      <Button type="submit" variant="primary" className="h-11 w-full rounded-lg text-[15px]">Send message</Button>
+      <Button type="submit" className="h-11 w-full rounded-lg text-[15px]">Send message</Button>
       <Text variant="small" tone="muted" role="status" className="text-center">
         {opened ? `Your email app should now be open with this message ready to send. If it isn’t, write to ${CONTACT.email}.` : 'This opens your email app with your message ready to send.'}
       </Text>

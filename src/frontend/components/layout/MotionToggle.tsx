@@ -17,7 +17,7 @@ export const MotionToggle = () => {
       <SelectTrigger
         aria-label="Animation preference"
         title={reduced ? 'Animations are reduced' : 'Animations are on'}
-        className="grid size-[38px] flex-none place-items-center rounded-full border-line bg-surface p-0 text-ink-2 shadow-none hover:bg-sunken [&>svg:last-child]:hidden"
+        className="grid size-[38px] flex-none place-content-center place-items-center rounded-full border-line bg-surface p-0 text-ink-2 shadow-none hover:bg-sunken [&>svg:last-child]:hidden"
       >
         <Icon name="motion" size={17} />
         <span className="sr-only">

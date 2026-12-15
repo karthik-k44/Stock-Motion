@@ -1,5 +1,6 @@
-import { Icon } from '@/frontend/components/icon';
-import { Input } from '@/frontend/components/ui/input';
+import { SearchIcon } from 'lucide-react';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/frontend/components/ui/input-group';
+import { Spinner } from '@/frontend/components/ui/spinner';
 import { Cn } from '@/frontend/lib/utils';
 
 type SearchInputProps = {
@@ -12,25 +13,27 @@ type SearchInputProps = {
 };
 
 /**
- * The app's search bar: shadcn/ui's Input with a search icon, 32px tall like every filter control (Select matches it).
- * A typed search is tinted in the primary shade, like a chosen filter. Escape clears it.
+ * The app's search bar: shadcn/ui's InputGroup with a search icon, 32px tall like every filter control (OptionSelect
+ * matches it). A typed search is tinted in the primary shade, like a chosen filter. Escape clears it.
  */
 export const SearchInput = ({ value, onChange, placeholder, label, busy, className }: SearchInputProps) => (
-  <div className={Cn('search', className)}>
-    <Icon name="search" size={15} className={Cn('search-icon', value && 'text-primary-700')} />
-    <Input
+  <InputGroup className={Cn('search h-8', value && 'border-primary-300 bg-primary-50', className)}>
+    <InputGroupAddon className="pl-2.5">
+      <SearchIcon className={Cn('size-3.75', value && 'text-primary-700')} aria-hidden />
+    </InputGroupAddon>
+    <InputGroupInput
       type="search"
       value={value}
       placeholder={placeholder}
       aria-label={label}
       onChange={(e) => onChange(e.target.value)}
       onKeyDown={(e) => e.key === 'Escape' && value && onChange('')}
-      className={Cn(
-        'h-8 rounded-lg border-line-strong bg-surface pr-8 pl-8 text-[13px] shadow-none md:text-[13px]',
-        'focus-visible:border-primary-400 focus-visible:ring-primary-500/20',
-        value && 'border-primary-300 bg-primary-50 text-primary-900',
-      )}
+      className={Cn('h-full text-[13px] md:text-[13px]', value && 'text-primary-900')}
     />
-    {busy && <span className="spinner search-spinner" aria-label="Searching" />}
-  </div>
+    {busy && (
+      <InputGroupAddon align="inline-end">
+        <Spinner aria-label="Searching" className="size-3.5" />
+      </InputGroupAddon>
+    )}
+  </InputGroup>
 );

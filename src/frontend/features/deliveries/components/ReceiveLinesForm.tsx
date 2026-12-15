@@ -1,6 +1,9 @@
 import { useState } from 'react';
-import { Button } from '@/frontend/components/button';
 import { ConfirmManager } from '@/frontend/components/modal';
+import { Button } from '@/frontend/components/ui/button';
+import { FieldError } from '@/frontend/components/ui/field';
+import { Input } from '@/frontend/components/ui/input';
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/frontend/components/ui/table';
 import { FormatNumber } from '@/frontend/utils/format';
 import { deliveriesService } from '../services';
 import { ReceiveDeliverySchema, type DeliveryResponseType } from '../types';
@@ -34,47 +37,45 @@ export const ReceiveLinesForm = ({ delivery }: { delivery: DeliveryResponseType 
 
   return (
     <form className="form" onSubmit={(e) => (e.preventDefault(), void submit())} noValidate>
-      <div className="table-wrap">
-        <table className="table table-compact">
-          <caption className="sr-only">Expected and counted quantities</caption>
-          <thead>
-            <tr>
-              <th scope="col">Item</th>
-              <th scope="col">Goes to</th>
-              <th scope="col" className="num">Expected</th>
-              <th scope="col" className="num">Counted</th>
-            </tr>
-          </thead>
-          <tbody>
-            {delivery.lines.map((l) => (
-              <tr key={l.sku}>
-                <th scope="row">
-                  <span className="cell-strong">{l.name}</span>
-                  <span className="cell-sub mono">{l.sku}</span>
-                </th>
-                <td className="mono">{l.location ?? 'Not set'}</td>
-                <td className="num">{FormatNumber(l.expected)} {l.unit}</td>
-                <td className="num">
-                  <input
-                    className="input input-num"
-                    type="number"
-                    min={0}
-                    inputMode="numeric"
-                    aria-label={`Counted ${l.name} (${l.unit})`}
-                    aria-invalid={Boolean(errors[l.sku])}
-                    aria-describedby={errors[l.sku] ? `err-${l.sku}` : undefined}
-                    value={counts[l.sku]}
-                    onChange={(e) => setCounts((c) => ({ ...c, [l.sku]: e.target.value }))}
-                  />
-                  {errors[l.sku] && <span id={`err-${l.sku}`} className="field-error" role="alert">{errors[l.sku]}</span>}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Table density="compact">
+        <TableCaption className="sr-only">Expected and counted quantities</TableCaption>
+        <TableHeader>
+          <TableRow>
+            <TableHead scope="col">Item</TableHead>
+            <TableHead scope="col">Goes to</TableHead>
+            <TableHead scope="col" className="num">Expected</TableHead>
+            <TableHead scope="col" className="num">Counted</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {delivery.lines.map((l) => (
+            <TableRow key={l.sku}>
+              <TableHead scope="row">
+                <span className="cell-strong">{l.name}</span>
+                <span className="cell-sub mono">{l.sku}</span>
+              </TableHead>
+              <TableCell className="mono">{l.location ?? 'Not set'}</TableCell>
+              <TableCell className="num">{FormatNumber(l.expected)} {l.unit}</TableCell>
+              <TableCell className="num">
+                <Input
+                  className="w-24 text-right"
+                  type="number"
+                  min={0}
+                  inputMode="numeric"
+                  aria-label={`Counted ${l.name} (${l.unit})`}
+                  aria-invalid={Boolean(errors[l.sku])}
+                  aria-describedby={errors[l.sku] ? `err-${l.sku}` : undefined}
+                  value={counts[l.sku]}
+                  onChange={(e) => setCounts((c) => ({ ...c, [l.sku]: e.target.value }))}
+                />
+                {errors[l.sku] && <FieldError id={`err-${l.sku}`}>{errors[l.sku]}</FieldError>}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
       <div className="form-actions">
-        <Button type="submit" variant="primary" icon="check" loading={receive.isPending}>Receive into stock</Button>
+        <Button type="submit" icon="check" loading={receive.isPending}>Receive into stock</Button>
       </div>
     </form>
   );

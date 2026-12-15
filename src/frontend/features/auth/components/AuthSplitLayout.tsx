@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Logo } from '@/frontend/components/logo';
 import { Text } from '@/frontend/components/text';
-import { Toaster } from '@/frontend/components/toast';
+import { Toaster } from '@/frontend/components/ui/sonner';
 import { Button } from '@/frontend/components/ui/button';
 import { paths } from '@/frontend/config/paths';
 import { Cn } from '@/frontend/lib/utils';

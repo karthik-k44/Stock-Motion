@@ -1,7 +1,10 @@
 import { useState } from 'react';
-import { Button } from '@/frontend/components/button';
-import { Field, SegmentedControl, Select } from '@/frontend/components/form';
-import { Modal } from '@/frontend/components/modal';
+import { FormField, OptionSelect, SegmentedControl } from '@/frontend/components/form';
+import { Alert, AlertDescription } from '@/frontend/components/ui/alert';
+import { Button } from '@/frontend/components/ui/button';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/frontend/components/ui/dialog';
+import { Input } from '@/frontend/components/ui/input';
+import { Label } from '@/frontend/components/ui/label';
 import { businessesService } from '@/frontend/features/businesses/services';
 import { inventoryService } from '@/frontend/features/inventory/services';
 import { ItemKindTypeEnum } from '@/frontend/features/inventory/types';
@@ -39,62 +42,61 @@ export const NewDeliveryModal = ({ onClose, onSaved }: { onClose: () => void; on
   };
 
   return (
-    <Modal
-      open
-      onClose={onClose}
-      title={`Book a ${labels.delivery.toLowerCase()}`}
-      footer={
-        <>
-          <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" loading={create.isPending} onClick={submit}>Book</Button>
-        </>
-      }
-    >
-      <form className="form" onSubmit={(e) => (e.preventDefault(), submit())} noValidate>
-        {errors.form && <p className="form-error" role="alert">{errors.form}</p>}
-        <div className="form-grid">
-          <Field id="dlv-supplier" label={labels.supplier} error={errors.supplierId}>
-            <Select id="dlv-supplier" value={supplierId} options={[{ value: '', label: 'Choose…' }, ...suppliers.map((s) => ({ value: s.id, label: s.name }))]} onChange={setSupplierId} />
-          </Field>
-          <Field id="dlv-at" label="Expected" error={errors.expectedAt}>
-            <input id="dlv-at" className="input" type="datetime-local" value={expectedAt} onChange={(e) => setExpectedAt(e.target.value)} aria-invalid={Boolean(errors.expectedAt)} />
-          </Field>
-          <Field id="dlv-vehicle" label={`${labels.vehicle} (optional)`}>
-            <input id="dlv-vehicle" className="input" maxLength={40} value={vehicle} onChange={(e) => setVehicle(e.target.value)} />
-          </Field>
-          <Field id="dlv-ref" label="Reference (optional)">
-            <input id="dlv-ref" className="input" maxLength={40} value={reference} onChange={(e) => setReference(e.target.value)} />
-          </Field>
-        </div>
-        <SegmentedControl label="Status" size="sm" value={status} options={STATUS} onChange={setStatus} />
-        <Field id="dlv-add" label="What’s coming" error={errors.lines}>
-          {lines.length > 0 && (
-            <ul className="recipe-list">
-              {lines.map((l) => {
-                const item = stock.find((s) => s.sku === l.sku);
-                return (
-                  <li key={l.sku} className="recipe-row">
-                    <span className="strong">{item?.name ?? l.sku}</span>
-                    <label className="recipe-qty">
-                      <span className="sr-only">Quantity of {item?.name}</span>
-                      <input className="input input-num" type="number" min={1} value={l.expected} onChange={(e) => setLines(lines.map((x) => (x.sku === l.sku ? { ...x, expected: e.target.value } : x)))} />
-                      <span className="muted small">{item?.unit}</span>
-                    </label>
-                    <Button size="sm" variant="ghost" icon="x" aria-label={`Remove ${item?.name}`} onClick={() => setLines(lines.filter((x) => x.sku !== l.sku))} />
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          <div className="recipe-add">
-            <Select id="dlv-add" value={adding} options={[{ value: '', label: 'Add an item…' }, ...choices.map((i) => ({ value: i.sku, label: `${i.name} (${i.available} ${i.unit} available)` }))]} onChange={setAdding} />
-            <Button size="sm" icon="plus" disabled={!adding} onClick={() => (setLines([...lines, { sku: adding, expected: String(Math.max(stock.find((s) => s.sku === adding)?.reorderLevel ?? 1, 1)) }]), setAdding(''))}>
-              Add
-            </Button>
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
+      <DialogContent aria-describedby={undefined}>
+        <DialogHeader>
+          <DialogTitle>{`Book a ${labels.delivery.toLowerCase()}`}</DialogTitle>
+        </DialogHeader>
+        <form className="form" onSubmit={(e) => (e.preventDefault(), submit())} noValidate>
+          {errors.form && <Alert variant="destructive"><AlertDescription>{errors.form}</AlertDescription></Alert>}
+          <div className="form-grid">
+            <FormField id="dlv-supplier" label={labels.supplier} error={errors.supplierId}>
+              <OptionSelect id="dlv-supplier" value={supplierId} options={[{ value: '', label: 'Choose…' }, ...suppliers.map((s) => ({ value: s.id, label: s.name }))]} onChange={setSupplierId} />
+            </FormField>
+            <FormField id="dlv-at" label="Expected" error={errors.expectedAt}>
+              <Input id="dlv-at" type="datetime-local" value={expectedAt} onChange={(e) => setExpectedAt(e.target.value)} aria-invalid={Boolean(errors.expectedAt)} />
+            </FormField>
+            <FormField id="dlv-vehicle" label={`${labels.vehicle} (optional)`}>
+              <Input id="dlv-vehicle" maxLength={40} value={vehicle} onChange={(e) => setVehicle(e.target.value)} />
+            </FormField>
+            <FormField id="dlv-ref" label="Reference (optional)">
+              <Input id="dlv-ref" maxLength={40} value={reference} onChange={(e) => setReference(e.target.value)} />
+            </FormField>
           </div>
-        </Field>
-        <button type="submit" hidden />
-      </form>
-    </Modal>
+          <SegmentedControl label="Status" size="sm" value={status} options={STATUS} onChange={setStatus} />
+          <FormField id="dlv-add" label="What’s coming" error={errors.lines}>
+            {lines.length > 0 && (
+              <ul className="recipe-list">
+                {lines.map((l) => {
+                  const item = stock.find((s) => s.sku === l.sku);
+                  return (
+                    <li key={l.sku} className="recipe-row">
+                      <span className="strong">{item?.name ?? l.sku}</span>
+                      <Label className="font-normal">
+                        <span className="sr-only">Quantity of {item?.name}</span>
+                        <Input className="w-24 text-right" type="number" min={1} value={l.expected} onChange={(e) => setLines(lines.map((x) => (x.sku === l.sku ? { ...x, expected: e.target.value } : x)))} />
+                        <span className="muted small">{item?.unit}</span>
+                      </Label>
+                      <Button size="sm" variant="ghost" icon="x" aria-label={`Remove ${item?.name}`} onClick={() => setLines(lines.filter((x) => x.sku !== l.sku))} />
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            <div className="recipe-add">
+              <OptionSelect id="dlv-add" value={adding} options={[{ value: '', label: 'Add an item…' }, ...choices.map((i) => ({ value: i.sku, label: `${i.name} (${i.available} ${i.unit} available)` }))]} onChange={setAdding} />
+              <Button variant="outline" size="sm" icon="plus" disabled={!adding} onClick={() => (setLines([...lines, { sku: adding, expected: String(Math.max(stock.find((s) => s.sku === adding)?.reorderLevel ?? 1, 1)) }]), setAdding(''))}>
+                Add
+              </Button>
+            </div>
+          </FormField>
+          <Button type="submit" className="hidden" tabIndex={-1} aria-hidden />
+        </form>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button loading={create.isPending} onClick={submit}>Book</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };

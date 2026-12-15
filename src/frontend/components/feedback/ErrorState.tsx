@@ -1,19 +1,20 @@
-import { Button } from '@/frontend/components/button';
 import { Icon } from '@/frontend/components/icon';
+import { Button } from '@/frontend/components/ui/button';
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/frontend/components/ui/empty';
 
-export const ErrorState = ({ message, onRetry }: { message: string; onRetry?: () => void }) => {
-  return (
-    <div className="empty empty-error" role="alert">
-      <span className="empty-icon" aria-hidden>
-        <Icon name="alert" size={22} />
-      </span>
-      <p className="empty-title">Couldn’t load this</p>
-      <p className="empty-text">{message}</p>
-      {onRetry && (
-        <Button icon="refresh" size="sm" onClick={onRetry}>
-          Try again
-        </Button>
-      )}
-    </div>
-  );
-};
+export const ErrorState = ({ message, onRetry }: { message: string; onRetry?: () => void }) => (
+  <Empty role="alert">
+    <EmptyHeader>
+      <EmptyMedia variant="icon" className="bg-danger-bg text-danger" aria-hidden>
+        <Icon name="alert" />
+      </EmptyMedia>
+      <EmptyTitle>Couldn’t load this</EmptyTitle>
+      <EmptyDescription>{message}</EmptyDescription>
+    </EmptyHeader>
+    {onRetry && (
+      <Button variant="outline" icon="refresh" size="sm" onClick={onRetry}>
+        Try again
+      </Button>
+    )}
+  </Empty>
+);

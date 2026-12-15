@@ -2,22 +2,23 @@ import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
 import { Icon } from '@/frontend/components/icon';
 import { LogoMark, LogoName } from '@/frontend/components/logo';
+import { Badge } from '@/frontend/components/ui/badge';
 import { Cn } from '@/frontend/lib/utils';
 import type { NavItemType } from './nav-type';
 
 type SidebarProps = {
   nav: NavItemType[];
   badges: Record<string, number | undefined>;
-  open: boolean;
   onNavigate: () => void;
   footer?: ReactNode;
   brand?: ReactNode;
+  className?: string;
 };
 
-export const Sidebar = ({ nav, badges, open, onNavigate, footer, brand }: SidebarProps) => {
+export const Sidebar = ({ nav, badges, className, onNavigate, footer, brand }: SidebarProps) => {
   const groups = [...new Set(nav.map((item) => item.group))];
   return (
-    <nav id="app-nav" className={Cn('sidebar', open && 'sidebar-open')} aria-label="Main">
+    <nav id="app-nav" className={Cn('sidebar', className)} aria-label="Main">
       <div className="brand">
         <span className="brand-mark" aria-hidden>
           <LogoMark className="h-6" />
@@ -40,9 +41,9 @@ export const Sidebar = ({ nav, badges, open, onNavigate, footer, brand }: Sideba
                       <Icon name={item.icon} size={18} />
                       <span className="nav-label">{item.label}</span>
                       {count ? (
-                        <span className="nav-badge" aria-label={`${count} need attention`}>
+                        <Badge className="min-w-5.5 bg-primary-100 px-1.5 py-0 text-primary-800" aria-label={`${count} need attention`}>
                           {count}
-                        </span>
+                        </Badge>
                       ) : null}
                     </NavLink>
                   </li>

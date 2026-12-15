@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Badge } from '@/frontend/components/badge';
 import { ErrorState, SkeletonRows } from '@/frontend/components/feedback';
 import { SegmentedControl } from '@/frontend/components/form';
 import { PageHeader } from '@/frontend/components/layout';
 import { ConfirmManager } from '@/frontend/components/modal';
-import { Pagination } from '@/frontend/components/pagination';
-import { ScrollBox } from '@/frontend/components/scroll';
+import { TablePagination } from '@/frontend/components/pagination';
+import { Badge } from '@/frontend/components/ui/badge';
+import { Card } from '@/frontend/components/ui/card';
+import { ScrollArea } from '@/frontend/components/ui/scroll-area';
 import { authService } from '@/frontend/features/auth/services';
 import { businessesService } from '@/frontend/features/businesses/services';
 import { BaseRoleTypeEnum, IsManagementRole } from '@/frontend/features/businesses/types';
@@ -32,7 +33,7 @@ const PANELS = [
 type PanelType = (typeof PANELS)[number]['value'];
 
 const COLUMNS = 'sm:grid-cols-[auto_minmax(0,1fr)_170px_84px_36px]';
-const PANEL = 'card card-flush flex min-h-0 min-w-0 flex-col';
+const PANEL = 'min-h-0 gap-0 overflow-hidden p-0';
 
 export const Team = () => {
   useDocumentTitle('Team');
@@ -89,7 +90,7 @@ export const Team = () => {
       />
 
       <div className="page-fit-body grid gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
-        <section className={PANEL} aria-label="Members">
+        <Card role="region" className={PANEL} aria-label="Members">
           <div className={Cn('hidden flex-none gap-x-3 border-b border-line px-5 py-2.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase sm:grid', COLUMNS)}>
             <span className="w-9" />
             <span>Person</span>
@@ -97,7 +98,7 @@ export const Team = () => {
             <span>Joined</span>
             <span />
           </div>
-          <ScrollBox className="flex-1">
+          <ScrollArea className="flex-1">
             {isPending ? (
               <SkeletonRows rows={4} label="Loading team" />
             ) : isError ? (
@@ -118,27 +119,27 @@ export const Team = () => {
                 ))}
               </ul>
             )}
-          </ScrollBox>
-          {page && <Pagination pagination={pagination} total={page.total} noun="members" compact className="flex-none" />}
-        </section>
+          </ScrollArea>
+          {page && <TablePagination pagination={pagination} total={page.total} noun="members" compact className="flex-none" />}
+        </Card>
 
-        <section className={PANEL} aria-label="Invites and roles">
+        <Card role="region" className={PANEL} aria-label="Invites and roles">
           <SegmentedControl label="Show" tabs value={panel} options={[...PANELS]} onChange={setPanel} className="flex-none px-3" />
-          <ScrollBox className="flex-1 p-5">
+          <ScrollArea className="flex-1" viewportProps={{ className: 'p-5' }}>
             {panel === 'INVITE' ? (
               <InvitePanel />
             ) : (
               <ul className="m-0 grid list-none divide-y divide-line p-0">
                 {roles.map((r) => (
                   <li key={r.code} className="grid justify-items-start gap-1.5 py-3 first:pt-0 last:pb-0">
-                    <Badge tone={RoleTone(r.code)}>{r.label}</Badge>
+                    <Badge variant={RoleTone(r.code)} dot>{r.label}</Badge>
                     <span className="text-[13px] text-muted-foreground">{RoleSees(r, labels)}</span>
                   </li>
                 ))}
               </ul>
             )}
-          </ScrollBox>
-        </section>
+          </ScrollArea>
+        </Card>
       </div>
     </div>
   );

@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { Button } from '@/frontend/components/button';
 import { ErrorState, SkeletonRows } from '@/frontend/components/feedback';
 import { ConfirmManager } from '@/frontend/components/modal';
+import { Alert, AlertDescription } from '@/frontend/components/ui/alert';
+import { Button } from '@/frontend/components/ui/button';
 import { paths } from '@/frontend/config/paths';
 import { businessesService } from '@/frontend/features/businesses/services';
 import { IsManagementRole } from '@/frontend/features/businesses/types';
@@ -31,7 +32,7 @@ export const CustomerDetail = ({ id }: { id: string }) => {
           <p className="muted small">{[c.email, c.phone, c.address].filter(Boolean).join(' · ') || 'No contact details'} · since {FormatDate(c.createdAt)}</p>
         </div>
         <div className="page-actions">
-          <Button size="sm" icon="edit" onClick={() => setEditing(true)}>Edit</Button>
+          <Button variant="outline" size="sm" icon="edit" onClick={() => setEditing(true)}>Edit</Button>
           {IsManagementRole(business.role) && (
             <Button
               size="sm"
@@ -51,7 +52,7 @@ export const CustomerDetail = ({ id }: { id: string }) => {
         <div className="item-stat"><dt>{labels.orders}</dt><dd><span className="item-stat-value">{c.orderCount}</span><span className="item-stat-hint">{c.openOrders} open</span></dd></div>
         <div className="item-stat"><dt>Last</dt><dd><span className="item-stat-value">{c.lastOrderAt ? FormatDate(c.lastOrderAt) : 'None yet'}</span><span className="item-stat-hint">most recent</span></dd></div>
       </dl>
-      {c.notes && <p className="note">{c.notes}</p>}
+      {c.notes && <Alert variant="warning"><AlertDescription>{c.notes}</AlertDescription></Alert>}
       <h3 className="section-title">{labels.orders}</h3>
       {c.orders.length ? <OrderList orders={c.orders} /> : <p className="muted small">No {labels.orders.toLowerCase()} yet.</p>}
       {editing && <CustomerModal customer={c} onClose={() => setEditing(false)} />}

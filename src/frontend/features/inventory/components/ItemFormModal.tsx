@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Button } from '@/frontend/components/button';
-import { Modal } from '@/frontend/components/modal';
+import { Alert, AlertDescription } from '@/frontend/components/ui/alert';
+import { Button } from '@/frontend/components/ui/button';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/frontend/components/ui/dialog';
 import { businessesService } from '@/frontend/features/businesses/services';
 import { FieldErrors, ToNumber } from '@/frontend/lib/form';
 import { KindLabel } from '../lib/inventory-options';
@@ -63,30 +64,29 @@ export const ItemFormModal = (props: Props) => {
   };
 
   return (
-    <Modal
-      open
-      onClose={props.onClose}
-      title={editing ? `Edit ${props.item!.name}` : `Add a ${label.toLowerCase()}`}
-      footer={
-        <>
-          <Button onClick={props.onClose}>Cancel</Button>
-          <Button variant="primary" loading={create.isPending || update.isPending} onClick={submit}>
+    <Dialog open onOpenChange={(next) => !next && props.onClose()}>
+      <DialogContent aria-describedby={undefined}>
+        <DialogHeader>
+          <DialogTitle>{editing ? `Edit ${props.item!.name}` : `Add a ${label.toLowerCase()}`}</DialogTitle>
+        </DialogHeader>
+        <form className="form" onSubmit={(e) => (e.preventDefault(), submit())} noValidate>
+          {errors.form && <Alert variant="destructive"><AlertDescription>{errors.form}</AlertDescription></Alert>}
+          <ItemFields kind={kind} values={values} errors={errors} editing={editing} onChange={(k, v) => setValues((s) => ({ ...s, [k]: v }))} />
+          {kind === ItemKindTypeEnum.MADE && !editing && (
+            <fieldset className="fieldset">
+              <legend className="text-[13px] font-semibold">Made from</legend>
+              <RecipeEditor value={components} onChange={setComponents} error={errors.components} />
+            </fieldset>
+          )}
+          <Button type="submit" className="hidden" tabIndex={-1} aria-hidden />
+        </form>
+        <DialogFooter>
+          <Button variant="outline" onClick={props.onClose}>Cancel</Button>
+          <Button loading={create.isPending || update.isPending} onClick={submit}>
             {editing ? 'Save changes' : `Add ${label.toLowerCase()}`}
           </Button>
-        </>
-      }
-    >
-      <form className="form" onSubmit={(e) => (e.preventDefault(), submit())} noValidate>
-        {errors.form && <p className="form-error" role="alert">{errors.form}</p>}
-        <ItemFields kind={kind} values={values} errors={errors} editing={editing} onChange={(k, v) => setValues((s) => ({ ...s, [k]: v }))} />
-        {kind === ItemKindTypeEnum.MADE && !editing && (
-          <fieldset className="fieldset">
-            <legend className="field-label">Made from</legend>
-            <RecipeEditor value={components} onChange={setComponents} error={errors.components} />
-          </fieldset>
-        )}
-        <button type="submit" hidden />
-      </form>
-    </Modal>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };

@@ -1,5 +1,7 @@
 import { Check, CreditCard, Landmark, Smartphone, Wallet, type LucideIcon } from 'lucide-react';
-import { Badge } from '@/frontend/components/badge';
+import { Alert, AlertDescription } from '@/frontend/components/ui/alert';
+import { Badge } from '@/frontend/components/ui/badge';
+import { Button } from '@/frontend/components/ui/button';
 import { MoveRadio } from '@/frontend/features/onboarding/lib/onboarding-options';
 import { Cn } from '@/frontend/lib/utils';
 import { PaymentMethodEnum } from '../lib/razorpay-checkout';
@@ -33,9 +35,9 @@ export const PaymentMethodPicker = ({ value, onChange, cardOnly = false }: Props
       {METHODS.map((m) => {
         const selected = m.value === value;
         return (
-          <button
+          <Button
+            variant="unstyled"
             key={m.value}
-            type="button"
             role="radio"
             aria-checked={selected}
             tabIndex={selected ? 0 : -1}
@@ -51,21 +53,21 @@ export const PaymentMethodPicker = ({ value, onChange, cardOnly = false }: Props
             <span className="grid min-w-0 flex-1 gap-0.5">
               <span className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-ink">
                 {m.label}
-                {cardOnly && m.value === PaymentMethodEnum.CARD && <Badge tone="info">Test platform</Badge>}
+                {cardOnly && m.value === PaymentMethodEnum.CARD && <Badge variant="info" dot>Test platform</Badge>}
               </span>
               <span className="text-xs leading-snug text-ink-2">{m.detail}</span>
             </span>
             {selected && <Check className="size-4 flex-none text-primary" strokeWidth={3} aria-hidden />}
-          </button>
+          </Button>
         );
       })}
     </div>
     {IsPayableMethod(value, cardOnly) ? (
       <p className="m-0 text-[13px] leading-relaxed text-ink-2">{NEXT_STEP[value]}</p>
     ) : (
-      <p className="note" role="status">
+      <Alert variant="warning" role="status"><AlertDescription>
         This is a test platform, so only Card works here. Choose Card and pay with the test card 4100 2800 0000 1007.
-      </p>
+      </AlertDescription></Alert>
     )}
   </div>
 );

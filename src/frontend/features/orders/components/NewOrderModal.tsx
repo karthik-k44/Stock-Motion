@@ -1,7 +1,10 @@
 import { useState } from 'react';
-import { Button } from '@/frontend/components/button';
-import { Field, Select } from '@/frontend/components/form';
-import { Modal } from '@/frontend/components/modal';
+import { FormField, OptionSelect } from '@/frontend/components/form';
+import { Alert, AlertDescription } from '@/frontend/components/ui/alert';
+import { Button } from '@/frontend/components/ui/button';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/frontend/components/ui/dialog';
+import { Input } from '@/frontend/components/ui/input';
+import { Textarea } from '@/frontend/components/ui/textarea';
 import { businessesService } from '@/frontend/features/businesses/services';
 import { customersService } from '@/frontend/features/customers/services';
 import { teamService } from '@/frontend/features/team/services';
@@ -44,45 +47,44 @@ export const NewOrderModal = ({ onClose, onSaved, order }: Props) => {
   };
 
   return (
-    <Modal
-      open
-      onClose={onClose}
-      title={order ? `Lines on ${order.number}` : `New ${labels.order.toLowerCase()}`}
-      footer={
-        <>
-          <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" loading={create.isPending || setLines.isPending} onClick={submit}>{order ? 'Save lines' : `Create ${labels.order.toLowerCase()}`}</Button>
-        </>
-      }
-    >
-      <form className="form" onSubmit={(e) => (e.preventDefault(), submit())} noValidate>
-        {errors.form && <p className="form-error" role="alert">{errors.form}</p>}
-        {!order && (
-          <div className="form-grid">
-            <Field id="order-customer" label={labels.customer}>
-              <Select id="order-customer" value={customerId} options={[{ value: '', label: 'Someone new / walk-in' }, ...customers.map((c) => ({ value: c.id, label: c.name }))]} onChange={setCustomerId} />
-            </Field>
-            {!customerId && (
-              <Field id="order-name" label="Name or label" error={errors.customerName} hint="e.g. Table 4, Walk-in, Smith kitchen">
-                <input id="order-name" className="input" value={customerName} maxLength={80} onChange={(e) => setCustomerName(e.target.value)} aria-invalid={Boolean(errors.customerName)} />
-              </Field>
-            )}
-            <Field id="order-due" label="Due (optional)">
-              <input id="order-due" className="input" type="datetime-local" value={dueAt} onChange={(e) => setDueAt(e.target.value)} />
-            </Field>
-            <Field id="order-assignee" label="Assigned to">
-              <Select id="order-assignee" value={assigneeId} options={[{ value: '', label: 'Nobody yet' }, ...members.map((m) => ({ value: m.accountId, label: m.name }))]} onChange={setAssigneeId} />
-            </Field>
-          </div>
-        )}
-        <OrderLinesEditor lines={lines} onChange={setLinesDraft} error={errors.lines} />
-        {!order && (
-          <Field id="order-notes" label="Notes (optional)">
-            <textarea id="order-notes" className="input" rows={2} maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} />
-          </Field>
-        )}
-        <button type="submit" hidden />
-      </form>
-    </Modal>
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
+      <DialogContent aria-describedby={undefined}>
+        <DialogHeader>
+          <DialogTitle>{order ? `Lines on ${order.number}` : `New ${labels.order.toLowerCase()}`}</DialogTitle>
+        </DialogHeader>
+        <form className="form" onSubmit={(e) => (e.preventDefault(), submit())} noValidate>
+          {errors.form && <Alert variant="destructive"><AlertDescription>{errors.form}</AlertDescription></Alert>}
+          {!order && (
+            <div className="form-grid">
+              <FormField id="order-customer" label={labels.customer}>
+                <OptionSelect id="order-customer" value={customerId} options={[{ value: '', label: 'Someone new / walk-in' }, ...customers.map((c) => ({ value: c.id, label: c.name }))]} onChange={setCustomerId} />
+              </FormField>
+              {!customerId && (
+                <FormField id="order-name" label="Name or label" error={errors.customerName} hint="e.g. Table 4, Walk-in, Smith kitchen">
+                  <Input id="order-name" value={customerName} maxLength={80} onChange={(e) => setCustomerName(e.target.value)} aria-invalid={Boolean(errors.customerName)} />
+                </FormField>
+              )}
+              <FormField id="order-due" label="Due (optional)">
+                <Input id="order-due" type="datetime-local" value={dueAt} onChange={(e) => setDueAt(e.target.value)} />
+              </FormField>
+              <FormField id="order-assignee" label="Assigned to">
+                <OptionSelect id="order-assignee" value={assigneeId} options={[{ value: '', label: 'Nobody yet' }, ...members.map((m) => ({ value: m.accountId, label: m.name }))]} onChange={setAssigneeId} />
+              </FormField>
+            </div>
+          )}
+          <OrderLinesEditor lines={lines} onChange={setLinesDraft} error={errors.lines} />
+          {!order && (
+            <FormField id="order-notes" label="Notes (optional)">
+              <Textarea id="order-notes" rows={2} maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} />
+            </FormField>
+          )}
+          <Button type="submit" className="hidden" tabIndex={-1} aria-hidden />
+        </form>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button loading={create.isPending || setLines.isPending} onClick={submit}>{order ? 'Save lines' : `Create ${labels.order.toLowerCase()}`}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };

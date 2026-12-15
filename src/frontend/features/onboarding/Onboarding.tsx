@@ -1,12 +1,12 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
-import { Button } from '@/frontend/components/button';
 import { ErrorState, SkeletonRows } from '@/frontend/components/feedback';
 import { Logo } from '@/frontend/components/logo';
 import { Text } from '@/frontend/components/text';
-import { Toaster } from '@/frontend/components/toast';
-import { Button as UiButton } from '@/frontend/components/ui/button';
+import { Alert, AlertDescription } from '@/frontend/components/ui/alert';
+import { Button } from '@/frontend/components/ui/button';
+import { Toaster } from '@/frontend/components/ui/sonner';
 import { paths } from '@/frontend/config/paths';
 import { ArtStreaks } from '@/frontend/features/auth/components/AuthSplitLayout';
 import { Inventories } from '@/frontend/features/billing/lib/billing-format';
@@ -69,12 +69,12 @@ const Wizard = ({ billing, templates, hasBusinesses }: WizardProps) => {
           Your plan covers {Inventories(billing.usage.maxBusinesses ?? 0)}, and you have them all. To add another, add an inventory to your plan first.
         </Text>
         <div className="flex flex-wrap gap-3">
-          <UiButton asChild className="cta-gradient font-semibold">
+          <Button asChild className="cta-gradient font-semibold">
             <Link to={paths.plans}>Add inventories</Link>
-          </UiButton>
-          <UiButton asChild variant="outline" className="font-semibold">
+          </Button>
+          <Button asChild variant="outline" className="font-semibold">
             <Link to={paths.dashboard}>Back to my business</Link>
-          </UiButton>
+          </Button>
         </div>
       </div>
     );
@@ -133,12 +133,12 @@ const Wizard = ({ billing, templates, hasBusinesses }: WizardProps) => {
       <main className="flex min-h-dvh flex-col px-5 py-5 sm:px-10">
         <header className="flex items-center justify-between gap-4">
           <Logo className="text-[20px]" markClassName="h-8" />
-          <UiButton asChild variant="ghost" size="sm" className="text-ink-2 hover:text-ink">
+          <Button asChild variant="ghost" size="sm" className="text-ink-2 hover:text-ink">
             <Link to={paths.dashboard}>
               <ArrowLeft aria-hidden />
               {hasBusinesses ? 'Back to my business' : 'Go to dashboard'}
             </Link>
-          </UiButton>
+          </Button>
         </header>
 
         <div className="mx-auto w-full max-w-130 pt-[clamp(28px,10vh,104px)] pb-8">
@@ -180,14 +180,14 @@ const Wizard = ({ billing, templates, hasBusinesses }: WizardProps) => {
             )}
 
             {errors.type && (
-              <p className="form-error mt-3" role="alert">
+              <Alert variant="destructive" className="mt-3"><AlertDescription>
                 {errors.type}
-              </p>
+              </AlertDescription></Alert>
             )}
             {create.error && (
-              <p className="form-error mt-3" role="alert">
+              <Alert variant="destructive" className="mt-3"><AlertDescription>
                 {create.error.message}
-              </p>
+              </AlertDescription></Alert>
             )}
 
             <div className="mt-7 flex items-center justify-between gap-3">
@@ -201,7 +201,7 @@ const Wizard = ({ billing, templates, hasBusinesses }: WizardProps) => {
                   Change the number of inventories
                 </Link>
               )}
-              <Button type="submit" variant="primary" loading={create.isPending} className="cta-gradient min-w-36 flex-none px-5 text-[15px]">
+              <Button type="submit" loading={create.isPending} className="cta-gradient min-w-36 flex-none px-5 text-[15px]">
                 {last ? (drafts.length === 1 ? 'Create inventory' : `Create ${drafts.length} inventories`) : 'Continue'}
                 {!last && <ArrowRight aria-hidden />}
               </Button>

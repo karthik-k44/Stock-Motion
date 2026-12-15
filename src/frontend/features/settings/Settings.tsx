@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Button } from '@/frontend/components/button';
 import { PageHeader } from '@/frontend/components/layout';
 import { ConfirmDelete } from '@/frontend/components/modal';
+import { Button } from '@/frontend/components/ui/button';
+import { Card } from '@/frontend/components/ui/card';
 import { businessesService } from '@/frontend/features/businesses/services';
 import { BaseRoleTypeEnum } from '@/frontend/features/businesses/types';
 import { useDocumentTitle } from '@/frontend/hooks/use-document-title';
@@ -40,7 +41,7 @@ export const Settings = () => {
         </SettingsSection>
         {business.role === BaseRoleTypeEnum.OWNER && (
           <SettingsSection id="danger" title="Danger zone" description="Owners only. Cleared records are kept, but they no longer show anywhere in the app." danger>
-            <div className="card flex flex-wrap items-center justify-between gap-4 border border-danger/30">
+            <Card className="p-4 flex-wrap items-center justify-between gap-4 border border-danger/30">
               <div className="min-w-0 flex-1 basis-64">
                 <p className="m-0 text-sm font-semibold text-ink">Clear all data</p>
                 <p className="m-0 mt-1 text-[13px] text-muted-foreground">
@@ -48,10 +49,10 @@ export const Settings = () => {
                   not erased. The team, settings and history stay.
                 </p>
               </div>
-              <Button variant="danger" icon="trash" loading={reset.isPending} onClick={() => setConfirming(true)}>
+              <Button variant="destructive" icon="trash" loading={reset.isPending} onClick={() => setConfirming(true)}>
                 Clear all data
               </Button>
-            </div>
+            </Card>
             {confirming && (
               <ConfirmDelete
                 open

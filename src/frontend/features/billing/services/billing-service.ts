@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ToastManager } from '@/frontend/components/toast/toast-manager';
+import { toast } from '@/frontend/components/ui/sonner';
 import type { ApiError } from '@/frontend/services/api-error';
 import { ToApiError } from '@/frontend/services/api-error';
 import { Get, GetPage, Post, type PageParamsType, type PageResultType } from '@/frontend/services/request';
@@ -50,7 +50,7 @@ const useChooseTrialPlan = () => {
   return useMutation<BillingResponseType, ApiError, PlanChoiceType>({
     mutationFn: (choice) => Post('/billing/trial', choice),
     onSuccess: apply,
-    onError: (err) => ToastManager.Error('Couldn’t start the trial', err.message),
+    onError: (err) => toast.error('Couldn’t start the trial', { description: err.message }),
   });
 };
 
@@ -85,9 +85,9 @@ const useCancelPlan = () => {
     mutationFn: () => Post('/billing/cancel'),
     onSuccess: async (billing) => {
       await apply(billing);
-      ToastManager.Success('Plan cancelled', 'It keeps working until the end of the period you’ve paid for');
+      toast.success('Plan cancelled', { description: 'It keeps working until the end of the period you’ve paid for' });
     },
-    onError: (err) => ToastManager.Error('Couldn’t cancel', err.message),
+    onError: (err) => toast.error('Couldn’t cancel', { description: err.message }),
   });
 };
 
@@ -97,7 +97,7 @@ const useSyncBilling = () => {
   return useMutation<BillingResponseType, ApiError, void>({
     mutationFn: () => Post('/billing/sync'),
     onSuccess: apply,
-    onError: (err) => ToastManager.Error('Couldn’t refresh from Razorpay', err.message),
+    onError: (err) => toast.error('Couldn’t refresh from Razorpay', { description: err.message }),
   });
 };
 

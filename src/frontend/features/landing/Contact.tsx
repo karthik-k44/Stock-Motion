@@ -1,5 +1,6 @@
 import { Mail, MapPin, Phone, type LucideIcon } from 'lucide-react';
 import { Text } from '@/frontend/components/text';
+import { Card } from '@/frontend/components/ui/card';
 import { useDocumentTitle } from '@/frontend/hooks/use-document-title';
 import { ContactForm } from './components/ContactForm';
 import { CONTACT } from './lib/landing-content';
@@ -26,33 +27,35 @@ export const Contact = () => {
             decoding="async"
             className="block aspect-[16/10] h-auto w-full rounded-xl border border-line object-cover object-[32%_center] lg:aspect-auto lg:h-full"
           />
-          <ul className="m-0 grid list-none gap-5 rounded-xl border border-line bg-white p-5 sm:p-6">
-            {DETAILS.map((d) => {
-              const DetailIcon = d.icon;
-              return (
-                <li key={d.label} className="flex items-center gap-3.5">
-                  <span className="grid size-10 flex-none place-items-center rounded-full bg-primary-50 text-primary-700" aria-hidden>
-                    <DetailIcon className="size-[18px]" strokeWidth={1.7} />
-                  </span>
-                  <div className="min-w-0">
-                    <Text variant="subheading">{d.label}</Text>
-                    {d.href ? (
-                      <a href={d.href} className="text-[13px] font-medium text-ink-2 no-underline hover:text-primary-700 hover:underline">
-                        {d.value}
-                      </a>
-                    ) : (
-                      <Text variant="small" weight="medium" tone="secondary">
-                        {d.value}
-                      </Text>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+          <Card asChild className="m-0 grid list-none gap-5 rounded-xl border-line bg-white p-5 sm:p-6 shadow-none">
+            <ul>
+              {DETAILS.map((d) => {
+                const DetailIcon = d.icon;
+                return (
+                  <li key={d.label} className="flex items-center gap-3.5">
+                    <span className="grid size-10 flex-none place-items-center rounded-full bg-primary-50 text-primary-700" aria-hidden>
+                      <DetailIcon className="size-[18px]" strokeWidth={1.7} />
+                    </span>
+                    <div className="min-w-0">
+                      <Text variant="subheading">{d.label}</Text>
+                      {d.href ? (
+                        <a href={d.href} className="text-[13px] font-medium text-ink-2 no-underline hover:text-primary-700 hover:underline">
+                          {d.value}
+                        </a>
+                      ) : (
+                        <Text variant="small" weight="medium" tone="secondary">
+                          {d.value}
+                        </Text>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
         </div>
 
-        <div data-reveal className="rounded-xl border border-line bg-white p-6 sm:p-8">
+        <Card data-reveal className="block rounded-xl border-line bg-white p-6 sm:p-8 shadow-none">
           <Text variant="display" as="h1" weight="semibold">
             Get in touch
           </Text>
@@ -60,7 +63,7 @@ export const Contact = () => {
             Our friendly team would love to hear from you.
           </Text>
           <ContactForm />
-        </div>
+        </Card>
       </section>
     </div>
   );

@@ -1,3 +1,5 @@
+import { Badge } from '@/frontend/components/ui/badge';
+import { Button } from '@/frontend/components/ui/button';
 import { Cn } from '@/frontend/lib/utils';
 import { FormatQty } from '@/frontend/utils/format';
 import type { LocationResponseType } from '../types';
@@ -24,14 +26,14 @@ export const LocationCell = ({ location, dimmed, onOpen }: Props) => {
       <ul className="loc-items">
         {items.map((i) => (
           <li key={i.sku}>
-            <button type="button" className="loc-item" onClick={() => onOpen(i.sku)}>
+            <Button variant="unstyled" className="loc-item" onClick={() => onOpen(i.sku)}>
               <span className="loc-name">{i.name}</span>
-              <span className="loc-qty">
+              <span className="loc-qty flex flex-wrap items-center gap-1">
                 <strong>{FormatQty(i.onHand, i.unit)}</strong>
-                {i.reserved > 0 && <span className="tag tag-reserved">{FormatQty(i.reserved, i.unit)} res.</span>}
-                {i.status !== 'IN_STOCK' && <span className={`tag tag-${i.status === 'OUT' ? 'critical' : 'warning'}`}>{i.status === 'OUT' ? 'Out' : 'Low'}</span>}
+                {i.reserved > 0 && <Badge variant="reserved" size="sm">{FormatQty(i.reserved, i.unit)} res.</Badge>}
+                {i.status !== 'IN_STOCK' && <Badge variant={i.status === 'OUT' ? 'critical' : 'warning'} size="sm">{i.status === 'OUT' ? 'Out' : 'Low'}</Badge>}
               </span>
-            </button>
+            </Button>
           </li>
         ))}
       </ul>

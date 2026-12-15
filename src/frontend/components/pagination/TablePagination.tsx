@@ -1,12 +1,13 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect } from 'react';
-import { Select } from '@/frontend/components/form';
-import { Button } from '@/frontend/components/ui/button';
+import { OptionSelect } from '@/frontend/components/form';
+import { Label } from '@/frontend/components/ui/label';
+import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink } from '@/frontend/components/ui/pagination';
 import { PAGE_SIZES, type PaginationType } from '@/frontend/hooks/use-pagination';
 import { Cn } from '@/frontend/lib/utils';
 import { FormatNumber } from '@/frontend/utils/format';
 
-type PaginationProps = {
+type TablePaginationProps = {
   pagination: PaginationType;
   total: number;
   /** What a row is, for the range text: "26–50 of 132 orders" */
@@ -23,9 +24,7 @@ const Pages = (current: number, last: number): (number | null)[] => {
   return sorted.flatMap((p, i) => (i > 0 && p - sorted[i - 1] > 1 ? [null, p] : [p]));
 };
 
-const PAGE_BUTTON = 'h-8 min-w-8 rounded-lg px-2 text-[13px] font-semibold tabular-nums';
-
-export const Pagination = ({ pagination, total, noun = 'rows', compact, className }: PaginationProps) => {
+export const TablePagination = ({ pagination, total, noun = 'rows', compact, className }: TablePaginationProps) => {
   const { page, pageSize, setPage, setPageSize } = pagination;
   const last = Math.max(1, Math.ceil(total / pageSize));
   const from = total ? (page - 1) * pageSize + 1 : 0;
@@ -39,9 +38,9 @@ export const Pagination = ({ pagination, total, noun = 'rows', compact, classNam
   if (total === 0) return null;
 
   return (
-    <nav
+    <Pagination
       aria-label="Pages"
-      className={Cn('flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line px-4 py-2.5 text-[13px] text-muted-foreground', className)}
+      className={Cn('flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line px-4 py-2.5 text-[13px] text-muted-foreground', className)}
     >
       <p className="m-0 tabular-nums" role="status" aria-live="polite">
         <span className="font-semibold text-ink">
@@ -51,50 +50,47 @@ export const Pagination = ({ pagination, total, noun = 'rows', compact, classNam
       </p>
       <div className="flex items-center gap-3">
         {!compact && (
-          <label className="flex items-center gap-2">
+          <Label className="font-normal">
             <span className="whitespace-nowrap">Rows</span>
-            <Select
+            <OptionSelect
               aria-label="Rows per page"
               className="w-18 min-w-0"
               value={String(pageSize)}
               options={PAGE_SIZES.map((n) => ({ value: String(n), label: String(n) }))}
               onChange={(v) => setPageSize(Number(v))}
             />
-          </label>
+          </Label>
         )}
-        <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" className="size-8 rounded-lg" aria-label="Previous page" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-            <ChevronLeft className="size-4" />
-          </Button>
+        <PaginationContent>
+          <PaginationItem>
+            <PaginationLink aria-label="Previous page" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+              <ChevronLeft className="size-4" />
+            </PaginationLink>
+          </PaginationItem>
           {compact ? (
-            <span className="px-1.5 whitespace-nowrap tabular-nums">
+            <PaginationItem className="px-1.5 whitespace-nowrap tabular-nums">
               {page} / {last}
-            </span>
+            </PaginationItem>
           ) : (
-            Pages(page, last).map((p, i) =>
-              p === null ? (
-                <span key={`gap-${i}`} className="px-1" aria-hidden>
-                  …
-                </span>
-              ) : (
-                <Button
-                  key={p}
-                  variant="ghost"
-                  aria-label={`Page ${p}`}
-                  aria-current={p === page ? 'page' : undefined}
-                  onClick={() => setPage(p)}
-                  className={Cn(PAGE_BUTTON, p === page ? 'bg-primary-50 text-primary-800 hover:bg-primary-100' : 'text-ink-2')}
-                >
-                  {p}
-                </Button>
-              ),
-            )
+            Pages(page, last).map((p, i) => (
+              <PaginationItem key={p ?? `gap-${i}`}>
+                {p === null ? (
+                  <PaginationEllipsis />
+                ) : (
+                  <PaginationLink aria-label={`Page ${p}`} isActive={p === page} onClick={() => setPage(p)}>
+                    {p}
+                  </PaginationLink>
+                )}
+              </PaginationItem>
+            ))
           )}
-          <Button variant="ghost" size="icon" className="size-8 rounded-lg" aria-label="Next page" disabled={page >= last} onClick={() => setPage(page + 1)}>
-            <ChevronRight className="size-4" />
-          </Button>
-        </div>
+          <PaginationItem>
+            <PaginationLink aria-label="Next page" disabled={page >= last} onClick={() => setPage(page + 1)}>
+              <ChevronRight className="size-4" />
+            </PaginationLink>
+          </PaginationItem>
+        </PaginationContent>
       </div>
-    </nav>
+    </Pagination>
   );
 };

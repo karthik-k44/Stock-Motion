@@ -1,4 +1,4 @@
-import { Card } from '@/frontend/components/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card';
 import { RazorpayModeTypeEnum, type BillingResponseType } from '../types';
 
 /** The questions people ask before paying, answered for the way this server takes payment. */
@@ -27,15 +27,20 @@ export const BillingFaq = ({ billing }: { billing: BillingResponseType }) => {
     { q: 'How do I pay?', a: 'Through Razorpay: UPI, debit and credit cards, net banking and wallets. Your payment details never reach StockMotion.' },
   ];
   return (
-    <Card title="Questions about billing">
-      <dl className="m-0 grid gap-4 md:grid-cols-2">
-        {answers.map(({ q, a }) => (
-          <div key={q}>
-            <dt className="text-sm font-semibold text-ink">{q}</dt>
-            <dd className="m-0 mt-1 text-sm leading-relaxed text-ink-2">{a}</dd>
-          </div>
-        ))}
-      </dl>
+    <Card>
+      <CardHeader>
+        <CardTitle>Questions about billing</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <dl className="m-0 grid gap-4 md:grid-cols-2">
+          {answers.map(({ q, a }) => (
+            <div key={q}>
+              <dt className="text-sm font-semibold text-ink">{q}</dt>
+              <dd className="m-0 mt-1 text-sm leading-relaxed text-ink-2">{a}</dd>
+            </div>
+          ))}
+        </dl>
+      </CardContent>
     </Card>
   );
 };

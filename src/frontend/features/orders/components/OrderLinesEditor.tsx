@@ -1,7 +1,9 @@
 import { ItemKindTypeEnum } from '@/frontend/features/inventory/types';
 import { useState } from 'react';
-import { Button } from '@/frontend/components/button';
-import { Field, Select } from '@/frontend/components/form';
+import { FormField, OptionSelect } from '@/frontend/components/form';
+import { Button } from '@/frontend/components/ui/button';
+import { Input } from '@/frontend/components/ui/input';
+import { Label } from '@/frontend/components/ui/label';
 import { businessesService } from '@/frontend/features/businesses/services';
 import { inventoryService } from '@/frontend/features/inventory/services';
 import { FormatMoney } from '@/frontend/utils/format';
@@ -19,7 +21,7 @@ export const OrderLinesEditor = ({ lines, onChange, error }: Props) => {
   const total = lines.reduce((s, l) => s + priceOf(l.sku) * (Number(l.qty) || 0), 0);
 
   return (
-    <Field id="order-add" label="Lines" error={error}>
+    <FormField id="order-add" label="Lines" error={error}>
       {lines.length > 0 && (
         <ul className="recipe-list">
           {lines.map((l) => {
@@ -33,10 +35,10 @@ export const OrderLinesEditor = ({ lines, onChange, error }: Props) => {
                     {item && item.kind !== 'SERVICE' && ` · ${item.available} available`}
                   </span>
                 </span>
-                <label className="recipe-qty">
+                <Label className="font-normal">
                   <span className="sr-only">Quantity of {item?.name}</span>
-                  <input className="input input-num" type="number" min={1} inputMode="numeric" value={l.qty} onChange={(e) => onChange(lines.map((x) => (x.sku === l.sku ? { ...x, qty: e.target.value } : x)))} />
-                </label>
+                  <Input className="w-24 text-right" type="number" min={1} inputMode="numeric" value={l.qty} onChange={(e) => onChange(lines.map((x) => (x.sku === l.sku ? { ...x, qty: e.target.value } : x)))} />
+                </Label>
                 <Button size="sm" variant="ghost" icon="x" aria-label={`Remove ${item?.name ?? l.sku}`} onClick={() => onChange(lines.filter((x) => x.sku !== l.sku))} />
               </li>
             );
@@ -44,7 +46,7 @@ export const OrderLinesEditor = ({ lines, onChange, error }: Props) => {
         </ul>
       )}
       <div className="recipe-add">
-        <Select
+        <OptionSelect
           id="order-add"
           value={adding}
           options={[
@@ -53,11 +55,11 @@ export const OrderLinesEditor = ({ lines, onChange, error }: Props) => {
           ]}
           onChange={setAdding}
         />
-        <Button size="sm" icon="plus" disabled={!adding} onClick={() => (onChange([...lines, { sku: adding, qty: '1' }]), setAdding(''))}>
+        <Button variant="outline" size="sm" icon="plus" disabled={!adding} onClick={() => (onChange([...lines, { sku: adding, qty: '1' }]), setAdding(''))}>
           Add
         </Button>
       </div>
       {lines.length > 0 && <p className="strong">Total {FormatMoney(total, business.currency)}</p>}
-    </Field>
+    </FormField>
   );
 };

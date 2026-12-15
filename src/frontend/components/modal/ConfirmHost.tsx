@@ -1,29 +1,34 @@
 import { useSyncExternalStore } from 'react';
-import { Button } from '@/frontend/components/button';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/frontend/components/ui/alert-dialog';
 import { ConfirmManager } from './confirm-manager';
-import { Modal } from './Modal';
 
 export const ConfirmHost = () => {
   const pending = useSyncExternalStore(ConfirmManager.Subscribe, ConfirmManager.Get);
+  if (!pending) return null;
   return (
-    <Modal
-      open={Boolean(pending)}
-      size="sm"
-      title={pending?.title ?? ''}
-      description={pending?.message}
-      onClose={() => ConfirmManager.Resolve(false)}
-      footer={
-        <>
-          <Button onClick={() => ConfirmManager.Resolve(false)}>Cancel</Button>
-          <Button
-            data-autofocus
-            variant={pending?.tone === 'danger' ? 'danger' : 'primary'}
-            onClick={() => ConfirmManager.Resolve(true)}
-          >
-            {pending?.confirmLabel ?? 'Confirm'}
-          </Button>
-        </>
-      }
-    />
+    <AlertDialog open onOpenChange={(open) => !open && ConfirmManager.Resolve(false)}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{pending.title}</AlertDialogTitle>
+          <AlertDialogDescription>{pending.message}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          {/* Answers before Radix closes the dialog, which on its own means "no" */}
+          <AlertDialogAction data-autofocus variant={pending.tone === 'danger' ? 'destructive' : 'default'} onClick={() => ConfirmManager.Resolve(true)}>
+            {pending.confirmLabel ?? 'Confirm'}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 };

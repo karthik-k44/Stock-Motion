@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react';
+import { Button } from '@/frontend/components/ui/button';
 import { Cn } from '@/frontend/lib/utils';
 
 export const STEPS = ['Inventory types', 'Names'];
@@ -10,8 +11,8 @@ export const OnboardingSteps = ({ step, onJump }: { step: number; onJump: (step:
       const current = i === step;
       return (
         <li key={label} className="flex min-w-0 items-center gap-2.5 not-last:flex-1" aria-current={current ? 'step' : undefined}>
-          <button
-            type="button"
+          <Button
+            variant="unstyled"
             disabled={!done}
             onClick={() => onJump(i)}
             aria-label={done ? `Back to ${label.toLowerCase()}` : undefined}
@@ -29,7 +30,7 @@ export const OnboardingSteps = ({ step, onJump }: { step: number; onJump: (step:
               {done ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}
             </span>
             <span className={Cn(!current && 'max-sm:hidden')}>{label}</span>
-          </button>
+          </Button>
           {i < STEPS.length - 1 && <span className={Cn('h-px min-w-3 flex-1', done ? 'bg-primary-300' : 'bg-line')} aria-hidden />}
         </li>
       );

@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { ProgressBar } from '@/frontend/components/progress';
+import { Progress } from '@/frontend/components/ui/progress';
 import { paths } from '@/frontend/config/paths';
 import { businessesService } from '@/frontend/features/businesses/services';
 import { Cn } from '@/frontend/lib/utils';
@@ -33,7 +33,7 @@ export const OrderList = ({ orders, selected }: { orders: OrderResponseType[]; s
                   <>opened {RelativeTime(o.createdAt)}</>
                 )}
               </span>
-              {working && !o.closed && <ProgressBar value={o.doneUnits} max={o.totalUnits} label={`${o.number} progress`} />}
+              {working && !o.closed && <Progress className="mt-1" value={o.doneUnits} max={o.totalUnits} aria-label={`${o.number} progress`} />}
             </Link>
           </li>
         );

@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { Text } from '@/frontend/components/text';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/frontend/components/ui/accordion';
 import { Button } from '@/frontend/components/ui/button';
+import { Card } from '@/frontend/components/ui/card';
 import { paths } from '@/frontend/config/paths';
 import { FAQS } from '../lib/landing-content';
 
@@ -36,7 +37,7 @@ export const FaqSection = ({ signedIn }: { signedIn: boolean }) => (
         ))}
       </Accordion>
 
-      <div data-reveal className="self-start rounded-2xl border border-line bg-white p-6 shadow-[0_24px_60px_-36px_rgb(179_85_0/0.4)] sm:p-7">
+      <Card data-reveal className="block self-start border-line bg-white p-6 shadow-[0_24px_60px_-36px_rgb(179_85_0/0.4)] sm:p-7">
         <span className="grid size-16 place-items-center rounded-full bg-primary-50 shadow-[0_0_30px_rgb(255_121_0/0.22)]" aria-hidden>
           <img src="/auth/stock-stack.webp" alt="" width={1800} height={1800} loading="lazy" decoding="async" className="size-12 object-contain" />
         </span>
@@ -49,7 +50,7 @@ export const FaqSection = ({ signedIn }: { signedIn: boolean }) => (
         <Button asChild className="mt-5 h-12 w-full rounded-xl text-[15px] font-semibold">
           <Link to={signedIn ? paths.home : paths.signup}>{signedIn ? 'Open StockMotion' : 'Get started'}</Link>
         </Button>
-      </div>
+      </Card>
     </div>
   </section>
 );

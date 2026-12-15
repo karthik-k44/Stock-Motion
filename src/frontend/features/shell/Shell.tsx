@@ -1,7 +1,7 @@
 import { Navigate, Outlet, ScrollRestoration, useLocation, useNavigation } from 'react-router';
 import { AppLayout, MotionToggle } from '@/frontend/components/layout';
 import { ConfirmHost } from '@/frontend/components/modal';
-import { Toaster } from '@/frontend/components/toast';
+import { Toaster } from '@/frontend/components/ui/sonner';
 import { BuildNavigation, LandingPath, TabOfPath } from '@/frontend/config/navigation';
 import { BillingBanner } from '@/frontend/features/billing/components/BillingBanner';
 import { BusinessSwitcher } from '@/frontend/features/businesses/components/BusinessSwitcher';

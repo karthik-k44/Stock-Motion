@@ -1,7 +1,9 @@
 import { Lock, Mail, User } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/frontend/components/button';
 import { describedBy, PasswordInput } from '@/frontend/components/form';
+import { Alert, AlertDescription } from '@/frontend/components/ui/alert';
+import { Button } from '@/frontend/components/ui/button';
+import { Input } from '@/frontend/components/ui/input';
 import { FieldErrors } from '@/frontend/lib/form';
 import type { ApiError } from '@/frontend/services/api-error';
 import { LoginSchema, RegisterSchema, type LoginInput, type RegisterInput } from '../types';
@@ -38,20 +40,20 @@ export const AccountForm = (props: Props) => {
 
   return (
     <form className="form" onSubmit={submit} noValidate>
-      {shown.form && <p className="form-error" role="alert">{shown.form}</p>}
+      {shown.form && <Alert variant="destructive"><AlertDescription>{shown.form}</AlertDescription></Alert>}
       {props.mode === 'register' && (
         <AuthField id="acc-name" label="Your name" icon={User} error={shown.name}>
-          <input id="acc-name" className={AUTH_INPUT} autoComplete="name" value={values.name} onChange={set('name')} aria-invalid={Boolean(shown.name)} aria-describedby={describedBy('acc-name', shown.name)} />
+          <Input id="acc-name" className={AUTH_INPUT} autoComplete="name" value={values.name} onChange={set('name')} aria-invalid={Boolean(shown.name)} aria-describedby={describedBy('acc-name', shown.name)} />
         </AuthField>
       )}
       <AuthField id="acc-email" label="Email address" icon={Mail} error={shown.email} valid={emailValid}>
-        <input id="acc-email" className={AUTH_INPUT} type="email" autoComplete="email" value={values.email} onChange={set('email')} aria-invalid={Boolean(shown.email)} aria-describedby={describedBy('acc-email', shown.email)} />
+        <Input id="acc-email" className={AUTH_INPUT} type="email" autoComplete="email" value={values.email} onChange={set('email')} aria-invalid={Boolean(shown.email)} aria-describedby={describedBy('acc-email', shown.email)} />
       </AuthField>
       <AuthField id="acc-password" label="Password" icon={Lock} error={shown.password} hint={passwordHint}>
         <PasswordInput
           id="acc-password"
-          wrapperClassName="static"
-          className={`${AUTH_INPUT} h-auto rounded-none focus-visible:outline-none`}
+          wrapperClassName="h-auto rounded-none border-0 bg-transparent has-[[data-slot=input-group-control]:focus-visible]:ring-0"
+          className={AUTH_INPUT}
           autoComplete={props.mode === 'register' ? 'new-password' : 'current-password'}
           value={values.password}
           onChange={set('password')}
@@ -59,7 +61,7 @@ export const AccountForm = (props: Props) => {
           aria-describedby={describedBy('acc-password', shown.password, passwordHint)}
         />
       </AuthField>
-      <Button type="submit" variant="primary" loading={props.busy} className="btn-block h-12 rounded-xl text-[15px]">
+      <Button type="submit" loading={props.busy} className="w-full h-12 rounded-xl text-[15px]">
         {props.submitLabel}
       </Button>
     </form>
