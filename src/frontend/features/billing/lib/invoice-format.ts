@@ -14,10 +14,10 @@ export const PaymentMethodText = (inv: InvoiceResponseType): string => {
 
 export const ShortDate = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
-export const PeriodText = (inv: InvoiceResponseType) => `${ShortDate(inv.periodStart)} – ${ShortDate(inv.periodEnd)}`;
+export const PeriodText = (inv: InvoiceResponseType) => `${ShortDate(inv.periodStart)} to ${ShortDate(inv.periodEnd)}`;
 
 export const InvoiceLine = (inv: InvoiceResponseType) =>
-  `StockMotion ${inv.plan.name} — ${Inventories(inv.quantity)}, billed ${inv.interval === BillingIntervalTypeEnum.YEARLY ? 'yearly' : 'monthly'}`;
+  `StockMotion ${inv.plan.name}: ${Inventories(inv.quantity)}, billed ${inv.interval === BillingIntervalTypeEnum.YEARLY ? 'yearly' : 'monthly'}`;
 
 /** INR 2,097.00 — with the currency code, for the PDF (its built-in font has no ₹ sign). */
 export const MoneyWithCode = (minor: number, currency: string): string =>

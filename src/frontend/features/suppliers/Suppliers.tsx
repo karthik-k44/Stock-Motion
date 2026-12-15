@@ -75,12 +75,12 @@ export const Suppliers = () => {
                   <tr key={s.id}>
                     <th scope="row" data-label="Name"><span className="cell-strong">{s.name}</span></th>
                     <td data-label="Contact">
-                      {s.contact || '—'}
+                      {s.contact || 'No contact'}
                       <span className="cell-sub">{[s.email, s.phone].filter(Boolean).join(' · ')}</span>
                     </td>
                     <td data-label="Lead time" className="num">{s.leadDays} day{s.leadDays === 1 ? '' : 's'}</td>
                     <td data-label="Items" className="num">{s.itemCount}</td>
-                    <td data-label="On the way" className="num">{s.openDeliveries ? <Link className="link" to={paths.deliveries}>{s.openDeliveries}</Link> : '—'}</td>
+                    <td data-label="On the way" className="num">{s.openDeliveries ? <Link className="link" to={paths.deliveries}>{s.openDeliveries}</Link> : 0}</td>
                     {manager && (
                       <td className="cell-actions">
                         <Button size="sm" variant="ghost" icon="refresh" title="Reorder low stock from them" aria-label={`Reorder low stock from ${s.name}`} disabled={s.id.startsWith('pending')} onClick={() => reorder.mutate(s.id)} />

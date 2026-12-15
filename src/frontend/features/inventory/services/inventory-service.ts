@@ -60,7 +60,7 @@ const useAdjustStock = () =>
     optimistic: ({ sku, input }) => patchSku(sku, (i) => WithOnHand(i, NextOnHand(i.onHand, input.mode, input.qty))),
     invalidate: STOCK_KEYS,
     // The dialog closes as soon as the change shows; a refusal rolls back and toasts the reason.
-    errorTitle: 'Stock not adjusted — change undone',
+    errorTitle: 'Stock not adjusted, change undone',
     successToast: (item) => ({ title: 'Stock adjusted', message: `${item.name} now has ${item.onHand} ${item.unit} on hand` }),
   });
 

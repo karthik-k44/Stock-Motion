@@ -31,10 +31,10 @@ const PrepareAccount = async (input: RegisterInput): Promise<NewAccountType> => 
 
 const CreateAccount = async (q: Queryable, account: NewAccountType): Promise<AccountResponseType> => {
   if (demoService.IsDemoEmail(account.email)) {
-    throw Conflict('This email belongs to the shared demo account — sign in with it, or use your own email');
+    throw Conflict('This email belongs to the shared demo account. Sign in with it, or use your own email');
   }
   if (await authRepository.FindAccountByEmail(q, account.email)) {
-    throw Conflict('An account with this email already exists — sign in instead');
+    throw Conflict('An account with this email already exists. Sign in instead');
   }
   return toAccount(await authRepository.InsertAccount(q, account));
 };
@@ -69,7 +69,7 @@ const Refresh = async (rawToken: string): Promise<IssuedSessionType> => {
   // Done outside the transaction above so the revocation isn't rolled back by the error.
   const used = await authRepository.FindRefreshToken(db, hash);
   if (used?.revoked_at) await authRepository.RevokeAllRefreshTokens(db, used.account_id);
-  throw Unauthorized('Your session has ended — please sign in again');
+  throw Unauthorized('Your session has ended. Please sign in again');
 };
 
 const Logout = async (rawToken: string): Promise<void> => {

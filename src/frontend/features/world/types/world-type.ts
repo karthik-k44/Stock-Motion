@@ -1,7 +1,7 @@
 import type { BadgeTone } from '@/frontend/components/badge';
 import type { IconName } from '@/frontend/components/icon';
 import type { TemplateResponseType } from '@/frontend/features/businesses/types';
-import type { DashboardResponseType } from '@/frontend/features/dashboard/types';
+import type { SummaryResponseType } from '@/frontend/features/dashboard/types';
 import type { DeliveryResponseType } from '@/frontend/features/deliveries/types';
 import type { ItemResponseType, StockStatusTypeEnum } from '@/frontend/features/inventory/types';
 import type { LocationResponseType } from '@/frontend/features/locations/types';
@@ -9,7 +9,7 @@ import type { OrderResponseType } from '@/frontend/features/orders/types';
 
 /** Everything the world can read: the business's own records, nothing else. Live: re-read whenever the data refreshes. */
 export type WorldContextType = {
-  dashboard: DashboardResponseType;
+  dashboard: SummaryResponseType;
   locations: LocationResponseType[];
   orders: OrderResponseType[];
   deliveries: DeliveryResponseType[];

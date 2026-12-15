@@ -94,7 +94,7 @@ export const DownloadInvoicePdf = async (inv: InvoiceResponseType): Promise<void
   }
 
   rule(272);
-  text(inv.status === InvoiceStatusTypeEnum.PAID ? 'Paid in full — thank you.' : 'This payment was refunded.', left, 279, { size: 9 });
+  text(inv.status === InvoiceStatusTypeEnum.PAID ? 'Paid in full. Thank you.' : 'This payment was refunded.', left, 279, { size: 9 });
   text(`Questions about this invoice? Write to ${INVOICE_FROM.email}`, left, 284, { size: 8.5, color: MUTED });
   text('Amounts in Indian rupees (INR).', right, 279, { size: 8.5, color: MUTED, align: 'right' });
 

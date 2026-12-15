@@ -27,7 +27,7 @@ export const PLANS: Record<PlanType['id'], PlanType> = {
     pitch: 'For owners running their stock on their own.',
     icon: Package,
     highlights: [
-      { icon: Store, lead: 'Per inventory', rest: '— add as many as you run' },
+      { icon: Store, lead: 'Per inventory', rest: 'add as many as you run' },
       { icon: Waypoints, lead: 'The live world', rest: 'of your business' },
     ],
     builds: 'Includes',

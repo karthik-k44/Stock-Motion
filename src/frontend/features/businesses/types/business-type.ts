@@ -50,6 +50,28 @@ export type TemplateLabelsType = {
   vehicle: string;
 };
 
+/** Mirrors the backend enum in types/template.ts. */
+export const AppTabEnum = {
+  WORLD: 'WORLD',
+  DASHBOARD: 'DASHBOARD',
+  ACTIVITY: 'ACTIVITY',
+  INVENTORY: 'INVENTORY',
+  LOCATIONS: 'LOCATIONS',
+  ORDERS: 'ORDERS',
+  CUSTOMERS: 'CUSTOMERS',
+  DELIVERIES: 'DELIVERIES',
+  SUPPLIERS: 'SUPPLIERS',
+  INVENTORIES: 'INVENTORIES',
+  TEAM: 'TEAM',
+  BILLING: 'BILLING',
+  INVOICES: 'INVOICES',
+  SETTINGS: 'SETTINGS',
+} as const;
+export type AppTabEnum = (typeof AppTabEnum)[keyof typeof AppTabEnum];
+
+/** `tabs`: what the role may open, most important first. */
+export type TemplateRoleType = { code: string; label: string; tabs: AppTabEnum[] };
+
 export type TemplateResponseType = {
   type: BusinessTypeEnum;
   name: string;
@@ -58,7 +80,7 @@ export type TemplateResponseType = {
   orderPrefix: string;
   deliveryPrefix: string;
   orderFlow: OrderStageType[];
-  roles: { code: string; label: string }[];
+  roles: TemplateRoleType[];
   categories: { code: string; name: string }[];
   units: string[];
   zones: StorageZoneType[];

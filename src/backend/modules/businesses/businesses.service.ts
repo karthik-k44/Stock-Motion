@@ -7,7 +7,7 @@ import type { BusinessRow } from '@/backend/db/schema';
 import { billingService } from '@/backend/modules/billing/billing.service';
 import { ordersRepository } from '@/backend/modules/orders/orders.repository';
 import { templatesService } from '@/backend/modules/templates/templates.service';
-import { BroadcastChange, RevokeRealtimeAccess } from '@/backend/realtime/socket';
+import { BroadcastChange, RevokeRealtimeAccess, RevokeRealtimeActivity } from '@/backend/realtime/socket';
 import type { AccountResponseType } from '@/backend/types/account';
 import { ActivityKindTypeEnum } from '@/backend/types/activity';
 import {
@@ -18,7 +18,7 @@ import {
   type ScopeType,
 } from '@/backend/types/business';
 import { ResourceTypeEnum } from '@/backend/types/dashboard';
-import type { BusinessTypeEnum } from '@/backend/types/template';
+import { AppTabEnum, type BusinessTypeEnum } from '@/backend/types/template';
 import { SetupBusiness } from './business-setup.service';
 import { businessesRepository, type BusinessWithRoleRow } from './businesses.repository';
 import type { CreateBusinessesInput, CreateBusinessInput, UpdateBusinessInput, UpdateMemberInput } from './businesses.validators';
@@ -163,7 +163,7 @@ const UpdateMember = async (scope: ScopeType, accountId: string, input: UpdateMe
   const activity = await db.transaction(async (tx) => {
     const { member, owners } = await lockMember(tx, scope, accountId);
     if (member.role === BaseRoleTypeEnum.OWNER && input.role !== BaseRoleTypeEnum.OWNER && owners === 1) {
-      throw Conflict('A business needs at least one owner — make someone else an owner first');
+      throw Conflict('A business needs at least one owner. Make someone else an owner first');
     }
     await businessesRepository.UpdateMemberRole(tx, scope.businessId, accountId, input.role);
     return RecordActivity(tx, scope, {
@@ -171,19 +171,19 @@ const UpdateMember = async (scope: ScopeType, accountId: string, input: UpdateMe
       message: `${member.name} is now ${templatesService.RoleLabel(scope.template, input.role)}`,
     });
   });
-  BroadcastChange(scope.businessId, [ResourceTypeEnum.MEMBERS, ResourceTypeEnum.ACTIVITY], [activity]);
+  if (!templatesService.CanOpen(scope.template, input.role, AppTabEnum.ACTIVITY)) RevokeRealtimeActivity(scope.businessId, accountId);
+  // BUSINESS makes the member's open browser tabs reload their role.
+  BroadcastChange(scope.businessId, [ResourceTypeEnum.MEMBERS, ResourceTypeEnum.ACTIVITY, ResourceTypeEnum.BUSINESS], [activity]);
   return ListMembers(scope);
 };
 
-/** Owners can remove anyone; everyone else can only remove themselves (leave). */
+/** Owners can remove anyone who is not an owner; everyone else can only remove themselves (leave). */
 const RemoveMember = async (scope: ScopeType, accountId: string): Promise<MemberResponseType[]> => {
   const leaving = accountId === scope.actor.id;
   if (!leaving && scope.actor.role !== BaseRoleTypeEnum.OWNER) throw Forbidden('Only an owner can remove team members');
   const activity = await db.transaction(async (tx) => {
-    const { member, owners } = await lockMember(tx, scope, accountId);
-    if (member.role === BaseRoleTypeEnum.OWNER && owners === 1) {
-      throw Conflict('The last owner cannot leave — make someone else an owner first');
-    }
+    const { member } = await lockMember(tx, scope, accountId);
+    if (member.role === BaseRoleTypeEnum.OWNER) throw Conflict('An owner cannot be removed. Change their role first');
     await businessesRepository.DeleteMember(tx, scope.businessId, accountId);
     await ordersRepository.ClearAssignee(tx, scope.businessId, accountId);
     return RecordActivity(tx, scope, {

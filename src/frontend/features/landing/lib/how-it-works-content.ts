@@ -27,7 +27,7 @@ export const SETUP_STEPS: SetupStepType[] = [
     icon: 'realtime',
     title: 'Bring your team in',
     you: 'Invite staff with a one-time link and a role, such as picker, barista or technician.',
-    app: 'Gives everyone the same live numbers. Managers run the catalogue and settings; everyone works orders and stock.',
+    app: 'Gives everyone the same live numbers. Each role sees only the tabs its job needs; money, team and settings stay with the owner.',
   },
 ];
 

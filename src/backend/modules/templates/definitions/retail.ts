@@ -1,7 +1,8 @@
 import { DeliveryStatusTypeEnum } from '@/backend/types/delivery';
 import { OrderStatusTypeEnum } from '@/backend/types/order';
-import { BusinessTypeEnum } from '@/backend/types/template';
+import { AppTabEnum, BusinessTypeEnum } from '@/backend/types/template';
 import type { TemplateDefinitionType } from './definition-type';
+import { MANAGER_TABS, OWNER_TABS, StaffTabs } from './role-tabs';
 
 const SUPPLIER = {
   audio: 'Shenzhen Audio Ltd',
@@ -32,12 +33,12 @@ export const RETAIL: TemplateDefinitionType = {
       { status: OrderStatusTypeEnum.SHIPPED, label: 'Shipped', action: 'Ship', reserves: false, consumeLines: false, consumeOnEnter: false, requiresAllDone: true, closed: true },
     ],
     roles: [
-      { code: 'OWNER', label: 'Owner' },
-      { code: 'MANAGER', label: 'Inventory manager' },
-      { code: 'PICKER', label: 'Picker' },
-      { code: 'PACKER', label: 'Packer' },
-      { code: 'RECEIVING', label: 'Receiving lead' },
-      { code: 'FORKLIFT', label: 'Forklift operator' },
+      { code: 'OWNER', label: 'Owner', tabs: OWNER_TABS },
+      { code: 'MANAGER', label: 'Inventory manager', tabs: MANAGER_TABS },
+      { code: 'PICKER', label: 'Picker', tabs: StaffTabs(AppTabEnum.ORDERS, AppTabEnum.INVENTORY, AppTabEnum.LOCATIONS) },
+      { code: 'PACKER', label: 'Packer', tabs: StaffTabs(AppTabEnum.ORDERS, AppTabEnum.INVENTORY) },
+      { code: 'RECEIVING', label: 'Receiving lead', tabs: StaffTabs(AppTabEnum.DELIVERIES, AppTabEnum.INVENTORY, AppTabEnum.LOCATIONS, AppTabEnum.SUPPLIERS) },
+      { code: 'FORKLIFT', label: 'Forklift operator', tabs: StaffTabs(AppTabEnum.LOCATIONS, AppTabEnum.INVENTORY, AppTabEnum.DELIVERIES) },
     ],
     categories: [
       { code: 'ELECTRONICS', name: 'Electronics' },

@@ -1,12 +1,13 @@
-import { Outlet, ScrollRestoration, useNavigation } from 'react-router';
+import { Navigate, Outlet, ScrollRestoration, useLocation, useNavigation } from 'react-router';
 import { AppLayout, MotionToggle } from '@/frontend/components/layout';
 import { ConfirmHost } from '@/frontend/components/modal';
 import { Toaster } from '@/frontend/components/toast';
-import { BuildNavigation } from '@/frontend/config/navigation';
+import { BuildNavigation, LandingPath, TabOfPath } from '@/frontend/config/navigation';
 import { BillingBanner } from '@/frontend/features/billing/components/BillingBanner';
 import { BusinessSwitcher } from '@/frontend/features/businesses/components/BusinessSwitcher';
+import { TabsOf } from '@/frontend/features/businesses/lib/role-tabs';
 import { businessesService } from '@/frontend/features/businesses/services';
-import { IsManagementRole } from '@/frontend/features/businesses/types';
+import { AppTabEnum } from '@/frontend/features/businesses/types';
 import { dashboardService } from '@/frontend/features/dashboard/services';
 import { ItemDrawer } from '@/frontend/features/inventory/components/ItemDrawer';
 import { ConnectionStatus } from '@/frontend/features/system/components/ConnectionStatus';
@@ -23,7 +24,10 @@ const Frame = () => {
   const { connected } = useRealtime();
   const navigation = useNavigation();
   const business = businessesService.useBusiness();
-  const { data } = dashboardService.useGetDashboard();
+  const { pathname } = useLocation();
+  const tabs = TabsOf(business.template, business.role);
+  const tab = TabOfPath(pathname);
+  const { data } = dashboardService.useGetSummary();
   const badges = {
     inventory: data ? data.kpis.lowStock + data.kpis.outOfStock : undefined,
     orders: data?.kpis.openOrders,
@@ -32,7 +36,7 @@ const Frame = () => {
   return (
     <>
       <AppLayout
-        nav={BuildNavigation(business.template.labels, IsManagementRole(business.role))}
+        nav={BuildNavigation(business.template.labels, tabs)}
         badges={badges}
         busy={navigation.state === 'loading'}
         brand={<BusinessSwitcher />}
@@ -40,7 +44,7 @@ const Frame = () => {
         topbarEnd={
           <>
             <TopbarSearch />
-            <MotionToggle />
+            {tabs.includes(AppTabEnum.WORLD) && <MotionToggle />}
             <TopbarLinks kpis={data?.kpis} />
             <AccountMenu />
           </>
@@ -53,7 +57,7 @@ const Frame = () => {
         }
       >
         <BillingBanner />
-        <Outlet />
+        {tab && !tabs.includes(tab) ? <Navigate to={LandingPath(tabs)} replace /> : <Outlet />}
       </AppLayout>
       <ItemDrawer />
       <ConfirmHost />

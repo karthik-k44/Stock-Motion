@@ -14,7 +14,7 @@ export const BusinessSwitcher = () => {
   return (
     <NavLink
       to={paths.inventories}
-      aria-label={`Your inventories — working in ${business.name}`}
+      aria-label={`Your inventories, working in ${business.name}`}
       className={({ isActive }) =>
         Cn(
           'flex w-full items-center gap-2.5 rounded-xl border px-2.5 py-2 no-underline transition-colors',

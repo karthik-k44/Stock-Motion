@@ -12,7 +12,7 @@ export const ItemStats = ({ item }: { item: ItemResponseType }) => {
           { label: 'On hand', value: q(item.onHand), hint: `worth ${money(item.onHand * item.cost)}` },
           { label: 'Reserved', value: q(item.reserved), hint: `for open ${business.template.labels.orders.toLowerCase()}` },
           { label: 'Available', value: q(item.available), hint: 'on hand − reserved', strong: true },
-          { label: 'Reorder at', value: q(item.reorderLevel), hint: item.available <= item.reorderLevel ? 'at or below — reorder' : 'healthy' },
+          { label: 'Reorder at', value: q(item.reorderLevel), hint: item.available <= item.reorderLevel ? 'at or below, reorder' : 'healthy' },
           { label: 'Incoming', value: q(item.incoming), hint: `on open ${business.template.labels.deliveries.toLowerCase()}` },
         ]
       : item.kind === ItemKindTypeEnum.MADE

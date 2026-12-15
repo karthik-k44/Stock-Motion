@@ -10,7 +10,7 @@ Inventory and orders for any small business, with a live 3D world of the busines
 
 ## What it does
 
-- **Accounts and teams.** Owners sign up, and one account can own or join several businesses. Owners invite staff with one-time links and a role from the template (Picker, Barista, Technician …). Managers run the catalogue and settings; everyone works orders and stock.
+- **Accounts and teams.** Owners sign up, and one account can own or join several businesses. Owners invite staff with one-time links and a role from the template (Picker, Barista, Technician …). Each role sees only the tabs its job needs (see Roles and tabs).
 - **Items of three kinds.**
   - Stock items are counted on a shelf.
   - Made items are built from stock items: menu recipes, job kits, bundles. The app shows how many can be made right now.
@@ -28,9 +28,14 @@ Inventory and orders for any small business, with a live 3D world of the busines
 Requires Node 20.19+ or 22.13+ (tested on Node 24).
 
 ```bash
+git clone https://github.com/karthik-k44/Stock-Motion.git
+cd Stock-Motion
 npm install
-npm run dev          # http://localhost:3000 — API + frontend (Vite HMR) on one port
+cp .env.example .env # optional: the defaults work as they are
+npm run dev          # http://localhost:3000, API + frontend (Vite HMR) on one port
 ```
+
+No database to install: with `DATABASE_URL` empty, the app runs its own embedded Postgres and applies the migrations on start.
 
 To look around without setting anything up, sign in to the shared **demo account** — it is on the login page too, with a one-click button:
 
@@ -44,7 +49,7 @@ Or create your own account at `/signup`.
 
 ### Settings
 
-Settings are read from `.env` in the project root (git-ignored). Real environment variables override it.
+Settings are read from `.env` in the project root (git-ignored). `.env.example` lists every one with a safe default: copy it to `.env` and change what you need. Real environment variables override it.
 
 ```
 # Leave empty to use the embedded Postgres (PGlite) in .data/pglite instead
@@ -82,6 +87,31 @@ Sessions use a short-lived access token held in memory, plus a rotating, httpOnl
 | `npm run db:migrate` | Apply pending migrations (the server also does this on start) |
 | `npm run db:generate -- --name <change>` | Write a migration from changes to `src/backend/db/schema/` (drizzle-kit) |
 
+## Roles and tabs
+
+**API documentation:** [docs/API.md](docs/API.md) lists every request. To try them, import the [Postman collection](docs/postman/StockMotion.postman_collection.json) and start with Auth > Register.
+
+Each role opens only its own tabs, listed most important first. Staff start on the first one; an address outside their tabs sends them back to it.
+
+| Business | Role | Tabs |
+| --- | --- | --- |
+| All | Owner | Everything |
+| All | Manager | Live world, activity history, items, locations, orders, customers, deliveries, suppliers |
+| Retail | Picker | Orders, items, locations |
+| Retail | Packer | Orders, items |
+| Retail | Receiving lead | Deliveries, items, locations, suppliers |
+| Retail | Forklift operator | Locations, items, deliveries |
+| Café | Barista | Orders, items |
+| Café | Chef | Orders, items, locations, deliveries |
+| Café | Server | Orders, customers |
+| Trades | Technician | Orders, customers, items, locations |
+| Trades | Apprentice | Orders, items |
+
+- **Owners only:** dashboard, team, billing, invoices and settings. Managers see no revenue totals in the live world.
+- **Your inventories** is open to everyone, to switch between the inventories they were added to. Employees can't add, rename or delete one.
+- **Team members never see plans or payment.** On `/signup` they choose *I'm joining a team* and paste their invite link. An account that already reached `/plans` can use *Joining a team instead?*.
+- **To change a role's tabs**, edit `roles` in `src/backend/modules/templates/definitions/`. The menu, the pages and the API all follow that list.
+
 ## Billing
 
 Plans are priced **per inventory**: each business an owner runs is one inventory, and an account can own as many as it pays for. Prices are in rupees (`src/backend/modules/billing/plans.ts`); a year costs ten months, so two are free:
@@ -93,7 +123,7 @@ Plans are priced **per inventory**: each business an owner runs is one inventory
 | Pro | ₹699 | ₹6,990 | 10 | ✓ |
 | Scale | agreed in person | | unlimited (and unlimited inventories) | ✓ |
 
-- **Getting started:** sign-up leads to `/plans` — choose a plan, monthly or yearly, and how many inventories (the total updates live). Then either **Continue to payment** (`/checkout`) or **Start 14-day free trial**. Either way, `/onboarding` then asks for the kind of each inventory, which must add up to exactly the number chosen, and a name for each (renamable later in Settings). Done opens the dashboard.
+- **Getting started:** sign-up leads to `/plans` — choose a plan, monthly or yearly, and how many inventories (the total updates live). Then either **Continue to payment** (`/checkout`) or **Start 14-day free trial**. Either way, `/onboarding` then asks for the kind and name of one or more inventories, up to the number chosen; the rest can be set up any time from **Your inventories**. Setup can also wait: the dashboard opens without an inventory and offers it.
 - **The free trial** covers as many inventories as were chosen, with Pro's features. The Billing page shows the next bill: the chosen plan × that many inventories, from the day the trial ends. Paying during the trial doesn't cut it short — the paid period starts when it ends.
 - **The payment page** (`/checkout`) confirms the order, takes the name and mobile number, and asks how to pay (UPI, card, net banking, wallet). Razorpay Checkout then opens on that method with the details filled in; card numbers, UPI PINs and bank logins are typed into Razorpay's window only.
 - **When a plan ends** (trial over, payments stopped) the owner's inventories become read-only for the whole team: everything stays visible, nothing can change, nothing is deleted. Choosing a plan unlocks them at once.
@@ -160,16 +190,56 @@ Checklist:
 
 All of these are derived in one place, the `item_views` SQL view (`src/backend/db/migrations/sql/initial-schema.sql`).
 
+## Database schema and migrations
+
+- **Migrations:** `src/backend/db/migrations/*.sql`, numbered in order. They run when the server starts, or with `npm run db:migrate`.
+- **Schema in code:** `src/backend/db/schema/`, one file per area.
+
+| Area | Tables |
+| --- | --- |
+| Accounts and teams | `accounts`, `refresh_tokens`, `businesses`, `memberships`, `invites` |
+| Catalogue | `items`, `item_components`, `categories`, `locations`, `suppliers`, `customers` |
+| Orders and deliveries | `orders`, `order_lines`, `deliveries`, `delivery_lines` |
+| History (append-only) | `movements` (stock ledger), `activity` |
+| Billing | `subscriptions`, `razorpay_plans`, `billing_events`, `invoices` |
+| System | `rate_limits` |
+
+## Transactions and concurrent orders
+
+Every change to an order runs in one database transaction (`mutate` in `src/backend/modules/orders/orders.service.ts`). The order, its lines, the stock, the stock ledger and the activity entry are saved together, or, if anything fails, not at all. Other users are told about the change only after it is committed.
+
+**When stock is reserved.** Creating an order does not touch stock. Stock is checked and reserved when the order enters a reserving stage (Picking for a warehouse), and leaves the shelf as lines are picked. Reserved stock is worked out from the open orders in that stage, so cancelling an order releases it at once.
+
+**Two orders for the last unit**, both moved to Picking at the same moment:
+
+1. Each transaction locks its own order row (`SELECT … FOR UPDATE`).
+2. Each then locks the stock rows it needs. The first gets the lock; the second waits.
+3. The first sees 1 available, reserves it and commits.
+4. The second gets the lock, reads the stock again, sees 0 available and is rolled back. The API answers `409` and names what is short.
+
+**Other cases**
+
+| Risk | What prevents it |
+| --- | --- |
+| Two orders that share several items block each other (deadlock) | Stock rows are always locked in id order |
+| A double click, or two people, move one order twice | The order row is locked, and the request names the stage it expects (`to`); the second gets `409` |
+| Two new orders get the same number | The business row is locked while the next number is chosen |
+| A delivery is received twice | The delivery row is locked; the second request gets `409` |
+| A stock count overwrites a newer change | The count sends the quantity it started from (`expectedOnHand`); a mismatch gets `409` |
+| A bug takes stock below zero | `CHECK (on_hand >= 0)` in the database refuses it |
+
+`src/backend/tests/security.test.ts` sends these requests at the same time and checks that one succeeds and the other is refused. The embedded Postgres runs one transaction at a time, so set `TEST_DATABASE_URL` to test the row locks on a real PostgreSQL server.
+
 ## Security and data integrity
 
 - **Tenancy.** Every business route checks membership in the database on each request (not from the token); non-members get 404. Realtime rooms are joined the same way, and removing someone from a team cuts their open tabs off at once.
-- **Roles.** Owners manage the team; only an owner can make or invite an owner, and the last owner can’t leave. Managers run the catalogue and imports, book deliveries and cancel orders; staff work orders, count stock and receive deliveries.
+- **Roles.** The API refuses data outside a role's tabs (`RequireTab`), not just the menu. Owners manage the team and settings, and an owner can’t be removed until their role is changed (there is always at least one). Managers run the catalogue and imports, book deliveries and cancel orders; staff do the work their tabs cover.
 - **Stock under concurrency.** Order, item and delivery rows are locked (`SELECT … FOR UPDATE`, in id order) for every change, so two people can’t reserve the same last unit, close an order twice or receive a delivery twice. `CHECK` constraints keep on-hand and line quantities from going negative.
 - **Stale writes.** A stock count is refused if the count changed since the person started it. Receiving more than a delivery expected takes a manager.
 - **History.** The activity log and stock ledger are append-only: the API has no way to edit them and a database trigger refuses updates.
 - **Sessions.** Short-lived access tokens; rotating, single-use refresh tokens — replaying one ends every session of the account. Credential and invite endpoints are rate-limited, counted in the database so the limit holds across every server instance. A realtime socket is closed when its access token expires, and the client renews it and reconnects.
 
-`src/backend/tests/security.test.ts` checks each of these.
+`src/backend/tests/security.test.ts` and `role-tabs.test.ts` check these.
 
 ## Structure
 

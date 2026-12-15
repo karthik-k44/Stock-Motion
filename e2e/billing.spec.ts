@@ -37,8 +37,8 @@ test.describe('billing', () => {
 
     await page.getByRole('link', { name: 'Billing', exact: true }).click();
     await expect(page).toHaveURL(/\/billing$/);
-    await expect(page.getByText(/Free trial for 2 inventories — 1[34] days left/)).toBeVisible();
-    await expect(page.getByText(/Next bill:.*Pro, 2 inventories — ₹1,398 \/ month/)).toBeVisible();
+    await expect(page.getByText(/Free trial for 2 inventories: 1[34] days left/)).toBeVisible();
+    await expect(page.getByText(/Next bill:.*Pro, 2 inventories: ₹1,398 \/ month/)).toBeVisible();
     await expect(page.getByText('2 of 2 set up')).toBeVisible();
   });
 

@@ -10,8 +10,9 @@ import { Button as UiButton } from '@/frontend/components/ui/button';
 import { paths } from '@/frontend/config/paths';
 import { ArtStreaks } from '@/frontend/features/auth/components/AuthSplitLayout';
 import { Inventories } from '@/frontend/features/billing/lib/billing-format';
+import { NeedsPlan } from '@/frontend/features/billing/lib/plan-choice';
 import { billingService } from '@/frontend/features/billing/services';
-import { BillingProviderTypeEnum, type BillingResponseType } from '@/frontend/features/billing/types';
+import type { BillingResponseType } from '@/frontend/features/billing/types';
 import { businessesService } from '@/frontend/features/businesses/services';
 import { BUSINESS_CURRENCY, CreateBusinessSchema, type BusinessTypeEnum, type TemplateResponseType } from '@/frontend/features/businesses/types';
 import { SessionGate } from '@/frontend/features/shell/components/SessionGate';
@@ -46,7 +47,7 @@ const Wizard = ({ billing, templates, hasBusinesses }: WizardProps) => {
   const [previewing, setPreviewing] = useState<BusinessTypeEnum | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // Inventories still to set up: exactly this many, or (a plan with no limit) at least one.
+  // Inventories still to set up: up to this many now, the rest whenever they like (null: no limit).
   const slots = billing.usage.maxBusinesses === null ? null : billing.usage.maxBusinesses - billing.usage.businesses;
   const chosen = Object.values(counts).reduce((a, n) => a + (n ?? 0), 0);
   const full = slots !== null && chosen >= slots;
@@ -98,9 +99,6 @@ const Wizard = ({ billing, templates, hasBusinesses }: WizardProps) => {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (step === 0) {
-      if (slots !== null && chosen !== slots) {
-        return setErrors({ type: `Choose a kind for each of your ${Inventories(slots)} — ${chosen} chosen so far` });
-      }
       if (chosen === 0) return setErrors({ type: 'Choose at least one kind of business' });
       return goTo(1);
     }
@@ -124,10 +122,10 @@ const Wizard = ({ billing, templates, hasBusinesses }: WizardProps) => {
 
   const copy = [
     {
-      title: slots === null ? 'What kinds of business do you run?' : slots === 1 ? 'What kind of business is your inventory?' : `What kinds are your ${slots} inventories?`,
-      lead: 'StockMotion sets up its words, screens and live world to match each one.',
+      title: slots === 1 ? 'What kind of business is your inventory?' : 'Which inventories do you want to set up?',
+      lead: `StockMotion sets up its words, screens and live world to match each one.${slots === 1 ? '' : ' Start with one or add several, and set up the rest later.'}`,
     },
-    { title: drafts.length === 1 ? 'Name your inventory' : 'Name your inventories', lead: 'We’ve filled in names to start with — change them now, or any time later in Settings.' },
+    { title: drafts.length === 1 ? 'Name your inventory' : 'Name your inventories', lead: 'We’ve filled in names to start with. Change them now, or any time later in Settings.' },
   ];
 
   return (
@@ -135,14 +133,12 @@ const Wizard = ({ billing, templates, hasBusinesses }: WizardProps) => {
       <main className="flex min-h-dvh flex-col px-5 py-5 sm:px-10">
         <header className="flex items-center justify-between gap-4">
           <Logo className="text-[20px]" markClassName="h-8" />
-          {hasBusinesses && (
-            <UiButton asChild variant="ghost" size="sm" className="text-ink-2 hover:text-ink">
-              <Link to={paths.dashboard}>
-                <ArrowLeft aria-hidden />
-                Back to my business
-              </Link>
-            </UiButton>
-          )}
+          <UiButton asChild variant="ghost" size="sm" className="text-ink-2 hover:text-ink">
+            <Link to={paths.dashboard}>
+              <ArrowLeft aria-hidden />
+              {hasBusinesses ? 'Back to my business' : 'Go to dashboard'}
+            </Link>
+          </UiButton>
         </header>
 
         <div className="mx-auto w-full max-w-130 pt-[clamp(28px,10vh,104px)] pb-8">
@@ -170,7 +166,7 @@ const Wizard = ({ billing, templates, hasBusinesses }: WizardProps) => {
                 ))}
                 <p className="m-0 text-sm text-ink-2" aria-live="polite">
                   {slots === null ? `${Inventories(chosen)} chosen` : `${chosen} of ${slots} chosen`}
-                  {billing.provider === BillingProviderTypeEnum.TRIAL && slots !== null && ' — as many as your free trial covers'}
+                  {slots !== null && chosen > 0 && chosen < slots && `. You can set up the other ${slots - chosen} later.`}
                 </p>
               </div>
             )}
@@ -243,10 +239,8 @@ const Setup = () => {
       </div>
     );
   }
-  // A new account that hasn't chosen a plan yet starts there: the plan decides how many inventories to set up.
-  if (billing.data.provider === BillingProviderTypeEnum.TRIAL && !billing.data.planChosen && !mine.data.length) {
-    return <Navigate to={paths.plans} replace />;
-  }
+  if (!billing.data.canAddInventories) return <Navigate to={paths.home} replace />;
+  if (NeedsPlan(billing.data)) return <Navigate to={paths.plans} replace />;
   return <Wizard billing={billing.data} templates={templates.data} hasBusinesses={mine.data.length > 0} />;
 };
 

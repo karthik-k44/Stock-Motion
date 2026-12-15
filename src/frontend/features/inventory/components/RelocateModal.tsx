@@ -49,7 +49,7 @@ export const RelocateModal = ({ item, onClose }: Props) => {
           disabled={isPending}
           options={[
             { value: '', label: isPending ? 'Loading…' : 'Choose…' },
-            ...options.map((l) => ({ value: l.code, label: `${l.code} — ${l.name}${l.items.length ? ` (${l.items.length} items)` : ''}` })),
+            ...options.map((l) => ({ value: l.code, label: `${l.code} · ${l.name}${l.items.length ? ` (${l.items.length} items)` : ''}` })),
             ...(item.location ? [{ value: OFF_SHELF, label: 'Take it off the shelf' }] : []),
           ]}
           onChange={(v) => (setTarget(v), setError(''))}

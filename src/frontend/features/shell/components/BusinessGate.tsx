@@ -1,15 +1,14 @@
 import { useEffect, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Navigate } from 'react-router';
 import { ErrorState } from '@/frontend/components/feedback';
-import { paths } from '@/frontend/config/paths';
 import { BusinessContext } from '@/frontend/features/businesses/lib/business-context';
 import { businessesService } from '@/frontend/features/businesses/services';
 import { FullPageStatus } from './FullPageStatus';
+import { NoInventories } from './NoInventories';
 
 /**
  * Makes sure a business is selected and loaded before any business screen renders: the remembered
- * one if the account still belongs to it, else the first one, else onboarding.
+ * one if the account still belongs to it, else the first one, else an empty dashboard.
  */
 export const BusinessGate = ({ children }: { children: ReactNode }) => {
   const qc = useQueryClient();
@@ -25,7 +24,7 @@ export const BusinessGate = ({ children }: { children: ReactNode }) => {
 
   if (mine.isPending) return <FullPageStatus title="Loading your businesses…" />;
   if (mine.isError) return <ErrorState message={mine.error.message} onRetry={() => mine.refetch()} />;
-  if (!mine.data.length) return <Navigate to={paths.onboarding} replace />;
+  if (!mine.data.length) return <NoInventories />;
   if (current.isError) return <ErrorState message={current.error.message} onRetry={() => current.refetch()} />;
   if (!valid || !current.data || current.data.id !== selected) return <FullPageStatus title="Opening your business…" />;
   // Keyed by business: switching remounts every screen, so no state leaks from one business to the next.

@@ -4,7 +4,9 @@ import { ErrorState, SkeletonRows } from '@/frontend/components/feedback';
 import { Field, Select } from '@/frontend/components/form';
 import { ProgressBar } from '@/frontend/components/progress';
 import { paths } from '@/frontend/config/paths';
+import { useCanOpen } from '@/frontend/features/businesses/lib/role-tabs';
 import { businessesService } from '@/frontend/features/businesses/services';
+import { AppTabEnum } from '@/frontend/features/businesses/types';
 import { inventoryService } from '@/frontend/features/inventory/services';
 import { teamService } from '@/frontend/features/team/services';
 import { FormatDateTime, IsPast } from '@/frontend/utils/format';
@@ -16,6 +18,7 @@ import { OrderStatusBadge } from './OrderStatusBadge';
 import { OrderStepper } from './OrderStepper';
 
 export const OrderDetail = ({ number }: { number: string }) => {
+  const canOpen = useCanOpen();
   const { template } = businessesService.useBusiness();
   const { data: order, isPending, isError, error, refetch } = ordersService.useGetOrder(number);
   const { data: items = [] } = inventoryService.useGetItems();
@@ -34,7 +37,7 @@ export const OrderDetail = ({ number }: { number: string }) => {
       <header className="order-detail-head">
         <div>
           <h2 id="order-title" className="order-detail-title">
-            <span className="mono">{order.number}</span> · {order.customerId ? <Link className="link" to={paths.customer(order.customerId)}>{order.customerName}</Link> : order.customerName}
+            <span className="mono">{order.number}</span> · {order.customerId && canOpen(AppTabEnum.CUSTOMERS) ? <Link className="link" to={paths.customer(order.customerId)}>{order.customerName}</Link> : order.customerName}
           </h2>
           <p className={late ? 'text-critical small' : 'muted small'}>
             {order.dueAt ? `Due ${FormatDateTime(order.dueAt)}${late ? ' · overdue' : ''} · ` : ''}opened {FormatDateTime(order.createdAt)}

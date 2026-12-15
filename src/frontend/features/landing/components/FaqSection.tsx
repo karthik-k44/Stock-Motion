@@ -44,7 +44,7 @@ export const FaqSection = ({ signedIn }: { signedIn: boolean }) => (
           Still have a question?
         </Text>
         <Text variant="body" tone="secondary" className="mt-2">
-          Create an account and look around — it takes a minute.
+          Create an account and look around. It takes a minute.
         </Text>
         <Button asChild className="mt-5 h-12 w-full rounded-xl text-[15px] font-semibold">
           <Link to={signedIn ? paths.home : paths.signup}>{signedIn ? 'Open StockMotion' : 'Get started'}</Link>

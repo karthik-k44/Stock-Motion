@@ -52,7 +52,7 @@ export const ReceiveLinesForm = ({ delivery }: { delivery: DeliveryResponseType 
                   <span className="cell-strong">{l.name}</span>
                   <span className="cell-sub mono">{l.sku}</span>
                 </th>
-                <td className="mono">{l.location ?? '—'}</td>
+                <td className="mono">{l.location ?? 'Not set'}</td>
                 <td className="num">{FormatNumber(l.expected)} {l.unit}</td>
                 <td className="num">
                   <input

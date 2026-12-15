@@ -73,7 +73,7 @@ const Update = async (scope: ScopeType, id: string, input: CustomerInput): Promi
 const Delete = async (scope: ScopeType, id: string): Promise<void> => {
   const current = await find(scope, id);
   if (current.openOrders) {
-    throw Conflict(`${current.name} has ${current.openOrders} open ${scope.template.labels.orders.toLowerCase()} — close them first`);
+    throw Conflict(`${current.name} has ${current.openOrders} open ${scope.template.labels.orders.toLowerCase()}. Close them first`);
   }
   await customersRepository.Delete(db, id);
   BroadcastChange(scope.businessId, [ResourceTypeEnum.CUSTOMERS, ResourceTypeEnum.DASHBOARD]);

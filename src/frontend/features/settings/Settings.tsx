@@ -1,11 +1,9 @@
 import { useState } from 'react';
-import { Navigate } from 'react-router';
 import { Button } from '@/frontend/components/button';
 import { PageHeader } from '@/frontend/components/layout';
 import { ConfirmDelete } from '@/frontend/components/modal';
-import { paths } from '@/frontend/config/paths';
 import { businessesService } from '@/frontend/features/businesses/services';
-import { BaseRoleTypeEnum, IsManagementRole } from '@/frontend/features/businesses/types';
+import { BaseRoleTypeEnum } from '@/frontend/features/businesses/types';
 import { useDocumentTitle } from '@/frontend/hooks/use-document-title';
 import { BusinessDetailsCard } from './components/BusinessDetailsCard';
 import { CategoriesCard } from './components/CategoriesCard';
@@ -17,13 +15,12 @@ export const Settings = () => {
   const business = businessesService.useBusiness();
   const reset = businessesService.useResetData();
   const [confirming, setConfirming] = useState(false);
-  if (!IsManagementRole(business.role)) return <Navigate to={paths.dashboard} replace />;
   const { labels } = business.template;
 
   return (
     <div className="page">
       <PageHeader title="Settings" description={`How ${business.name} is set up. Changes apply to everyone on the team straight away.`} />
-      <div className="max-w-5xl">
+      <div>
         <SettingsSection id="general" title="General" description="The name everyone on the team sees. The kind of business and the currency are fixed.">
           <BusinessDetailsCard />
         </SettingsSection>
@@ -62,7 +59,7 @@ export const Settings = () => {
                 description={
                   <>
                     Every {labels.item.toLowerCase()}, {labels.order.toLowerCase()}, delivery, customer and supplier in <strong className="text-ink">{business.name}</strong>{' '}
-                    stops showing. Nothing is erased — the records are kept.
+                    stops showing. Nothing is erased. The records are kept.
                   </>
                 }
                 confirmLabel="Clear all data"

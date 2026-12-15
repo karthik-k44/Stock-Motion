@@ -105,7 +105,7 @@ export const InvoiceDocument = ({ invoice }: { invoice: InvoiceResponseType }) =
         </div>
 
         <footer className="border-t border-line pt-4 text-[13px] text-muted-foreground">
-          {paid ? 'Paid in full — thank you.' : 'This payment was refunded.'} Amounts in Indian rupees. Questions about this invoice? Write to{' '}
+          {paid ? 'Paid in full. Thank you.' : 'This payment was refunded.'} Amounts in Indian rupees. Questions about this invoice? Write to{' '}
           <a className="font-semibold text-ink underline underline-offset-2" href={`mailto:${INVOICE_FROM.email}`}>
             {INVOICE_FROM.email}
           </a>

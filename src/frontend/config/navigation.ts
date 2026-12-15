@@ -1,8 +1,7 @@
 import type { NavItemType } from '@/frontend/components/layout';
-import type { TemplateLabelsType } from '@/frontend/features/businesses/types';
+import { AppTabEnum, type TemplateLabelsType } from '@/frontend/features/businesses/types';
 import { paths } from './paths';
 
-/** Sidebar sections, in order: what's happening, what's on the shelves, what goes out, what comes in, the business. */
 const NavGroupEnum = {
   OVERVIEW: 'Overview',
   STOCK: 'Stock',
@@ -11,23 +10,52 @@ const NavGroupEnum = {
   BUSINESS: 'Business',
 } as const;
 
-export const BuildNavigation = (labels: TemplateLabelsType, isManager: boolean): NavItemType[] => [
-  { label: 'Live world', path: paths.world, icon: 'globe', group: NavGroupEnum.OVERVIEW },
-  { label: 'Dashboard', path: paths.dashboard, icon: 'dashboard', group: NavGroupEnum.OVERVIEW },
-  { label: 'Activity history', path: paths.activity, icon: 'clock', group: NavGroupEnum.OVERVIEW },
+const TAB_PATHS: Record<AppTabEnum, string> = {
+  WORLD: paths.world,
+  DASHBOARD: paths.dashboard,
+  ACTIVITY: paths.activity,
+  INVENTORY: paths.inventory,
+  LOCATIONS: paths.locations,
+  ORDERS: paths.orders,
+  CUSTOMERS: paths.customers,
+  DELIVERIES: paths.deliveries,
+  SUPPLIERS: paths.suppliers,
+  INVENTORIES: paths.inventories,
+  TEAM: paths.team,
+  BILLING: paths.billing,
+  INVOICES: paths.invoices,
+  SETTINGS: paths.settings,
+};
 
-  { label: labels.items, path: paths.inventory, icon: 'box', group: NavGroupEnum.STOCK, badge: 'inventory' },
-  { label: labels.locations, path: paths.locations, icon: 'grid', group: NavGroupEnum.STOCK },
+const navItems = (labels: TemplateLabelsType): Record<AppTabEnum, Omit<NavItemType, 'path'>> => ({
+  WORLD: { label: 'Live world', icon: 'globe', group: NavGroupEnum.OVERVIEW },
+  DASHBOARD: { label: 'Dashboard', icon: 'dashboard', group: NavGroupEnum.OVERVIEW },
+  ACTIVITY: { label: 'Activity history', icon: 'clock', group: NavGroupEnum.OVERVIEW },
+  INVENTORY: { label: labels.items, icon: 'box', group: NavGroupEnum.STOCK, badge: 'inventory' },
+  LOCATIONS: { label: labels.locations, icon: 'grid', group: NavGroupEnum.STOCK },
+  ORDERS: { label: labels.orders, icon: 'orders', group: NavGroupEnum.SALES, badge: 'orders' },
+  CUSTOMERS: { label: labels.customers, icon: 'user', group: NavGroupEnum.SALES },
+  DELIVERIES: { label: labels.deliveries, icon: 'truck', group: NavGroupEnum.PURCHASING, badge: 'deliveries' },
+  SUPPLIERS: { label: labels.suppliers, icon: 'store', group: NavGroupEnum.PURCHASING },
+  INVENTORIES: { label: 'Your inventories', icon: 'layers', group: NavGroupEnum.BUSINESS },
+  TEAM: { label: 'Team', icon: 'users', group: NavGroupEnum.BUSINESS },
+  BILLING: { label: 'Billing', icon: 'money', group: NavGroupEnum.BUSINESS },
+  INVOICES: { label: 'Invoices', icon: 'receipt', group: NavGroupEnum.BUSINESS },
+  SETTINGS: { label: 'Settings', icon: 'cog', group: NavGroupEnum.BUSINESS },
+});
 
-  { label: labels.orders, path: paths.orders, icon: 'orders', group: NavGroupEnum.SALES, badge: 'orders' },
-  { label: labels.customers, path: paths.customers, icon: 'user', group: NavGroupEnum.SALES },
+/** The sidebar for a role, in its own order: the group holding its most important tab comes first. */
+export const BuildNavigation = (labels: TemplateLabelsType, tabs: AppTabEnum[]): NavItemType[] => {
+  const items = navItems(labels);
+  return tabs.map((tab) => ({ ...items[tab], path: TAB_PATHS[tab] }));
+};
 
-  { label: labels.deliveries, path: paths.deliveries, icon: 'truck', group: NavGroupEnum.PURCHASING, badge: 'deliveries' },
-  { label: labels.suppliers, path: paths.suppliers, icon: 'store', group: NavGroupEnum.PURCHASING },
+/** The tab a path belongs to: `/orders/SO-1` → ORDERS. Undefined for addresses that aren't a tab. */
+export const TabOfPath = (path: string): AppTabEnum | undefined => {
+  const root = `/${path.split(/[/?#]/)[1] ?? ''}`;
+  return Object.values(AppTabEnum).find((tab) => TAB_PATHS[tab] === root);
+};
 
-  { label: 'Your inventories', path: paths.inventories, icon: 'layers', group: NavGroupEnum.BUSINESS },
-  { label: 'Team', path: paths.team, icon: 'users', group: NavGroupEnum.BUSINESS },
-  { label: 'Billing', path: paths.billing, icon: 'money', group: NavGroupEnum.BUSINESS },
-  { label: 'Invoices', path: paths.invoices, icon: 'receipt', group: NavGroupEnum.BUSINESS },
-  ...(isManager ? [{ label: 'Settings', path: paths.settings, icon: 'cog' as const, group: NavGroupEnum.BUSINESS }] : []),
-];
+/** Where a role starts: the dashboard for owners, else its most important tab. */
+export const LandingPath = (tabs: AppTabEnum[]): string =>
+  tabs.includes(AppTabEnum.DASHBOARD) || !tabs.length ? paths.dashboard : TAB_PATHS[tabs[0]];

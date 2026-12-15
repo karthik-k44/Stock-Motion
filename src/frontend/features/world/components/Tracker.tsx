@@ -20,7 +20,7 @@ type Props = {
   onSelect: (s: WorldSelectionType) => void;
 };
 
-const VIEW_ALL: Record<WorldTrackerTabType, string> = { deliveries: paths.deliveries, orders: paths.orders, alerts: paths.inventory };
+const VIEW_ALL: Record<WorldTrackerTabType, string> = { deliveries: paths.deliveries, orders: paths.orders, alerts: paths.inventoryTable };
 const TABS: WorldTrackerTabType[] = ['deliveries', 'orders', 'alerts'];
 
 /** A tab's name on a phone: the label's last word ("Incoming deliveries" → "Deliveries", "Sales orders" → "Orders"). */

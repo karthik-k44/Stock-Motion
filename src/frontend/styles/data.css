@@ -92,17 +92,17 @@
 .cell-sub { color: var(--muted); font-size: 12px; }
 .cell-sub { display: block; }
 .cell-actions { text-align: right; width: 1%; white-space: nowrap; }
-.result-count { padding: 10px 20px 0; color: var(--muted); font-size: 12.5px; }
 
-.table-anchor { scroll-margin-top: calc(var(--topbar-h) + 12px); }
+/* Fills what is left of a flex column and scrolls inside it, with the column names staying on top. */
+.table-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.table-scroll thead th { position: sticky; top: 0; z-index: 1; background: var(--surface); }
 .table-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 0 20px; }
 .table-head-title { font-size: 16px; font-weight: 650; }
 .table-head .filters { flex: 1; justify-content: flex-end; padding: 0; border: 0; min-width: min(100%, 420px); }
 .table-head .search { flex: 0 1 240px; }
-.table-tabs { padding: 0 20px; margin-top: 8px; }
 .table-strips { border-collapse: separate; border-spacing: 0 8px; }
 .table-strips-wrap { padding: 0 20px; }
-.table-strips thead th { padding-block: 8px 0; border: 0; }
+.table-strips thead th { padding-block: 8px; border: 0; }
 .table-strips tbody th, .table-strips tbody td { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .table-strips tbody tr > :first-child { border-left: 1px solid var(--line); border-radius: 12px 0 0 12px; }
 .table-strips tbody tr > :last-child { border-right: 1px solid var(--line); border-radius: 0 12px 12px 0; }
@@ -140,7 +140,7 @@
   to { background-position: -200% 0; }
 }
 
-.empty { display: grid; justify-items: center; gap: 6px; padding: 36px 16px; text-align: center; }
+.empty { display: grid; align-content: start; justify-items: center; gap: 6px; padding: 36px 16px; text-align: center; }
 .empty-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--surface-2); color: var(--ink-2); }
 .empty-title { font-weight: 650; }
 .empty-text { color: var(--muted); max-width: 46ch; }
@@ -172,7 +172,7 @@
   .table-strips tbody tr > * { border: 0 !important; border-radius: 0 !important; }
   .table-head .filters { justify-content: flex-start; }
   .table-head .search { flex: 1 1 100%; }
-  .table-strips-wrap, .table-head, .table-tabs { padding-inline: 14px; }
+  .table-strips-wrap, .table-head { padding-inline: 14px; }
   .table-cards th, .table-cards td { padding: 0; border: 0; text-align: left !important; }
   .table-cards [data-label]::before { content: attr(data-label); display: block; font-size: 11px; color: var(--muted); }
   .table-cards th[data-label]::before { display: none; }

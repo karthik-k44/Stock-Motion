@@ -14,6 +14,7 @@ const lazyPage = <Name extends string>(load: () => Promise<Record<Name, Componen
 
 const Login = lazyPage(() => import('./features/auth/Login'), 'Login');
 const Signup = lazyPage(() => import('./features/auth/Signup'), 'Signup');
+const JoinTeam = lazyPage(() => import('./features/auth/JoinTeam'), 'JoinTeam');
 const AcceptInvite = lazyPage(() => import('./features/auth/AcceptInvite'), 'AcceptInvite');
 
 const Onboarding = lazyPage(() => import('./features/onboarding/Onboarding'), 'Onboarding');
@@ -61,6 +62,7 @@ const router = createBrowserRouter(
     <>
       <Route path={paths.login} lazy={Login} errorElement={<RouteError />} />
       <Route path={paths.signup} lazy={Signup} errorElement={<RouteError />} />
+      <Route path={paths.join} lazy={JoinTeam} errorElement={<RouteError />} />
       <Route path="/invite/:token" lazy={AcceptInvite} errorElement={<RouteError />} />
 
       <Route path={paths.plans} lazy={Plans} errorElement={<RouteError />} />

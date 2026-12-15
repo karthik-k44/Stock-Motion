@@ -29,7 +29,7 @@ const NextBill = ({ billing }: { billing: BillingResponseType }) => {
   const when = next.date ? ` from ${LongDate(next.date)}` : '';
   return (
     <p className="m-0 mt-3 rounded-xl bg-sunken px-3.5 py-2.5 text-sm text-ink">
-      <span className="font-semibold">Next bill:</span> {next.plan.name}, {Inventories(next.quantity)} — {amount}
+      <span className="font-semibold">Next bill:</span> {next.plan.name}, {Inventories(next.quantity)}: {amount}
       {when}
       {billing.autoRenews ? '' : ', when you pay'}.
     </p>

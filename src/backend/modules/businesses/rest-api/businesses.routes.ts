@@ -1,8 +1,9 @@
 import { Router } from 'express';
 import { RequireAuth } from '@/backend/middleware/auth.middleware';
-import { BaseRoleTypeEnum, MANAGEMENT_ROLES } from '@/backend/types/business';
+import { BaseRoleTypeEnum } from '@/backend/types/business';
+import { AppTabEnum } from '@/backend/types/template';
 import { businessesController } from './businesses.controller';
-import { RequireRole } from './businesses.middleware';
+import { RequireRole, RequireTab } from './businesses.middleware';
 
 export const businessesRoutes = Router();
 
@@ -14,10 +15,11 @@ businessesRoutes.post('/batch', RequireAuth, businessesController.CreateMany);
 export const businessRoutes = Router();
 
 businessRoutes.get('/', businessesController.Get);
-businessRoutes.patch('/', RequireRole(...MANAGEMENT_ROLES), businessesController.Update);
+businessRoutes.patch('/', RequireTab(AppTabEnum.SETTINGS), businessesController.Update);
 businessRoutes.post('/reset', RequireRole(BaseRoleTypeEnum.OWNER), businessesController.Reset);
 // Marks the inventory deleted (kept in the database); owners only, confirmed with { confirm: 'delete' }.
 businessRoutes.delete('/', RequireRole(BaseRoleTypeEnum.OWNER), businessesController.Delete);
-businessRoutes.get('/members', businessesController.ListMembers);
+// Orders are assigned to members and the activity log filters by them.
+businessRoutes.get('/members', RequireTab(AppTabEnum.TEAM, AppTabEnum.ORDERS, AppTabEnum.ACTIVITY), businessesController.ListMembers);
 businessRoutes.patch('/members/:accountId', RequireRole(BaseRoleTypeEnum.OWNER), businessesController.UpdateMember);
 businessRoutes.delete('/members/:accountId', businessesController.RemoveMember);

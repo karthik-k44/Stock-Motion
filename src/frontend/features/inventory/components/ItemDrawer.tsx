@@ -5,8 +5,9 @@ import { Drawer } from '@/frontend/components/drawer';
 import { ErrorState, SkeletonRows } from '@/frontend/components/feedback';
 import { ConfirmManager } from '@/frontend/components/modal';
 import { paths } from '@/frontend/config/paths';
+import { useCanOpen } from '@/frontend/features/businesses/lib/role-tabs';
 import { businessesService } from '@/frontend/features/businesses/services';
-import { IsManagementRole } from '@/frontend/features/businesses/types';
+import { AppTabEnum, IsManagementRole } from '@/frontend/features/businesses/types';
 import { useItemDrawer } from '@/frontend/hooks/use-item-drawer';
 import { CategoryColor } from '@/frontend/utils/category';
 import { categoriesService, inventoryService } from '../services';
@@ -31,6 +32,7 @@ export const ItemDrawer = () => {
   const archive = inventoryService.useArchiveItem();
   const [dialog, setDialog] = useState<'adjust' | 'relocate' | 'edit' | null>(null);
   const manager = IsManagementRole(business.role);
+  const canOpen = useCanOpen();
   const stocked = item?.kind === ItemKindTypeEnum.STOCK;
 
   const archiveItem = async () => {
@@ -59,9 +61,9 @@ export const ItemDrawer = () => {
       footer={
         item && (
           <>
-            {stocked && <Button variant="primary" icon="sliders" onClick={() => setDialog('adjust')}>Adjust stock</Button>}
-            {stocked && <Button icon="move" onClick={() => setDialog('relocate')}>Move</Button>}
-            {stocked && <Button icon="locate" onClick={() => navigate(paths.locateItem(item.sku))}>Show in world</Button>}
+            {stocked && canOpen(AppTabEnum.INVENTORY) && <Button variant="primary" icon="sliders" onClick={() => setDialog('adjust')}>Adjust stock</Button>}
+            {stocked && canOpen(AppTabEnum.INVENTORY) && <Button icon="move" onClick={() => setDialog('relocate')}>Move</Button>}
+            {stocked && canOpen(AppTabEnum.WORLD) && <Button icon="locate" onClick={() => navigate(paths.locateItem(item.sku))}>Show in world</Button>}
             {manager && <Button icon="edit" onClick={() => setDialog('edit')}>Edit</Button>}
             {manager && <Button variant="ghost" icon="trash" aria-label="Archive" title="Archive" loading={archive.isPending} onClick={archiveItem} />}
           </>

@@ -34,7 +34,7 @@ export const AdjustStockModal = ({ item, onClose }: Props) => {
     const parsed = AdjustStockSchema.safeParse({ mode, qty: qtyNum, reason, note, expectedOnHand: mode === AdjustModeTypeEnum.SET ? countedFrom : undefined });
     const errs = parsed.success ? {} : FieldErrors(parsed.error);
     if (parsed.success && next < 0) errs.qty = `Only ${u(item.onHand)} on hand`;
-    else if (parsed.success && next < item.reserved) errs.qty = `${u(item.reserved)} are reserved — on hand can’t go below that`;
+    else if (parsed.success && next < item.reserved) errs.qty = `${u(item.reserved)} are reserved, so on hand can’t go below that`;
     else if (parsed.success && next === item.onHand) errs.qty = 'That would not change the quantity';
     setErrors(errs);
     return parsed.success && !Object.keys(errs).length ? parsed.data : null;
@@ -71,7 +71,7 @@ export const AdjustStockModal = ({ item, onClose }: Props) => {
           <p className="review-change" aria-live="polite">
             On hand <strong>{u(item.onHand)}</strong> → <strong>{u(next)}</strong> · Available {u(item.available)} → {u(Math.max(next - item.reserved, 0))}
           </p>
-          <p className="muted">Reason: {HumanizeReason(reason)}{note && ` — ${note}`}</p>
+          <p className="muted">Reason: {HumanizeReason(reason)}{note && `: ${note}`}</p>
         </div>
       ) : (
         <form className="form" onSubmit={(e) => (e.preventDefault(), validate() && setReviewing(true))} noValidate>

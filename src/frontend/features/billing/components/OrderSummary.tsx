@@ -55,7 +55,7 @@ export const OrderSummary = ({ billing, plan, choice }: Props) => {
       <p className="m-0 text-[13px] leading-relaxed text-ink-2">
         {renews
           ? `Then ${FormatMoney(total, plan.currency)} every ${per} until you cancel.`
-          : `Covers one ${per}. Nothing renews by itself — we’ll remind you before it ends.`}{' '}
+          : `Covers one ${per}. Nothing renews by itself. We’ll remind you before it ends.`}{' '}
         Prices in Indian rupees.
       </p>
       <p className="m-0 flex items-start gap-2.5 rounded-xl bg-sunken p-3 text-[13px] leading-relaxed text-ink-2">

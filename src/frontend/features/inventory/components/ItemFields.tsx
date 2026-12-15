@@ -63,7 +63,7 @@ export const ItemFields = ({ kind, values, errors, onChange, editing }: Props) =
       {input('price', stocked ? 'Sell price (0 if not sold)' : 'Price', { type: 'number', hint: business.currency })}
       {stocked && !editing && (
         <Field id="item-location" label={template.labels.location} error={errors.location}>
-          <Select id="item-location" value={values.location} options={[{ value: '', label: 'Not stored yet' }, ...free.map((l) => ({ value: l.code, label: `${l.code} — ${l.name}` }))]} onChange={(v) => onChange('location', v)} />
+          <Select id="item-location" value={values.location} options={[{ value: '', label: 'Not stored yet' }, ...free.map((l) => ({ value: l.code, label: `${l.code} · ${l.name}` }))]} onChange={(v) => onChange('location', v)} />
         </Field>
       )}
       {stocked && (

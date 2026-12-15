@@ -66,7 +66,7 @@ const usable = async (q: Queryable, token: string, lock = false): Promise<{ invi
   const invite = await invitesRepository.FindByTokenHash(q, HashOpaqueToken(token), lock);
   if (!invite || invite.revoked_at) throw NotFound('Invite', 'link');
   if (invite.accepted_at) throw Conflict('This invite link has already been used');
-  if (new Date(invite.expires_at) <= new Date()) throw Conflict('This invite link has expired — ask for a new one');
+  if (new Date(invite.expires_at) <= new Date()) throw Conflict('This invite link has expired. Ask for a new one');
   const business = await businessesRepository.Find(q, invite.business_id);
   if (!business) throw NotFound('Invite', 'link');
   return { invite, business };

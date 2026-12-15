@@ -16,7 +16,7 @@ import { useSignedIn } from './lib/use-signed-in';
  * Someone signed in who opens the site goes straight to the app instead.
  */
 export const Landing = () => {
-  useDocumentTitle('Inventory, orders and deliveries — live');
+  useDocumentTitle('Inventory, orders and deliveries, live');
   const session = authService.useGetSession();
   const signedIn = useSignedIn();
   const motion = usePageMotion();

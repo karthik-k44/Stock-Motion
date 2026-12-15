@@ -79,7 +79,7 @@ describe('team, roles and invites', () => {
     expect((await request(app).post(`/api/invites/${token}/register`).send({ name: 'Z', email: 'z@example.com', password: 'z-password-1' })).status).toBe(409);
   });
 
-  it('lets an existing account accept, and protects the last owner', async () => {
+  it('lets an existing account accept, and protects owners', async () => {
     const owner = await OwnerWithBusiness(BusinessTypeEnum.TRADES);
     const other = await SignUp('Sam Tech');
     const invite = await owner.api.post('/invites', { role: 'TECHNICIAN' });
@@ -88,6 +88,10 @@ describe('team, roles and invites', () => {
 
     expect((await owner.api.delete(`/members/${owner.session.accountId}`)).status).toBe(409);
     expect((await owner.api.patch(`/members/${owner.session.accountId}`, { role: 'MANAGER' })).status).toBe(409);
+    // A second owner cannot be removed either, until their role changes.
+    expect((await owner.api.patch(`/members/${other.accountId}`, { role: 'OWNER' })).status).toBe(200);
+    expect((await owner.api.delete(`/members/${other.accountId}`)).status).toBe(409);
+    expect((await owner.api.patch(`/members/${other.accountId}`, { role: 'TECHNICIAN' })).status).toBe(200);
     const tech = Client(other.token, owner.business.id);
     expect((await tech.delete(`/members/${owner.session.accountId}`)).status).toBe(403);
     expect((await tech.delete(`/members/${other.accountId}`)).status).toBe(200); // leaving is always allowed

@@ -188,7 +188,7 @@ export const PricingPlans = () => {
         <PlanCard plan={PLANS.scale} calc={calc} />
       </div>
       <p data-reveal className="relative mx-auto mt-10 mb-0 max-w-xl text-center text-[13px] text-ink-2">
-        Prices in Indian rupees, per inventory, per month — or pay yearly and get two months free. Every plan starts with a 14-day free trial and includes the
+        Prices in Indian rupees, per inventory, per month, or pay yearly and get two months free. Every plan starts with a 14-day free trial and includes the
         retail, café and trades set-ups.
       </p>
     </section>

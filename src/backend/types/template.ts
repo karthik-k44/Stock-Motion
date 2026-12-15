@@ -54,7 +54,26 @@ export type TemplateLabelsType = {
   vehicle: string;
 };
 
-export type TemplateRoleType = { code: string; label: string };
+export const AppTabEnum = {
+  WORLD: 'WORLD',
+  DASHBOARD: 'DASHBOARD',
+  ACTIVITY: 'ACTIVITY',
+  INVENTORY: 'INVENTORY',
+  LOCATIONS: 'LOCATIONS',
+  ORDERS: 'ORDERS',
+  CUSTOMERS: 'CUSTOMERS',
+  DELIVERIES: 'DELIVERIES',
+  SUPPLIERS: 'SUPPLIERS',
+  INVENTORIES: 'INVENTORIES',
+  TEAM: 'TEAM',
+  BILLING: 'BILLING',
+  INVOICES: 'INVOICES',
+  SETTINGS: 'SETTINGS',
+} as const;
+export type AppTabEnum = (typeof AppTabEnum)[keyof typeof AppTabEnum];
+
+/** `tabs`: what the role may open, most important first. */
+export type TemplateRoleType = { code: string; label: string; tabs: AppTabEnum[] };
 
 export type TemplateResponseType = {
   type: BusinessTypeEnum;

@@ -1,7 +1,8 @@
 import { DeliveryStatusTypeEnum } from '@/backend/types/delivery';
 import { OrderStatusTypeEnum } from '@/backend/types/order';
-import { BusinessTypeEnum } from '@/backend/types/template';
+import { AppTabEnum, BusinessTypeEnum } from '@/backend/types/template';
 import type { TemplateDefinitionType } from './definition-type';
+import { MANAGER_TABS, OWNER_TABS, StaffTabs } from './role-tabs';
 
 const SUPPLIER = {
   plumbing: 'Metro Plumbing Merchants',
@@ -29,10 +30,10 @@ export const TRADES: TemplateDefinitionType = {
       { status: OrderStatusTypeEnum.DONE, label: 'Done', action: 'Complete job', reserves: false, consumeLines: false, consumeOnEnter: false, requiresAllDone: false, closed: true },
     ],
     roles: [
-      { code: 'OWNER', label: 'Owner' },
-      { code: 'MANAGER', label: 'Office manager' },
-      { code: 'TECHNICIAN', label: 'Technician' },
-      { code: 'APPRENTICE', label: 'Apprentice' },
+      { code: 'OWNER', label: 'Owner', tabs: OWNER_TABS },
+      { code: 'MANAGER', label: 'Office manager', tabs: MANAGER_TABS },
+      { code: 'TECHNICIAN', label: 'Technician', tabs: StaffTabs(AppTabEnum.ORDERS, AppTabEnum.CUSTOMERS, AppTabEnum.INVENTORY, AppTabEnum.LOCATIONS) },
+      { code: 'APPRENTICE', label: 'Apprentice', tabs: StaffTabs(AppTabEnum.ORDERS, AppTabEnum.INVENTORY) },
     ],
     categories: [
       { code: 'PLUMBING', name: 'Plumbing' },

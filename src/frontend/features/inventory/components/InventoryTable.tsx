@@ -17,7 +17,7 @@ export const InventoryTable = ({ kind, items, selectedSku, onSelect }: Props) =>
   const stocked = kind === ItemKindTypeEnum.STOCK;
   const made = kind === ItemKindTypeEnum.MADE;
   return (
-    <div className="table-wrap table-strips-wrap">
+    <div className="table-wrap table-strips-wrap table-scroll" role="region" aria-label="Items" tabIndex={0}>
       <table className="table table-cards table-strips">
         <caption className="sr-only">Select a row to see details.</caption>
         <thead>
@@ -54,9 +54,9 @@ export const InventoryTable = ({ kind, items, selectedSku, onSelect }: Props) =>
                   {categoriesService.CategoryName(categories, item.category)}
                 </span>
               </td>
-              {stocked && <td data-label={business.template.labels.location} className="mono">{item.location ?? '—'}</td>}
+              {stocked && <td data-label={business.template.labels.location} className="mono">{item.location ?? 'Not set'}</td>}
               {stocked && <td data-label="On hand" className="num">{FormatQty(item.onHand, item.unit)}</td>}
-              {stocked && <td data-label="Reserved" className="num">{item.reserved ? FormatQty(item.reserved, item.unit) : '—'}</td>}
+              {stocked && <td data-label="Reserved" className="num">{item.reserved ? FormatQty(item.reserved, item.unit) : 0}</td>}
               {kind !== ItemKindTypeEnum.SERVICE && (
                 <td data-label={made ? 'Can make' : 'Available'} className="num cell-strong">
                   {made ? item.available : FormatQty(item.available, item.unit)}

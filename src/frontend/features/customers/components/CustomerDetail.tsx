@@ -49,7 +49,7 @@ export const CustomerDetail = ({ id }: { id: string }) => {
       <dl className="item-stats">
         <div className="item-stat item-stat-strong"><dt>Spent</dt><dd><span className="item-stat-value">{FormatMoney(c.totalSpent, business.currency)}</span><span className="item-stat-hint">on closed {labels.orders.toLowerCase()}</span></dd></div>
         <div className="item-stat"><dt>{labels.orders}</dt><dd><span className="item-stat-value">{c.orderCount}</span><span className="item-stat-hint">{c.openOrders} open</span></dd></div>
-        <div className="item-stat"><dt>Last</dt><dd><span className="item-stat-value">{c.lastOrderAt ? FormatDate(c.lastOrderAt) : '—'}</span><span className="item-stat-hint">most recent</span></dd></div>
+        <div className="item-stat"><dt>Last</dt><dd><span className="item-stat-value">{c.lastOrderAt ? FormatDate(c.lastOrderAt) : 'None yet'}</span><span className="item-stat-hint">most recent</span></dd></div>
       </dl>
       {c.notes && <p className="note">{c.notes}</p>}
       <h3 className="section-title">{labels.orders}</h3>

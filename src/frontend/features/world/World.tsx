@@ -58,7 +58,7 @@ export const World = () => {
   useDocumentTitle('Live world');
   const business = businessesService.useBusiness();
   const layout = WORLDS[business.template.type];
-  const dashboard = dashboardService.useGetDashboard();
+  const dashboard = dashboardService.useGetSummary();
   const locations = locationsService.useGetLocations();
   const orders = ordersService.useGetOrders(OPEN_ORDERS);
   const deliveries = deliveriesService.useGetDeliveries(UPCOMING);

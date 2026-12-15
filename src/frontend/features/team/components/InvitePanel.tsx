@@ -2,7 +2,6 @@ import { Copy, Link2 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/frontend/components/badge';
 import { Button } from '@/frontend/components/button';
-import { Card } from '@/frontend/components/card';
 import { Field, Select } from '@/frontend/components/form';
 import { ToastManager } from '@/frontend/components/toast';
 import { Input } from '@/frontend/components/ui/input';
@@ -25,7 +24,7 @@ export const InvitePanel = () => {
   const copy = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      ToastManager.Success('Invite link copied', 'Send it to your teammate — it works once, for 7 days.');
+      ToastManager.Success('Invite link copied', 'Send it to your teammate. It works once, for 7 days.');
     } catch {
       ToastManager.Info('Copy the link from the box', 'Your browser blocked clipboard access.');
     }
@@ -34,7 +33,8 @@ export const InvitePanel = () => {
   const pending = invites.data ?? [];
 
   return (
-    <Card title="Invite someone" subtitle="They sign up (or sign in) from the link and join with the role you pick. Each link works once, for 7 days.">
+    <>
+      <p className="m-0 mb-4 text-[13px] text-muted-foreground">They join from the link with the role you pick. Each link works once, for 7 days.</p>
       <div className="grid gap-3">
         <Field id="invite-role" label="Their role">
           <Select id="invite-role" value={role} options={roles.map((r) => ({ value: r.code, label: r.label }))} onChange={setRole} />
@@ -83,6 +83,6 @@ export const InvitePanel = () => {
           </ul>
         )}
       </div>
-    </Card>
+    </>
   );
 };

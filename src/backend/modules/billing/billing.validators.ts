@@ -10,7 +10,7 @@ export const PlanChoiceSchema = z.object({
     .number()
     .int('Choose a whole number of inventories')
     .min(1, 'Choose at least one inventory')
-    .max(MAX_INVENTORIES, `Up to ${MAX_INVENTORIES} inventories — talk to us about Scale for more`),
+    .max(MAX_INVENTORIES, `Up to ${MAX_INVENTORIES} inventories. Talk to us about Scale for more`),
 });
 export type PlanChoiceInput = z.infer<typeof PlanChoiceSchema>;
 
